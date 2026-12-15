@@ -1,0 +1,728 @@
+{
+ "bread_w": [
+  "Bread!",
+  "Bread",
+  true,
+  0.88
+ ],
+ "bread_say": [
+  "Say it with me... bread!",
+  "Say it with me, bread.",
+  true,
+  0.9
+ ],
+ "bread_s": [
+  "I eat bread for breakfast.",
+  "I eat bread for breakfast.",
+  true,
+  0.9
+ ],
+ "bread_a": [
+  "Take a big bite... Yum!",
+  "Take a big bite, yum.",
+  true,
+  0.9
+ ],
+ "bread_where": [
+  "Where is the bread?",
+  "Where is the bread?",
+  true,
+  0.9
+ ],
+ "egg_w": [
+  "Egg!",
+  "Egg",
+  true,
+  0.88
+ ],
+ "egg_say": [
+  "Say it with me... egg!",
+  "Say it with me egg",
+  true,
+  0.9
+ ],
+ "egg_s": [
+  "The egg is round.",
+  "The egg is round.",
+  true,
+  0.9
+ ],
+ "egg_a": [
+  "Crack the egg... Tap, tap!",
+  "Crack the egg tap tap",
+  true,
+  0.9
+ ],
+ "egg_where": [
+  "Where is the egg?",
+  "Where is the egg?",
+  true,
+  0.9
+ ],
+ "rice_w": [
+  "Rice!",
+  "Rice",
+  true,
+  0.88
+ ],
+ "rice_say": [
+  "Say it with me... rice!",
+  "Say it with me rice",
+  true,
+  0.9
+ ],
+ "rice_s": [
+  "I like white rice.",
+  "I like white rice.",
+  true,
+  0.9
+ ],
+ "rice_a": [
+  "Eat with a spoon.",
+  "Eat with a spoon.",
+  true,
+  0.9
+ ],
+ "rice_where": [
+  "Where is the rice?",
+  "Where is the rice?",
+  true,
+  0.9
+ ],
+ "noodles_w": [
+  "Noodles!",
+  "Noodles",
+  true,
+  0.88
+ ],
+ "noodles_say": [
+  "Say it with me... noodles!",
+  "Say it with me. Noodles.",
+  true,
+  0.9
+ ],
+ "noodles_s": [
+  "The noodles are long.",
+  "The noodles are long.",
+  true,
+  0.9
+ ],
+ "noodles_a": [
+  "Slurp the noodles!",
+  "Slurp the noodles.",
+  true,
+  0.9
+ ],
+ "noodles_where": [
+  "Where is the noodles?",
+  "Where is the noodles?",
+  true,
+  0.9
+ ],
+ "soup_w": [
+  "Soup!",
+  "Zoop",
+  false,
+  0.92
+ ],
+ "soup_say": [
+  "Say it with me... soup!",
+  "Say it with me, soup.",
+  true,
+  0.9
+ ],
+ "soup_s": [
+  "The soup is hot.",
+  "The soup is hot.",
+  true,
+  0.9
+ ],
+ "soup_a": [
+  "Blow on the soup... Whoo!",
+  "Blow on the soup, woo.",
+  false,
+  0.9400000000000001
+ ],
+ "soup_where": [
+  "Where is the soup?",
+  "Where is the soup?",
+  true,
+  0.9
+ ],
+ "salad_w": [
+  "Salad!",
+  "Salad",
+  true,
+  0.92
+ ],
+ "salad_say": [
+  "Say it with me... salad!",
+  "Say it with me, salad.",
+  true,
+  0.9
+ ],
+ "salad_s": [
+  "Salad is green and fresh.",
+  "Salad is green and fresh.",
+  true,
+  0.9
+ ],
+ "salad_a": [
+  "Mix the salad... Round and round!",
+  "Mix the salad, round and round.",
+  true,
+  0.9
+ ],
+ "salad_where": [
+  "Where is the salad?",
+  "Where is the salad?",
+  true,
+  0.9
+ ],
+ "cheese_w": [
+  "Cheese!",
+  "Cheese",
+  true,
+  0.92
+ ],
+ "cheese_say": [
+  "Say it with me... cheese!",
+  "Say it with me, cheese.",
+  true,
+  0.9
+ ],
+ "cheese_s": [
+  "The cheese is yellow.",
+  "The cheese is yellow.",
+  true,
+  0.9
+ ],
+ "cheese_a": [
+  "Say cheese! Big smile!",
+  "Say cheese, big smile.",
+  true,
+  0.9
+ ],
+ "cheese_where": [
+  "Where is the cheese?",
+  "Where is the cheese?",
+  true,
+  0.9
+ ],
+ "milk_w": [
+  "Milk!",
+  "milk",
+  true,
+  0.88
+ ],
+ "milk_say": [
+  "Say it with me... milk!",
+  "Say it with me milk",
+  true,
+  0.9
+ ],
+ "milk_s": [
+  "I drink milk every day.",
+  "I drink milk every day.",
+  true,
+  0.9
+ ],
+ "milk_a": [
+  "Drink the milk... Gulp, gulp!",
+  "Drink the milk, Gulp Gulp.",
+  true,
+  0.9
+ ],
+ "milk_where": [
+  "Where is the milk?",
+  "Where is the milk?",
+  true,
+  0.9
+ ],
+ "juice_w": [
+  "Juice!",
+  "Juice",
+  true,
+  0.92
+ ],
+ "juice_say": [
+  "Say it with me... juice!",
+  "Say it with me, juice.",
+  true,
+  0.9
+ ],
+ "juice_s": [
+  "Orange juice is sweet.",
+  "Orange juice is sweet.",
+  true,
+  0.9
+ ],
+ "juice_a": [
+  "Sip the juice with a straw.",
+  "Sip the juice with a straw.",
+  true,
+  0.9
+ ],
+ "juice_where": [
+  "Where is the juice?",
+  "Where is the juice?",
+  true,
+  0.9
+ ],
+ "pancake_w": [
+  "Pancake!",
+  "Pancake",
+  true,
+  0.88
+ ],
+ "pancake_say": [
+  "Say it with me... pancake!",
+  "Say it with me, pancake.",
+  true,
+  0.9
+ ],
+ "pancake_s": [
+  "Mom makes pancakes.",
+  "Mom makes pancakes",
+  true,
+  0.86
+ ],
+ "pancake_a": [
+  "Flip the pancake... Up high!",
+  "Flip the pancake up high.",
+  true,
+  0.9
+ ],
+ "pancake_where": [
+  "Where is the pancake?",
+  "Where is the pancake?",
+  true,
+  0.9
+ ],
+ "cereal_w": [
+  "Cereal!",
+  "Cereal",
+  true,
+  0.88
+ ],
+ "cereal_say": [
+  "Say it with me... cereal!",
+  "Say it with me, cereal.",
+  true,
+  0.9
+ ],
+ "cereal_s": [
+  "I eat cereal with milk.",
+  "I eat cereal with milk.",
+  true,
+  0.9
+ ],
+ "cereal_a": [
+  "Pour the cereal... Shake, shake!",
+  "Pour the cereal, shake, shake.",
+  true,
+  0.9
+ ],
+ "cereal_where": [
+  "Where is the cereal?",
+  "Where is the cereal?",
+  true,
+  0.9
+ ],
+ "chicken_w": [
+  "Chicken!",
+  "chicken",
+  true,
+  0.92
+ ],
+ "chicken_say": [
+  "Say it with me... chicken!",
+  "Say it with me, chicken.",
+  true,
+  0.9
+ ],
+ "chicken_s": [
+  "The chicken is yummy.",
+  "The chicken is yummy.",
+  true,
+  0.9
+ ],
+ "chicken_a": [
+  "Rub your tummy... Yummy!",
+  "Rub your tummy. Yummy.",
+  true,
+  0.9
+ ],
+ "chicken_where": [
+  "Where is the chicken?",
+  "Where is the chicken?",
+  true,
+  0.9
+ ],
+ "fish_w": [
+  "Fish!",
+  "Vesh",
+  false,
+  0.92
+ ],
+ "fish_say": [
+  "Say it with me... fish!",
+  "Say it with me, fish.",
+  true,
+  0.9
+ ],
+ "fish_s": [
+  "The fish is blue.",
+  "The fish is blue.",
+  true,
+  0.9
+ ],
+ "fish_a": [
+  "Swim like a fish!",
+  "Swim like a fish.",
+  true,
+  0.9
+ ],
+ "fish_where": [
+  "Where is the fish?",
+  "Where is the fish?",
+  true,
+  0.9
+ ],
+ "sausage_w": [
+  "Sausage!",
+  "A Sausage",
+  false,
+  0.92
+ ],
+ "sausage_say": [
+  "Say it with me... sausage!",
+  "Say it with me, sausage.",
+  true,
+  0.9
+ ],
+ "sausage_s": [
+  "The sausage is long.",
+  "The sausage is long.",
+  true,
+  0.9
+ ],
+ "sausage_a": [
+  "Make a long sausage with your arms.",
+  "Make a long sausage with your arms.",
+  true,
+  0.9
+ ],
+ "sausage_where": [
+  "Where is the sausage?",
+  "Where is the sausage?",
+  true,
+  0.9
+ ],
+ "pizza_w": [
+  "Pizza!",
+  "Pizza",
+  true,
+  0.88
+ ],
+ "pizza_say": [
+  "Say it with me... pizza!",
+  "Say it with me, pizza.",
+  true,
+  0.9
+ ],
+ "pizza_s": [
+  "I love pizza!",
+  "I love pizza.",
+  true,
+  0.9
+ ],
+ "pizza_a": [
+  "Pull the cheesy pizza... Stretch!",
+  "Pull the cheesy pizza. Stretch.",
+  true,
+  0.9
+ ],
+ "pizza_where": [
+  "Where is the pizza?",
+  "Where is the pizza?",
+  true,
+  0.9
+ ],
+ "burger_w": [
+  "Burger!",
+  "Burger",
+  true,
+  0.88
+ ],
+ "burger_say": [
+  "Say it with me... burger!",
+  "Say it with me, burger.",
+  true,
+  0.9
+ ],
+ "burger_s": [
+  "My burger is so big.",
+  "My burger is so big.",
+  true,
+  0.9
+ ],
+ "burger_a": [
+  "Hold it with two hands.",
+  "Hold it with two hands.",
+  true,
+  0.9
+ ],
+ "burger_where": [
+  "Where is the burger?",
+  "Where is the burger?",
+  true,
+  0.9400000000000001
+ ],
+ "hotdog_w": [
+  "Hot dog!",
+  "Hot dog",
+  true,
+  0.88
+ ],
+ "hotdog_say": [
+  "Say it with me... hot dog!",
+  "Say it with me hot dog",
+  true,
+  0.9
+ ],
+ "hotdog_s": [
+  "I eat a hot dog.",
+  "I eat a hot dog.",
+  true,
+  0.9
+ ],
+ "hotdog_a": [
+  "Squeeze the mustard... Squish!",
+  "Squeeze the mustard. Squish.",
+  true,
+  0.9
+ ],
+ "hotdog_where": [
+  "Where is the hot dog?",
+  "Where's the hot dog?",
+  false,
+  0.9400000000000001
+ ],
+ "sandwich_w": [
+  "Sandwich!",
+  "A sandwich.",
+  false,
+  0.92
+ ],
+ "sandwich_say": [
+  "Say it with me... sandwich!",
+  "Say it with me, sandwich.",
+  true,
+  0.9
+ ],
+ "sandwich_s": [
+  "The sandwich has cheese.",
+  "The sandwich has cheese.",
+  true,
+  0.9
+ ],
+ "sandwich_a": [
+  "Clap like a sandwich... Clap!",
+  "Clap like a sandwich clap",
+  true,
+  0.9
+ ],
+ "sandwich_where": [
+  "Where is the sandwich?",
+  "Where is the sandwich?",
+  true,
+  0.9
+ ],
+ "fries_w": [
+  "French fries!",
+  "French fries",
+  true,
+  0.88
+ ],
+ "fries_say": [
+  "Say it with me... french fries!",
+  "Say it with me, French fries.",
+  true,
+  0.9
+ ],
+ "fries_s": [
+  "French fries are crunchy.",
+  "French fries are crunchy.",
+  true,
+  0.9
+ ],
+ "fries_a": [
+  "Crunch, crunch, crunch!",
+  "crunch crunch crunch",
+  true,
+  0.9
+ ],
+ "fries_where": [
+  "Where is the french fries?",
+  "Where is the French fries?",
+  true,
+  0.9
+ ],
+ "spaghetti_w": [
+  "Spaghetti!",
+  "Spaghetti",
+  true,
+  0.88
+ ],
+ "spaghetti_say": [
+  "Say it with me... spaghetti!",
+  "Say it with me, Spaghetti.",
+  true,
+  0.9
+ ],
+ "spaghetti_s": [
+  "I twirl my spaghetti.",
+  "I twirl my spaghetti.",
+  true,
+  0.9
+ ],
+ "spaghetti_a": [
+  "Twirl your fork... Round and round!",
+  "Twirl your fork round and round.",
+  true,
+  0.9
+ ],
+ "spaghetti_where": [
+  "Where is the spaghetti?",
+  "Where is the spaghetti?",
+  true,
+  0.9
+ ],
+ "hook0": [
+  "Oh no! Lulo is so hungry!",
+  "Oh no, Lulu is so hungry.",
+  false,
+  0.9400000000000001
+ ],
+ "hook1": [
+  "The food is hiding in the lunch boxes!",
+  "The food is hiding in the lunch boxes.",
+  true,
+  0.9
+ ],
+ "hook2": [
+  "Can you help me find it all?",
+  "Can you help me find it all?",
+  true,
+  0.9
+ ],
+ "spell": [
+  "Now, let's spell it!",
+  "Now let's spell it.",
+  true,
+  0.92
+ ],
+ "turn": [
+  "Now, your turn!",
+  "Now your turn.",
+  true,
+  0.9
+ ],
+ "good0": [
+  "Great job!",
+  "Great job!",
+  true,
+  0.92
+ ],
+ "good1": [
+  "Well done!",
+  "Well done.",
+  true,
+  0.92
+ ],
+ "good2": [
+  "Awesome!",
+  "Awesome!",
+  true,
+  0.92
+ ],
+ "good3": [
+  "Super!",
+  "Super.",
+  true,
+  0.92
+ ],
+ "found": [
+  "Found it!",
+  "Found it",
+  true,
+  0.9
+ ],
+ "yay": [
+  "Yay! Great job!",
+  "Yay, great job!",
+  true,
+  0.9
+ ],
+ "abc": [
+  "Is it A, B, or C?",
+  "Is it A, B, or C?",
+  true,
+  0.9
+ ],
+ "game1": [
+  "Game time! Listen and find!",
+  "Game time listen and find",
+  true,
+  0.9
+ ],
+ "its_a": [
+  "It's A!",
+  "It's A.",
+  true,
+  0.9
+ ],
+ "its_b": [
+  "It's B!",
+  "It's B.",
+  true,
+  0.9
+ ],
+ "its_c": [
+  "It's C!",
+  "It's C.",
+  true,
+  0.9
+ ],
+ "review": [
+  "Let's review all the food! Say it fast!",
+  "Let's review all the food. Say it fast.",
+  true,
+  0.9
+ ],
+ "bye": [
+  "You found all the food! Lulo is so full now. Thank you! See you next time. Bye bye!",
+  "You found all the food, LULO is so full now. Thank you, see you next time, bye bye.",
+  true,
+  0.9
+ ],
+ "hi": [
+  "Hi friends! I'm Lulo!",
+  "Hi friends, I'm Lulu.",
+  false,
+  0.9400000000000001
+ ],
+ "next": [
+  "Next one!",
+  "Next one.",
+  true,
+  0.9
+ ],
+ "wow": [
+  "Wow!",
+  "Wow.",
+  true,
+  0.9
+ ]
+}

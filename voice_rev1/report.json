@@ -1,0 +1,2592 @@
+{
+ "intro_dino": [
+  "Let's review dinosaurs!",
+  "Let's review dinosaurs.",
+  true
+ ],
+ "dino.t_rex_w": [
+  "T-Rex!",
+  "T-Rex",
+  true
+ ],
+ "dino.t_rex_say": [
+  "Say it with me... T-Rex!",
+  "Say it with me, T-Rex.",
+  true
+ ],
+ "dino.t_rex_where": [
+  "Where is the T-Rex?",
+  "Where is the T-Rex?",
+  true
+ ],
+ "dino.triceratops_w": [
+  "Triceratops!",
+  "Triceratops",
+  true
+ ],
+ "dino.triceratops_say": [
+  "Say it with me... triceratops!",
+  "Say it with me. Try Seratops.",
+  true
+ ],
+ "dino.triceratops_where": [
+  "Where is the triceratops?",
+  "Where is the Triceratops?",
+  true
+ ],
+ "dino.stegosaurus_w": [
+  "Stegosaurus!",
+  "Stegosaurus",
+  true
+ ],
+ "dino.stegosaurus_say": [
+  "Say it with me... stegosaurus!",
+  "Say it with me, Stegosaurus.",
+  true
+ ],
+ "dino.stegosaurus_where": [
+  "Where is the stegosaurus?",
+  "Where is the Stegosaurus?",
+  true
+ ],
+ "dino.brachiosaurus_w": [
+  "Brachiosaurus!",
+  "brachiosaurus",
+  true
+ ],
+ "dino.brachiosaurus_say": [
+  "Say it with me... brachiosaurus!",
+  "Say it with me, brachiosaurus.",
+  true
+ ],
+ "dino.brachiosaurus_where": [
+  "Where is the brachiosaurus?",
+  "Where is the brachiosaurus?",
+  true
+ ],
+ "dino.velociraptor_w": [
+  "Velociraptor!",
+  "Velociraptor",
+  true
+ ],
+ "dino.velociraptor_say": [
+  "Say it with me... velociraptor!",
+  "Say it with me, Velociraptor.",
+  true
+ ],
+ "dino.velociraptor_where": [
+  "Where is the velociraptor?",
+  "Where is the Velociraptor?",
+  true
+ ],
+ "dino.pterodactyl_w": [
+  "Pterodactyl!",
+  "pterodactyl",
+  true
+ ],
+ "dino.pterodactyl_say": [
+  "Say it with me... pterodactyl!",
+  "Say it with me pterodactyl",
+  true
+ ],
+ "dino.pterodactyl_where": [
+  "Where is the pterodactyl?",
+  "Where is the pterodactyl?",
+  true
+ ],
+ "dino.ankylosaurus_w": [
+  "Ankylosaurus!",
+  "Ankylosaurus",
+  true
+ ],
+ "dino.ankylosaurus_say": [
+  "Say it with me... ankylosaurus!",
+  "Say it with me, Ankylosaurus.",
+  true
+ ],
+ "dino.ankylosaurus_where": [
+  "Where is the ankylosaurus?",
+  "Where is the ankylosaurus?",
+  true
+ ],
+ "dino.spinosaurus_w": [
+  "Spinosaurus!",
+  "Spinosaurus.",
+  true
+ ],
+ "dino.spinosaurus_say": [
+  "Say it with me... spinosaurus!",
+  "Say it with me, Spinosaurus.",
+  true
+ ],
+ "dino.spinosaurus_where": [
+  "Where is the spinosaurus?",
+  "Where is the spinosaurus?",
+  true
+ ],
+ "dino.diplodocus_w": [
+  "Diplodocus!",
+  "Diplodocus",
+  true
+ ],
+ "dino.diplodocus_say": [
+  "Say it with me... diplodocus!",
+  "Say it with me, Diplodocus.",
+  true
+ ],
+ "dino.diplodocus_where": [
+  "Where is the diplodocus?",
+  "Where is the diplodocus?",
+  true
+ ],
+ "dino.parasaurolophus_w": [
+  "Parasaurolophus!",
+  "Parasaurolophus.",
+  true
+ ],
+ "dino.parasaurolophus_say": [
+  "Say it with me... parasaurolophus!",
+  "Say it with me, Parasaurolophus.",
+  true
+ ],
+ "dino.parasaurolophus_where": [
+  "Where is the parasaurolophus?",
+  "Where is the Parasaurolophus?",
+  true
+ ],
+ "dino.pachycephalosaurus_w": [
+  "Pachycephalosaurus!",
+  "Pachycephalosaurus",
+  true
+ ],
+ "dino.pachycephalosaurus_say": [
+  "Say it with me... pachycephalosaurus!",
+  "Say it with me, Pachycephalosaurus.",
+  true
+ ],
+ "dino.pachycephalosaurus_where": [
+  "Where is the pachycephalosaurus?",
+  "Where is the Pachycephalosaurus?",
+  true
+ ],
+ "dino.iguanodon_w": [
+  "Iguanodon!",
+  "Iguanadan",
+  false
+ ],
+ "dino.iguanodon_say": [
+  "Say it with me... iguanodon!",
+  "Say it with me, Iguanadan.",
+  true
+ ],
+ "dino.iguanodon_where": [
+  "Where is the iguanodon?",
+  "Where is the Iguanadin?",
+  true
+ ],
+ "dino.allosaurus_w": [
+  "Allosaurus!",
+  "Allosaurus.",
+  true
+ ],
+ "dino.allosaurus_say": [
+  "Say it with me... allosaurus!",
+  "Say it with me, Allosaurus.",
+  true
+ ],
+ "dino.allosaurus_where": [
+  "Where is the allosaurus?",
+  "Where is the Allosaurus?",
+  true
+ ],
+ "dino.mosasaurus_w": [
+  "Mosasaurus!",
+  "Mosasaurus.",
+  true
+ ],
+ "dino.mosasaurus_say": [
+  "Say it with me... mosasaurus!",
+  "Say it with me, Mosasaurus.",
+  true
+ ],
+ "dino.mosasaurus_where": [
+  "Where is the mosasaurus?",
+  "Where is the Mosasaurus?",
+  true
+ ],
+ "dino.dilophosaurus_w": [
+  "Dilophosaurus!",
+  "Dilophosaurus",
+  true
+ ],
+ "dino.dilophosaurus_say": [
+  "Say it with me... dilophosaurus!",
+  "Say it with me, Dilophosaurus.",
+  true
+ ],
+ "dino.dilophosaurus_where": [
+  "Where is the dilophosaurus?",
+  "Where is the Dilophosaurus?",
+  true
+ ],
+ "dino.apatosaurus_w": [
+  "Apatosaurus!",
+  "Apatosaurus",
+  true
+ ],
+ "dino.apatosaurus_say": [
+  "Say it with me... apatosaurus!",
+  "Say it with me, Apatosaurus.",
+  true
+ ],
+ "dino.apatosaurus_where": [
+  "Where is the apatosaurus?",
+  "Where is the apatosaurus?",
+  true
+ ],
+ "dino.carnotaurus_w": [
+  "Carnotaurus!",
+  "Carnotaurus",
+  true
+ ],
+ "dino.carnotaurus_say": [
+  "Say it with me... carnotaurus!",
+  "Say it with me, Carna Taurus.",
+  true
+ ],
+ "dino.carnotaurus_where": [
+  "Where is the carnotaurus?",
+  "Where is the Carnotaurus?",
+  true
+ ],
+ "dino.gallimimus_w": [
+  "Gallimimus!",
+  "Gallimimus",
+  true
+ ],
+ "dino.gallimimus_say": [
+  "Say it with me... gallimimus!",
+  "Say it with me, Gallimimus.",
+  true
+ ],
+ "dino.gallimimus_where": [
+  "Where is the gallimimus?",
+  "Where is the gallimimus?",
+  true
+ ],
+ "dino.plesiosaurus_w": [
+  "Plesiosaurus!",
+  "Pleasiosaurus",
+  true
+ ],
+ "dino.plesiosaurus_say": [
+  "Say it with me... plesiosaurus!",
+  "Say it with me, plesiosaurus.",
+  true
+ ],
+ "dino.plesiosaurus_where": [
+  "Where is the plesiosaurus?",
+  "Where is the plesiosaurus?",
+  true
+ ],
+ "dino.archaeopteryx_w": [
+  "Archaeopteryx!",
+  "Archaeopteryx",
+  true
+ ],
+ "dino.archaeopteryx_say": [
+  "Say it with me... archaeopteryx!",
+  "Say it with me, Archaeopteryx.",
+  true
+ ],
+ "dino.archaeopteryx_where": [
+  "Where is the archaeopteryx?",
+  "Where is the Archaeopteryx?",
+  true
+ ],
+ "intro_space": [
+  "Let's review space!",
+  "Let's review space.",
+  true
+ ],
+ "space.sun_w": [
+  "Sun!",
+  "Sun",
+  true
+ ],
+ "space.sun_say": [
+  "Say it with me... sun!",
+  "Say it with me, son.",
+  true
+ ],
+ "space.sun_where": [
+  "Where is the sun?",
+  "Where is the sun?",
+  true
+ ],
+ "space.moon_w": [
+  "Moon!",
+  "Moon",
+  true
+ ],
+ "space.moon_say": [
+  "Say it with me... moon!",
+  "Say it with me moon",
+  true
+ ],
+ "space.moon_where": [
+  "Where is the moon?",
+  "Where is the moon?",
+  true
+ ],
+ "space.earth_w": [
+  "Earth!",
+  "Earth",
+  true
+ ],
+ "space.earth_say": [
+  "Say it with me... earth!",
+  "Say it with me, Earth.",
+  true
+ ],
+ "space.earth_where": [
+  "Where is the earth?",
+  "Where is the Earth?",
+  true
+ ],
+ "space.mercury_w": [
+  "Mercury!",
+  "Mercury",
+  true
+ ],
+ "space.mercury_say": [
+  "Say it with me... mercury!",
+  "Say it with me, Mercury.",
+  true
+ ],
+ "space.mercury_where": [
+  "Where is the mercury?",
+  "Where is the mercury?",
+  true
+ ],
+ "space.venus_w": [
+  "Venus!",
+  "Venus",
+  true
+ ],
+ "space.venus_say": [
+  "Say it with me... venus!",
+  "Say it with me, Venus.",
+  true
+ ],
+ "space.venus_where": [
+  "Where is the venus?",
+  "Where is the Venus?",
+  true
+ ],
+ "space.mars_w": [
+  "Mars!",
+  "Mars",
+  true
+ ],
+ "space.mars_say": [
+  "Say it with me... mars!",
+  "Say it with me, Mars.",
+  true
+ ],
+ "space.mars_where": [
+  "Where is the mars?",
+  "Where is the Mars?",
+  true
+ ],
+ "space.jupiter_w": [
+  "Jupiter!",
+  "Jupiter",
+  true
+ ],
+ "space.jupiter_say": [
+  "Say it with me... jupiter!",
+  "Say it with me, Jupiter.",
+  true
+ ],
+ "space.jupiter_where": [
+  "Where is the jupiter?",
+  "Where is the Jupiter?",
+  true
+ ],
+ "space.saturn_w": [
+  "Saturn!",
+  "Saturn",
+  true
+ ],
+ "space.saturn_say": [
+  "Say it with me... saturn!",
+  "Say it with me, Saturn.",
+  true
+ ],
+ "space.saturn_where": [
+  "Where is the saturn?",
+  "Where is the Saturn?",
+  true
+ ],
+ "space.uranus_w": [
+  "Uranus!",
+  "Uranus",
+  true
+ ],
+ "space.uranus_say": [
+  "Say it with me... uranus!",
+  "Say it with me, Uranus.",
+  true
+ ],
+ "space.uranus_where": [
+  "Where is the uranus?",
+  "Where is the Uranus?",
+  true
+ ],
+ "space.neptune_w": [
+  "Neptune!",
+  "Naptune",
+  false
+ ],
+ "space.neptune_say": [
+  "Say it with me... neptune!",
+  "Say it with me, Neptune.",
+  true
+ ],
+ "space.neptune_where": [
+  "Where is the neptune?",
+  "Where is the Neptune?",
+  true
+ ],
+ "space.star_w": [
+  "Star!",
+  "Star",
+  true
+ ],
+ "space.star_say": [
+  "Say it with me... star!",
+  "Say it with me, star.",
+  true
+ ],
+ "space.star_where": [
+  "Where is the star?",
+  "Where is the star?",
+  true
+ ],
+ "space.comet_w": [
+  "Comet!",
+  "Comet",
+  true
+ ],
+ "space.comet_say": [
+  "Say it with me... comet!",
+  "Say it with me, comment.",
+  true
+ ],
+ "space.comet_where": [
+  "Where is the comet?",
+  "Where is the comet?",
+  true
+ ],
+ "space.meteor_w": [
+  "Meteor!",
+  "Meteor",
+  true
+ ],
+ "space.meteor_say": [
+  "Say it with me... meteor!",
+  "Say it with me, Meteor.",
+  true
+ ],
+ "space.meteor_where": [
+  "Where is the meteor?",
+  "Where is the media?",
+  false
+ ],
+ "space.galaxy_w": [
+  "Galaxy!",
+  "GALAXY",
+  true
+ ],
+ "space.galaxy_say": [
+  "Say it with me... galaxy!",
+  "Say it with me, Galaxy.",
+  true
+ ],
+ "space.galaxy_where": [
+  "Where is the galaxy?",
+  "Where is the galaxy?",
+  true
+ ],
+ "space.rocket_w": [
+  "Rocket!",
+  "Rocket",
+  true
+ ],
+ "space.rocket_say": [
+  "Say it with me... rocket!",
+  "Say it with me rocket",
+  true
+ ],
+ "space.rocket_where": [
+  "Where is the rocket?",
+  "Where is the rocket?",
+  true
+ ],
+ "space.astronaut_w": [
+  "Astronaut!",
+  "Astronaut",
+  true
+ ],
+ "space.astronaut_say": [
+  "Say it with me... astronaut!",
+  "Say it with me, astronaut.",
+  true
+ ],
+ "space.astronaut_where": [
+  "Where is the astronaut?",
+  "Where is the astronaut?",
+  true
+ ],
+ "space.space_station_w": [
+  "Space station!",
+  "Space Station",
+  true
+ ],
+ "space.space_station_say": [
+  "Say it with me... space station!",
+  "Say it with me, Space Station.",
+  true
+ ],
+ "space.space_station_where": [
+  "Where is the space station?",
+  "Where is the space station?",
+  true
+ ],
+ "space.satellite_w": [
+  "Satellite!",
+  "A satellite",
+  true
+ ],
+ "space.satellite_say": [
+  "Say it with me... satellite!",
+  "Say it with me, satellite.",
+  true
+ ],
+ "space.satellite_where": [
+  "Where is the satellite?",
+  "Where is the satellite?",
+  true
+ ],
+ "space.telescope_w": [
+  "Telescope!",
+  "Telescope",
+  true
+ ],
+ "space.telescope_say": [
+  "Say it with me... telescope!",
+  "Say it with me, telescope.",
+  true
+ ],
+ "space.telescope_where": [
+  "Where is the telescope?",
+  "Where is the telescope?",
+  true
+ ],
+ "space.ufo_w": [
+  "UFO!",
+  "UFO",
+  true
+ ],
+ "space.ufo_say": [
+  "Say it with me... UFO!",
+  "Say it with me, UFO.",
+  true
+ ],
+ "space.ufo_where": [
+  "Where is the UFO?",
+  "Where is the UFO?",
+  true
+ ],
+ "intro_insects": [
+  "Let's review bugs!",
+  "Let's review bugs.",
+  true
+ ],
+ "insects.butterfly_w": [
+  "Butterfly!",
+  "Butterfly",
+  true
+ ],
+ "insects.butterfly_say": [
+  "Say it with me... butterfly!",
+  "Say it with me, butterfly.",
+  true
+ ],
+ "insects.butterfly_where": [
+  "Where is the butterfly?",
+  "Where is the butterfly?",
+  true
+ ],
+ "insects.bee_w": [
+  "Bee!",
+  "Be.",
+  false
+ ],
+ "insects.bee_say": [
+  "Say it with me... bee!",
+  "Say it with me, B.",
+  true
+ ],
+ "insects.bee_where": [
+  "Where is the bee?",
+  "Where is the bee?",
+  true
+ ],
+ "insects.ladybug_w": [
+  "Ladybug!",
+  "Ladybug",
+  true
+ ],
+ "insects.ladybug_say": [
+  "Say it with me... ladybug!",
+  "Say it with me, Ladybug.",
+  true
+ ],
+ "insects.ladybug_where": [
+  "Where is the ladybug?",
+  "Where is the ladybug?",
+  true
+ ],
+ "insects.ant_w": [
+  "Ant!",
+  "Ant",
+  true
+ ],
+ "insects.ant_say": [
+  "Say it with me... ant!",
+  "Say it with me, aunt.",
+  true
+ ],
+ "insects.ant_where": [
+  "Where is the ant?",
+  "Where is the ant?",
+  true
+ ],
+ "insects.caterpillar_w": [
+  "Caterpillar!",
+  "Caterpillar",
+  true
+ ],
+ "insects.caterpillar_say": [
+  "Say it with me... caterpillar!",
+  "Say it with me, Caterpillar.",
+  true
+ ],
+ "insects.caterpillar_where": [
+  "Where is the caterpillar?",
+  "Where is the caterpillar?",
+  true
+ ],
+ "insects.dragonfly_w": [
+  "Dragonfly!",
+  "Dragonfly",
+  true
+ ],
+ "insects.dragonfly_say": [
+  "Say it with me... dragonfly!",
+  "Say it with me, dragonfly.",
+  true
+ ],
+ "insects.dragonfly_where": [
+  "Where is the dragonfly?",
+  "Where is the dragonfly?",
+  true
+ ],
+ "insects.beetle_w": [
+  "Beetle!",
+  "Be it all.",
+  false
+ ],
+ "insects.beetle_say": [
+  "Say it with me... beetle!",
+  "Say it with me. Be it all.",
+  false
+ ],
+ "insects.beetle_where": [
+  "Where is the beetle?",
+  "Where is the beetle?",
+  true
+ ],
+ "insects.firefly_w": [
+  "Firefly!",
+  "Firefly",
+  true
+ ],
+ "insects.firefly_say": [
+  "Say it with me... firefly!",
+  "Say it with me, Firefly.",
+  true
+ ],
+ "insects.firefly_where": [
+  "Where is the firefly?",
+  "Where is the Firefly?",
+  true
+ ],
+ "insects.mosquito_w": [
+  "Mosquito!",
+  "Mosquito",
+  true
+ ],
+ "insects.mosquito_say": [
+  "Say it with me... mosquito!",
+  "Say it with me, Mosquito.",
+  true
+ ],
+ "insects.mosquito_where": [
+  "Where is the mosquito?",
+  "Where is the mosquito?",
+  true
+ ],
+ "insects.fly_w": [
+  "Fly!",
+  "Fly",
+  true
+ ],
+ "insects.fly_say": [
+  "Say it with me... fly!",
+  "Say it with me fly",
+  true
+ ],
+ "insects.fly_where": [
+  "Where is the fly?",
+  "Where is the fly?",
+  true
+ ],
+ "insects.spider_w": [
+  "Spider!",
+  "Spider",
+  true
+ ],
+ "insects.spider_say": [
+  "Say it with me... spider!",
+  "Say it with me, Spider.",
+  true
+ ],
+ "insects.spider_where": [
+  "Where is the spider?",
+  "Where is the spider?",
+  true
+ ],
+ "insects.snail_w": [
+  "Snail!",
+  "Snail",
+  true
+ ],
+ "insects.snail_say": [
+  "Say it with me... snail!",
+  "Say it with me, snail.",
+  true
+ ],
+ "insects.snail_where": [
+  "Where is the snail?",
+  "Where is the snail?",
+  true
+ ],
+ "insects.worm_w": [
+  "Worm!",
+  "worm",
+  true
+ ],
+ "insects.worm_say": [
+  "Say it with me... worm!",
+  "Say it with me worm",
+  true
+ ],
+ "insects.worm_where": [
+  "Where is the worm?",
+  "Where is the worm?",
+  true
+ ],
+ "insects.cricket_w": [
+  "Cricket!",
+  "Cricket",
+  true
+ ],
+ "insects.cricket_say": [
+  "Say it with me... cricket!",
+  "Say it with me, Cricut.",
+  true
+ ],
+ "insects.cricket_where": [
+  "Where is the cricket?",
+  "Where is the cricket?",
+  true
+ ],
+ "insects.moth_w": [
+  "Moth!",
+  "Moth",
+  true
+ ],
+ "insects.moth_say": [
+  "Say it with me... moth!",
+  "Say it with me, Moth.",
+  true
+ ],
+ "insects.moth_where": [
+  "Where is the moth?",
+  "Where is the moth?",
+  true
+ ],
+ "insects.cockroach_w": [
+  "Cockroach!",
+  "Cockroach",
+  true
+ ],
+ "insects.cockroach_say": [
+  "Say it with me... cockroach!",
+  "Say it with me, cockroach.",
+  true
+ ],
+ "insects.cockroach_where": [
+  "Where is the cockroach?",
+  "Where is the cockroach?",
+  true
+ ],
+ "insects.wasp_w": [
+  "Wasp!",
+  "Wasp",
+  true
+ ],
+ "insects.wasp_say": [
+  "Say it with me... wasp!",
+  "Say it with me. Wasp.",
+  true
+ ],
+ "insects.wasp_where": [
+  "Where is the wasp?",
+  "Where is the Wasp?",
+  true
+ ],
+ "intro_birds": [
+  "Let's review birds!",
+  "Let's review birds",
+  true
+ ],
+ "birds.owl_w": [
+  "Owl!",
+  "OwL",
+  true
+ ],
+ "birds.owl_say": [
+  "Say it with me... owl!",
+  "Say it with me, owl.",
+  true
+ ],
+ "birds.owl_where": [
+  "Where is the owl?",
+  "Where is the owl?",
+  true
+ ],
+ "birds.parrot_w": [
+  "Parrot!",
+  "parrot",
+  true
+ ],
+ "birds.parrot_say": [
+  "Say it with me... parrot!",
+  "Say it with me, parrot.",
+  true
+ ],
+ "birds.parrot_where": [
+  "Where is the parrot?",
+  "Where is the parrot?",
+  true
+ ],
+ "birds.eagle_w": [
+  "Eagle!",
+  "Eagle",
+  true
+ ],
+ "birds.eagle_say": [
+  "Say it with me... eagle!",
+  "Say it with me, Eagle.",
+  true
+ ],
+ "birds.eagle_where": [
+  "Where is the eagle?",
+  "Where is the eagle?",
+  true
+ ],
+ "birds.flamingo_w": [
+  "Flamingo!",
+  "Flamingo",
+  true
+ ],
+ "birds.flamingo_say": [
+  "Say it with me... flamingo!",
+  "Say it with me, Flamingo.",
+  true
+ ],
+ "birds.flamingo_where": [
+  "Where is the flamingo?",
+  "Where is the flamingo?",
+  true
+ ],
+ "birds.peacock_w": [
+  "Peacock!",
+  "Peacock",
+  true
+ ],
+ "birds.peacock_say": [
+  "Say it with me... peacock!",
+  "Say it with me Peacock",
+  true
+ ],
+ "birds.peacock_where": [
+  "Where is the peacock?",
+  "Where is the peacock?",
+  true
+ ],
+ "birds.swan_w": [
+  "Swan!",
+  "Swan",
+  true
+ ],
+ "birds.swan_say": [
+  "Say it with me... swan!",
+  "Say it with me, swan.",
+  true
+ ],
+ "birds.swan_where": [
+  "Where is the swan?",
+  "Where is the swan?",
+  true
+ ],
+ "birds.crow_w": [
+  "Crow!",
+  "Crow",
+  true
+ ],
+ "birds.crow_say": [
+  "Say it with me... crow!",
+  "Say it with me, Crow.",
+  true
+ ],
+ "birds.crow_where": [
+  "Where is the crow?",
+  "Where is the crow?",
+  true
+ ],
+ "birds.dove_w": [
+  "Dove!",
+  "Dove",
+  true
+ ],
+ "birds.dove_say": [
+  "Say it with me... dove!",
+  "Say it with me, Dove.",
+  true
+ ],
+ "birds.dove_where": [
+  "Where is the dove?",
+  "Where is the dove?",
+  true
+ ],
+ "birds.rooster_w": [
+  "Rooster!",
+  "Rooster",
+  true
+ ],
+ "birds.rooster_say": [
+  "Say it with me... rooster!",
+  "Say it with me, Rooster.",
+  true
+ ],
+ "birds.rooster_where": [
+  "Where is the rooster?",
+  "Where's the rooster?",
+  true
+ ],
+ "birds.turkey_w": [
+  "Turkey!",
+  "Turkey",
+  true
+ ],
+ "birds.turkey_say": [
+  "Say it with me... turkey!",
+  "Say it with me, Turkey.",
+  true
+ ],
+ "birds.turkey_where": [
+  "Where is the turkey?",
+  "Where is the turkey?",
+  true
+ ],
+ "birds.chick_w": [
+  "Chick!",
+  "Check",
+  false
+ ],
+ "birds.chick_say": [
+  "Say it with me... chick!",
+  "Say it with me. Check.",
+  true
+ ],
+ "birds.chick_where": [
+  "Where is the chick?",
+  "Where is the check?",
+  true
+ ],
+ "birds.sparrow_w": [
+  "Sparrow!",
+  "Sparrow",
+  true
+ ],
+ "birds.sparrow_say": [
+  "Say it with me... sparrow!",
+  "Say it with me, Sparrow.",
+  true
+ ],
+ "birds.sparrow_where": [
+  "Where is the sparrow?",
+  "Where is the sparrow?",
+  true
+ ],
+ "birds.pigeon_w": [
+  "Pigeon!",
+  "Pigeon",
+  true
+ ],
+ "birds.pigeon_say": [
+  "Say it with me... pigeon!",
+  "Say it with me, Pigeon.",
+  true
+ ],
+ "birds.pigeon_where": [
+  "Where is the pigeon?",
+  "Where is the pigeon?",
+  true
+ ],
+ "birds.woodpecker_w": [
+  "Woodpecker!",
+  "Woodpecker",
+  true
+ ],
+ "birds.woodpecker_say": [
+  "Say it with me... woodpecker!",
+  "Say it with me, woodpecker.",
+  true
+ ],
+ "birds.woodpecker_where": [
+  "Where is the woodpecker?",
+  "Where is the woodpecker?",
+  true
+ ],
+ "birds.hummingbird_w": [
+  "Hummingbird!",
+  "Hummingbird",
+  true
+ ],
+ "birds.hummingbird_say": [
+  "Say it with me... hummingbird!",
+  "Say it with me hummingbird",
+  true
+ ],
+ "birds.hummingbird_where": [
+  "Where is the hummingbird?",
+  "Where is the hummingbird?",
+  true
+ ],
+ "birds.ostrich_w": [
+  "Ostrich!",
+  "Ostrich",
+  true
+ ],
+ "birds.ostrich_say": [
+  "Say it with me... ostrich!",
+  "Say it with me, ostrich.",
+  true
+ ],
+ "birds.ostrich_where": [
+  "Where is the ostrich?",
+  "Where is the ostrich?",
+  true
+ ],
+ "birds.toucan_w": [
+  "Toucan!",
+  "Toucan",
+  true
+ ],
+ "birds.toucan_say": [
+  "Say it with me... toucan!",
+  "Say it with me, Touken.",
+  true
+ ],
+ "birds.toucan_where": [
+  "Where is the toucan?",
+  "Where is the Toucan?",
+  true
+ ],
+ "birds.seagull_w": [
+  "Seagull!",
+  "Seagull",
+  true
+ ],
+ "birds.seagull_say": [
+  "Say it with me... seagull!",
+  "Say it with me, Seagull.",
+  true
+ ],
+ "birds.seagull_where": [
+  "Where is the seagull?",
+  "Where is the seagull?",
+  true
+ ],
+ "birds.robin_w": [
+  "Robin!",
+  "Robin",
+  true
+ ],
+ "birds.robin_say": [
+  "Say it with me... robin!",
+  "Say it with me, Robin.",
+  true
+ ],
+ "birds.robin_where": [
+  "Where is the robin?",
+  "Where is the Robin?",
+  true
+ ],
+ "birds.kingfisher_w": [
+  "Kingfisher!",
+  "Kingfisher",
+  true
+ ],
+ "birds.kingfisher_say": [
+  "Say it with me... kingfisher!",
+  "Say it with me, Kingfisher.",
+  true
+ ],
+ "birds.kingfisher_where": [
+  "Where is the kingfisher?",
+  "Where is the kingfisher?",
+  true
+ ],
+ "intro_food": [
+  "Let's review food!",
+  "Let's review food.",
+  true
+ ],
+ "food.bread_w": [
+  "Bread!",
+  "Bread",
+  true
+ ],
+ "food.bread_say": [
+  "Say it with me... bread!",
+  "Say it with me, bread.",
+  true
+ ],
+ "food.bread_where": [
+  "Where is the bread?",
+  "Where is the bread?",
+  true
+ ],
+ "food.egg_w": [
+  "Egg!",
+  "Egg",
+  true
+ ],
+ "food.egg_say": [
+  "Say it with me... egg!",
+  "Say it with me egg",
+  true
+ ],
+ "food.egg_where": [
+  "Where is the egg?",
+  "Where is the egg?",
+  true
+ ],
+ "food.rice_w": [
+  "Rice!",
+  "Rice",
+  true
+ ],
+ "food.rice_say": [
+  "Say it with me... rice!",
+  "Say it with me rice",
+  true
+ ],
+ "food.rice_where": [
+  "Where is the rice?",
+  "Where is the rice?",
+  true
+ ],
+ "food.noodles_w": [
+  "Noodles!",
+  "Noodles",
+  true
+ ],
+ "food.noodles_say": [
+  "Say it with me... noodles!",
+  "Say it with me. Noodles.",
+  true
+ ],
+ "food.noodles_where": [
+  "Where is the noodles?",
+  "Where is the noodles?",
+  true
+ ],
+ "food.soup_w": [
+  "Soup!",
+  "Soup",
+  true
+ ],
+ "food.soup_say": [
+  "Say it with me... soup!",
+  "Say it with me, soup.",
+  true
+ ],
+ "food.soup_where": [
+  "Where is the soup?",
+  "Where is the soup?",
+  true
+ ],
+ "food.salad_w": [
+  "Salad!",
+  "Salad",
+  true
+ ],
+ "food.salad_say": [
+  "Say it with me... salad!",
+  "Say it with me, salad.",
+  true
+ ],
+ "food.salad_where": [
+  "Where is the salad?",
+  "Where is the salad?",
+  true
+ ],
+ "food.cheese_w": [
+  "Cheese!",
+  "She is",
+  false
+ ],
+ "food.cheese_say": [
+  "Say it with me... cheese!",
+  "Say it with me, cheese.",
+  true
+ ],
+ "food.cheese_where": [
+  "Where is the cheese?",
+  "Where is the cheese?",
+  true
+ ],
+ "food.milk_w": [
+  "Milk!",
+  "milk",
+  true
+ ],
+ "food.milk_say": [
+  "Say it with me... milk!",
+  "Say it with me milk",
+  true
+ ],
+ "food.milk_where": [
+  "Where is the milk?",
+  "Where is the milk?",
+  true
+ ],
+ "food.juice_w": [
+  "Juice!",
+  "Juice",
+  true
+ ],
+ "food.juice_say": [
+  "Say it with me... juice!",
+  "Say it with me, juice.",
+  true
+ ],
+ "food.juice_where": [
+  "Where is the juice?",
+  "Where is the juice?",
+  true
+ ],
+ "food.pancake_w": [
+  "Pancake!",
+  "Pancake",
+  true
+ ],
+ "food.pancake_say": [
+  "Say it with me... pancake!",
+  "Say it with me, pancake.",
+  true
+ ],
+ "food.pancake_where": [
+  "Where is the pancake?",
+  "Where is the pancake?",
+  true
+ ],
+ "food.cereal_w": [
+  "Cereal!",
+  "Cereal",
+  true
+ ],
+ "food.cereal_say": [
+  "Say it with me... cereal!",
+  "Say it with me, cereal.",
+  true
+ ],
+ "food.cereal_where": [
+  "Where is the cereal?",
+  "Where is the cereal?",
+  true
+ ],
+ "food.chicken_w": [
+  "Chicken!",
+  "A chicken.",
+  true
+ ],
+ "food.chicken_say": [
+  "Say it with me... chicken!",
+  "Say it with me, chicken.",
+  true
+ ],
+ "food.chicken_where": [
+  "Where is the chicken?",
+  "Where is the chicken?",
+  true
+ ],
+ "food.fish_w": [
+  "Fish!",
+  "FISH",
+  true
+ ],
+ "food.fish_say": [
+  "Say it with me... fish!",
+  "Say it with me, fish.",
+  true
+ ],
+ "food.fish_where": [
+  "Where is the fish?",
+  "Where is the fish?",
+  true
+ ],
+ "food.sausage_w": [
+  "Sausage!",
+  "A Sausage",
+  true
+ ],
+ "food.sausage_say": [
+  "Say it with me... sausage!",
+  "Say it with me, sausage.",
+  true
+ ],
+ "food.sausage_where": [
+  "Where is the sausage?",
+  "Where is the sausage?",
+  true
+ ],
+ "food.pizza_w": [
+  "Pizza!",
+  "Pizza",
+  true
+ ],
+ "food.pizza_say": [
+  "Say it with me... pizza!",
+  "Say it with me, pizza.",
+  true
+ ],
+ "food.pizza_where": [
+  "Where is the pizza?",
+  "Where is the pizza?",
+  true
+ ],
+ "food.burger_w": [
+  "Burger!",
+  "Burger",
+  true
+ ],
+ "food.burger_say": [
+  "Say it with me... burger!",
+  "Say it with me, burger.",
+  true
+ ],
+ "food.burger_where": [
+  "Where is the burger?",
+  "Where's the burger?",
+  true
+ ],
+ "food.hotdog_w": [
+  "Hot dog!",
+  "Hot dog",
+  true
+ ],
+ "food.hotdog_say": [
+  "Say it with me... hot dog!",
+  "Say it with me hot dog",
+  true
+ ],
+ "food.hotdog_where": [
+  "Where is the hot dog?",
+  "Where's the hot dog?",
+  true
+ ],
+ "food.sandwich_w": [
+  "Sandwich!",
+  "A sandwich.",
+  true
+ ],
+ "food.sandwich_say": [
+  "Say it with me... sandwich!",
+  "Say it with me, sandwich.",
+  true
+ ],
+ "food.sandwich_where": [
+  "Where is the sandwich?",
+  "Where is the sandwich?",
+  true
+ ],
+ "food.fries_w": [
+  "French fries!",
+  "French fries",
+  true
+ ],
+ "food.fries_say": [
+  "Say it with me... french fries!",
+  "Say it with me, French fries.",
+  true
+ ],
+ "food.fries_where": [
+  "Where is the french fries?",
+  "Where is the French fries?",
+  true
+ ],
+ "food.spaghetti_w": [
+  "Spaghetti!",
+  "Spaghetti",
+  true
+ ],
+ "food.spaghetti_say": [
+  "Say it with me... spaghetti!",
+  "Say it with me, Spaghetti.",
+  true
+ ],
+ "food.spaghetti_where": [
+  "Where is the spaghetti?",
+  "Where is the spaghetti?",
+  true
+ ],
+ "intro_jobs": [
+  "Let's review jobs!",
+  "Let's review jobs.",
+  true
+ ],
+ "jobs.doctor_w": [
+  "Doctor!",
+  "Doctor",
+  true
+ ],
+ "jobs.doctor_say": [
+  "Say it with me... doctor!",
+  "Say it with me, doctor.",
+  true
+ ],
+ "jobs.doctor_where": [
+  "Where is the doctor?",
+  "Where is the doctor?",
+  true
+ ],
+ "jobs.nurse_w": [
+  "Nurse!",
+  "NURSE",
+  true
+ ],
+ "jobs.nurse_say": [
+  "Say it with me... nurse!",
+  "Say it with me, nurse.",
+  true
+ ],
+ "jobs.nurse_where": [
+  "Where is the nurse?",
+  "Where is the nurse?",
+  true
+ ],
+ "jobs.dentist_w": [
+  "Dentist!",
+  "DENTIST",
+  true
+ ],
+ "jobs.dentist_say": [
+  "Say it with me... dentist!",
+  "Say it with me, dentist.",
+  true
+ ],
+ "jobs.dentist_where": [
+  "Where is the dentist?",
+  "Where is the dentist?",
+  true
+ ],
+ "jobs.vet_w": [
+  "Vet!",
+  "Vat",
+  false
+ ],
+ "jobs.vet_say": [
+  "Say it with me... vet!",
+  "Say it with me, Vat.",
+  true
+ ],
+ "jobs.vet_where": [
+  "Where is the vet?",
+  "Where is the vet?",
+  true
+ ],
+ "jobs.pharmacist_w": [
+  "Pharmacist!",
+  "Pharmacist",
+  true
+ ],
+ "jobs.pharmacist_say": [
+  "Say it with me... pharmacist!",
+  "Say it with me, pharmacist.",
+  true
+ ],
+ "jobs.pharmacist_where": [
+  "Where is the pharmacist?",
+  "Where is the pharmacist?",
+  true
+ ],
+ "jobs.paramedic_w": [
+  "Paramedic!",
+  "Paramedic",
+  true
+ ],
+ "jobs.paramedic_say": [
+  "Say it with me... paramedic!",
+  "Say it with me, paramedic.",
+  true
+ ],
+ "jobs.paramedic_where": [
+  "Where is the paramedic?",
+  "Where is the paramedic?",
+  true
+ ],
+ "jobs.firefighter_w": [
+  "Firefighter!",
+  "Firefighter",
+  true
+ ],
+ "jobs.firefighter_say": [
+  "Say it with me... firefighter!",
+  "Say it with me, Firefighter.",
+  true
+ ],
+ "jobs.firefighter_where": [
+  "Where is the firefighter?",
+  "Where is the firefighter?",
+  true
+ ],
+ "jobs.police_officer_w": [
+  "Police officer!",
+  "Police officer",
+  true
+ ],
+ "jobs.police_officer_say": [
+  "Say it with me... police officer!",
+  "Say it with me, police officer.",
+  true
+ ],
+ "jobs.police_officer_where": [
+  "Where is the police officer?",
+  "Where is the police officer?",
+  true
+ ],
+ "jobs.lifeguard_w": [
+  "Lifeguard!",
+  "Lifeguard",
+  true
+ ],
+ "jobs.lifeguard_say": [
+  "Say it with me... lifeguard!",
+  "Say it with me, Lifeguard.",
+  true
+ ],
+ "jobs.lifeguard_where": [
+  "Where is the lifeguard?",
+  "Where is the lifeguard?",
+  true
+ ],
+ "jobs.soldier_w": [
+  "Soldier!",
+  "soldier",
+  true
+ ],
+ "jobs.soldier_say": [
+  "Say it with me... soldier!",
+  "Say it with me, soldier.",
+  true
+ ],
+ "jobs.soldier_where": [
+  "Where is the soldier?",
+  "Where is the soldier?",
+  true
+ ],
+ "jobs.security_guard_w": [
+  "Security guard!",
+  "Security Guard",
+  true
+ ],
+ "jobs.security_guard_say": [
+  "Say it with me... security guard!",
+  "Say it with me, Security Guard.",
+  true
+ ],
+ "jobs.security_guard_where": [
+  "Where is the security guard?",
+  "Where is the security guard?",
+  true
+ ],
+ "jobs.teacher_w": [
+  "Teacher!",
+  "Teacher",
+  true
+ ],
+ "jobs.teacher_say": [
+  "Say it with me... teacher!",
+  "Say it with me, teacher.",
+  true
+ ],
+ "jobs.teacher_where": [
+  "Where is the teacher?",
+  "Where is the teacher?",
+  true
+ ],
+ "jobs.scientist_w": [
+  "Scientist!",
+  "A scientist.",
+  true
+ ],
+ "jobs.scientist_say": [
+  "Say it with me... scientist!",
+  "Say it with me, scientist.",
+  true
+ ],
+ "jobs.scientist_where": [
+  "Where is the scientist?",
+  "Where is the scientist?",
+  true
+ ],
+ "jobs.librarian_w": [
+  "Librarian!",
+  "Librarian",
+  true
+ ],
+ "jobs.librarian_say": [
+  "Say it with me... librarian!",
+  "Say it with me, Librarian.",
+  true
+ ],
+ "jobs.librarian_where": [
+  "Where is the librarian?",
+  "Where is the librarian?",
+  true
+ ],
+ "jobs.engineer_w": [
+  "Engineer!",
+  "Engineer",
+  true
+ ],
+ "jobs.engineer_say": [
+  "Say it with me... engineer!",
+  "Say it with me, engineer.",
+  true
+ ],
+ "jobs.engineer_where": [
+  "Where is the engineer?",
+  "Where is the engineer?",
+  true
+ ],
+ "intro_feelings": [
+  "Let's review feelings!",
+  "Let's review feelings.",
+  true
+ ],
+ "feelings.happy_w": [
+  "Happy!",
+  "Happy",
+  true
+ ],
+ "feelings.happy_say": [
+  "Say it with me... happy!",
+  "Say it with me happy",
+  true
+ ],
+ "feelings.happy_where": [
+  "Where is the happy?",
+  "Where is the happy?",
+  true
+ ],
+ "feelings.sad_w": [
+  "Sad!",
+  "sad",
+  true
+ ],
+ "feelings.sad_say": [
+  "Say it with me... sad!",
+  "Say it with me sad",
+  true
+ ],
+ "feelings.sad_where": [
+  "Where is the sad?",
+  "Where is the sad?",
+  true
+ ],
+ "feelings.angry_w": [
+  "Angry!",
+  "angry",
+  true
+ ],
+ "feelings.angry_say": [
+  "Say it with me... angry!",
+  "Say it with me angry",
+  true
+ ],
+ "feelings.angry_where": [
+  "Where is the angry?",
+  "Where is the angry?",
+  true
+ ],
+ "feelings.scared_w": [
+  "Scared!",
+  "Scared.",
+  true
+ ],
+ "feelings.scared_say": [
+  "Say it with me... scared!",
+  "Say it with me, scared.",
+  true
+ ],
+ "feelings.scared_where": [
+  "Where is the scared?",
+  "Where is the scared?",
+  true
+ ],
+ "feelings.surprised_w": [
+  "Surprised!",
+  "Surprised.",
+  true
+ ],
+ "feelings.surprised_say": [
+  "Say it with me... surprised!",
+  "Say it with me, surprised.",
+  true
+ ],
+ "feelings.surprised_where": [
+  "Where is the surprised?",
+  "Where is the surprised?",
+  true
+ ],
+ "feelings.excited_w": [
+  "Excited!",
+  "Excited.",
+  true
+ ],
+ "feelings.excited_say": [
+  "Say it with me... excited!",
+  "Say it with me excited",
+  true
+ ],
+ "feelings.excited_where": [
+  "Where is the excited?",
+  "Where is the excited?",
+  true
+ ],
+ "feelings.tired_w": [
+  "Tired!",
+  "Tired",
+  true
+ ],
+ "feelings.tired_say": [
+  "Say it with me... tired!",
+  "Say it with me, tired.",
+  true
+ ],
+ "feelings.tired_where": [
+  "Where is the tired?",
+  "Where is the tired?",
+  true
+ ],
+ "feelings.sleepy_w": [
+  "Sleepy!",
+  "Asleepy",
+  true
+ ],
+ "feelings.sleepy_say": [
+  "Say it with me... sleepy!",
+  "Say it with me, Sleepy.",
+  true
+ ],
+ "feelings.sleepy_where": [
+  "Where is the sleepy?",
+  "Where is the Sleepy?",
+  true
+ ],
+ "feelings.hungry_w": [
+  "Hungry!",
+  "Hungry",
+  true
+ ],
+ "feelings.hungry_say": [
+  "Say it with me... hungry!",
+  "Say it with me hungry",
+  true
+ ],
+ "feelings.hungry_where": [
+  "Where is the hungry?",
+  "Where is the hungry?",
+  true
+ ],
+ "feelings.thirsty_w": [
+  "Thirsty!",
+  "Thirsty",
+  true
+ ],
+ "feelings.thirsty_say": [
+  "Say it with me... thirsty!",
+  "Say it with me, thirsty.",
+  true
+ ],
+ "feelings.thirsty_where": [
+  "Where is the thirsty?",
+  "Where is the thirsty?",
+  true
+ ],
+ "feelings.shy_w": [
+  "Shy!",
+  "shy",
+  true
+ ],
+ "feelings.shy_say": [
+  "Say it with me... shy!",
+  "Say it with me, shy.",
+  true
+ ],
+ "feelings.shy_where": [
+  "Where is the shy?",
+  "Where is the shy?",
+  true
+ ],
+ "feelings.bored_w": [
+  "Bored!",
+  "Bored",
+  true
+ ],
+ "feelings.bored_say": [
+  "Say it with me... bored!",
+  "Say it with me, bored.",
+  true
+ ],
+ "feelings.bored_where": [
+  "Where is the bored?",
+  "Where is the board?",
+  true
+ ],
+ "feelings.silly_w": [
+  "Silly!",
+  "Silly",
+  true
+ ],
+ "feelings.silly_say": [
+  "Say it with me... silly!",
+  "Say it with me, silly.",
+  true
+ ],
+ "feelings.silly_where": [
+  "Where is the silly?",
+  "Where is the silly?",
+  true
+ ],
+ "feelings.proud_w": [
+  "Proud!",
+  "Proud",
+  true
+ ],
+ "feelings.proud_say": [
+  "Say it with me... proud!",
+  "Say it with me, proud.",
+  true
+ ],
+ "feelings.proud_where": [
+  "Where is the proud?",
+  "Where is the proud?",
+  true
+ ],
+ "feelings.worried_w": [
+  "Worried!",
+  "Worried",
+  true
+ ],
+ "feelings.worried_say": [
+  "Say it with me... worried!",
+  "Say it with me, worried.",
+  true
+ ],
+ "feelings.worried_where": [
+  "Where is the worried?",
+  "Where is the worried?",
+  true
+ ],
+ "feelings.sick_w": [
+  "Sick!",
+  "sick",
+  true
+ ],
+ "feelings.sick_say": [
+  "Say it with me... sick!",
+  "Say it with me sick",
+  true
+ ],
+ "feelings.sick_where": [
+  "Where is the sick?",
+  "Where is the sick?",
+  true
+ ],
+ "feelings.calm_w": [
+  "Calm!",
+  "Calm",
+  true
+ ],
+ "feelings.calm_say": [
+  "Say it with me... calm!",
+  "Say it with me calm",
+  true
+ ],
+ "feelings.calm_where": [
+  "Where is the calm?",
+  "Where is the comm?",
+  true
+ ],
+ "feelings.brave_w": [
+  "Brave!",
+  "Braves",
+  true
+ ],
+ "feelings.brave_say": [
+  "Say it with me... brave!",
+  "Say it with me, brave.",
+  true
+ ],
+ "feelings.brave_where": [
+  "Where is the brave?",
+  "Where is the Brave?",
+  true
+ ],
+ "feelings.confused_w": [
+  "Confused!",
+  "Confused.",
+  true
+ ],
+ "feelings.confused_say": [
+  "Say it with me... confused!",
+  "Say it with me, confused.",
+  true
+ ],
+ "feelings.confused_where": [
+  "Where is the confused?",
+  "Where is the confused?",
+  true
+ ],
+ "feelings.loved_w": [
+  "Loved!",
+  "Loved",
+  true
+ ],
+ "feelings.loved_say": [
+  "Say it with me... loved!",
+  "Say it with me loved",
+  true
+ ],
+ "feelings.loved_where": [
+  "Where is the loved?",
+  "Where is the loved?",
+  true
+ ],
+ "intro_weather": [
+  "Let's review weather!",
+  "Let's review weather.",
+  true
+ ],
+ "weather.sunny_w": [
+  "Sunny!",
+  "Sunny",
+  true
+ ],
+ "weather.sunny_say": [
+  "Say it with me... sunny!",
+  "Say it with me, Sunny.",
+  true
+ ],
+ "weather.sunny_where": [
+  "Where is the sunny?",
+  "Where is the sunny?",
+  true
+ ],
+ "weather.cloudy_w": [
+  "Cloudy!",
+  "Cloudy",
+  true
+ ],
+ "weather.cloudy_say": [
+  "Say it with me... cloudy!",
+  "Say it with me, Cloudy.",
+  true
+ ],
+ "weather.cloudy_where": [
+  "Where is the cloudy?",
+  "Where is the cloudy?",
+  true
+ ],
+ "weather.rainy_w": [
+  "Rainy!",
+  "Rainy",
+  true
+ ],
+ "weather.rainy_say": [
+  "Say it with me... rainy!",
+  "Say it with me, Rainie.",
+  true
+ ],
+ "weather.rainy_where": [
+  "Where is the rainy?",
+  "Where is the Rainy?",
+  true
+ ],
+ "weather.snowy_w": [
+  "Snowy!",
+  "Snowy",
+  true
+ ],
+ "weather.snowy_say": [
+  "Say it with me... snowy!",
+  "Say it with me, Snowy.",
+  true
+ ],
+ "weather.snowy_where": [
+  "Where is the snowy?",
+  "Where is the snowy?",
+  true
+ ],
+ "weather.windy_w": [
+  "Windy!",
+  "Wendy",
+  false
+ ],
+ "weather.windy_say": [
+  "Say it with me... windy!",
+  "Say it with me, Wendy.",
+  true
+ ],
+ "weather.windy_where": [
+  "Where is the windy?",
+  "Where is the windy?",
+  true
+ ],
+ "weather.rainbow_w": [
+  "Rainbow!",
+  "Rainbow",
+  true
+ ],
+ "weather.rainbow_say": [
+  "Say it with me... rainbow!",
+  "Say it with me, Rainbow.",
+  true
+ ],
+ "weather.rainbow_where": [
+  "Where is the rainbow?",
+  "Where is the rainbow?",
+  true
+ ],
+ "weather.stormy_w": [
+  "Stormy!",
+  "Stormy",
+  true
+ ],
+ "weather.stormy_say": [
+  "Say it with me... stormy!",
+  "Say it with me. Stormy.",
+  true
+ ],
+ "weather.stormy_where": [
+  "Where is the stormy?",
+  "Where is the Stormy?",
+  true
+ ],
+ "weather.lightning_w": [
+  "Lightning!",
+  "Lightning",
+  true
+ ],
+ "weather.lightning_say": [
+  "Say it with me... lightning!",
+  "Say it with me lightning",
+  true
+ ],
+ "weather.lightning_where": [
+  "Where is the lightning?",
+  "Where is the lightning?",
+  true
+ ],
+ "weather.tornado_w": [
+  "Tornado!",
+  "TORNADO",
+  true
+ ],
+ "weather.tornado_say": [
+  "Say it with me... tornado!",
+  "Say it with me, tornado.",
+  true
+ ],
+ "weather.tornado_where": [
+  "Where is the tornado?",
+  "Where is the tornado?",
+  true
+ ],
+ "weather.hot_w": [
+  "Hot!",
+  "Hot",
+  true
+ ],
+ "weather.hot_say": [
+  "Say it with me... hot!",
+  "Say it with me hot",
+  true
+ ],
+ "weather.hot_where": [
+  "Where is the hot?",
+  "Where is the hot?",
+  true
+ ],
+ "weather.cold_w": [
+  "Cold!",
+  "Cold",
+  true
+ ],
+ "weather.cold_say": [
+  "Say it with me... cold!",
+  "Say it with me, cold.",
+  true
+ ],
+ "weather.cold_where": [
+  "Where is the cold?",
+  "Where is the cold?",
+  true
+ ],
+ "weather.winter_hat_w": [
+  "Winter hat!",
+  "Winter hat",
+  true
+ ],
+ "weather.winter_hat_say": [
+  "Say it with me... winter hat!",
+  "Say it with me winter hat",
+  true
+ ],
+ "weather.winter_hat_where": [
+  "Where is the winter hat?",
+  "Where is the winter hat?",
+  true
+ ],
+ "weather.puddle_w": [
+  "Puddle!",
+  "Puddle",
+  true
+ ],
+ "weather.puddle_say": [
+  "Say it with me... puddle!",
+  "Say it with me puddle",
+  true
+ ],
+ "weather.puddle_where": [
+  "Where is the puddle?",
+  "Where is the puddle?",
+  true
+ ],
+ "weather.foggy_w": [
+  "Foggy!",
+  "Foggy",
+  true
+ ],
+ "weather.foggy_say": [
+  "Say it with me... foggy!",
+  "Say it with me foggy",
+  true
+ ],
+ "weather.foggy_where": [
+  "Where is the foggy?",
+  "Where is the foggy?",
+  true
+ ],
+ "intro_actions": [
+  "Let's review actions!",
+  "Let's review actions.",
+  true
+ ],
+ "actions.crawl_w": [
+  "Crawl!",
+  "Crawl.",
+  true
+ ],
+ "actions.crawl_say": [
+  "Say it with me... crawl!",
+  "Say it with me. Crawl.",
+  true
+ ],
+ "actions.crawl_where": [
+  "Where is the crawl?",
+  "Where is the crawl?",
+  true
+ ],
+ "actions.run_w": [
+  "Run!",
+  "Run",
+  true
+ ],
+ "actions.run_say": [
+  "Say it with me... run!",
+  "Say it with me. Run.",
+  true
+ ],
+ "actions.run_where": [
+  "Where is the run?",
+  "Where is the run?",
+  true
+ ],
+ "actions.walk_w": [
+  "Walk!",
+  "walk",
+  true
+ ],
+ "actions.walk_say": [
+  "Say it with me... walk!",
+  "Say it with me walk",
+  true
+ ],
+ "actions.walk_where": [
+  "Where is the walk?",
+  "Where is the walk?",
+  true
+ ],
+ "actions.dance_w": [
+  "Dance!",
+  "Dance",
+  true
+ ],
+ "actions.dance_say": [
+  "Say it with me... dance!",
+  "Say it with me, dance.",
+  true
+ ],
+ "actions.dance_where": [
+  "Where is the dance?",
+  "Where is the dance?",
+  true
+ ],
+ "actions.laugh_w": [
+  "Laugh!",
+  "laugh",
+  true
+ ],
+ "actions.laugh_say": [
+  "Say it with me... laugh!",
+  "Say it with me, laugh.",
+  true
+ ],
+ "actions.laugh_where": [
+  "Where is the laugh?",
+  "Where is the laugh?",
+  true
+ ],
+ "actions.jump_w": [
+  "Jump!",
+  "JUMP",
+  true
+ ],
+ "actions.jump_say": [
+  "Say it with me... jump!",
+  "Say it with me jump",
+  true
+ ],
+ "actions.jump_where": [
+  "Where is the jump?",
+  "Where is the jump?",
+  true
+ ],
+ "actions.play_w": [
+  "Play!",
+  "Play",
+  true
+ ],
+ "actions.play_say": [
+  "Say it with me... play!",
+  "Say it with me. Play.",
+  true
+ ],
+ "actions.play_where": [
+  "Where is the play?",
+  "Where is the play?",
+  true
+ ],
+ "actions.stand_w": [
+  "Stand!",
+  "Stand.",
+  true
+ ],
+ "actions.stand_say": [
+  "Say it with me... stand!",
+  "Say it with me. Stand.",
+  true
+ ],
+ "actions.stand_where": [
+  "Where is the stand?",
+  "Where is the stand?",
+  true
+ ],
+ "actions.drink_w": [
+  "Drink!",
+  "drink",
+  true
+ ],
+ "actions.drink_say": [
+  "Say it with me... drink!",
+  "Say it with me drink",
+  true
+ ],
+ "actions.drink_where": [
+  "Where is the drink?",
+  "Where is the drink?",
+  true
+ ],
+ "actions.write_w": [
+  "Write!",
+  "Right.",
+  false
+ ],
+ "actions.write_say": [
+  "Say it with me... write!",
+  "Say it with me right",
+  true
+ ],
+ "actions.write_where": [
+  "Where is the write?",
+  "Where is the right?",
+  true
+ ],
+ "actions.think_w": [
+  "Think!",
+  "think",
+  true
+ ],
+ "actions.think_say": [
+  "Say it with me... think!",
+  "Say it with me. Think.",
+  true
+ ],
+ "actions.think_where": [
+  "Where is the think?",
+  "Where is the think?",
+  true
+ ],
+ "actions.read_w": [
+  "Read!",
+  "read",
+  true
+ ],
+ "actions.read_say": [
+  "Say it with me... read!",
+  "Say it with me. Read.",
+  true
+ ],
+ "actions.read_where": [
+  "Where is the read?",
+  "Where is the read?",
+  true
+ ],
+ "actions.sleep_w": [
+  "Sleep!",
+  "Asleep",
+  true
+ ],
+ "actions.sleep_say": [
+  "Say it with me... sleep!",
+  "Say it with me, sleep.",
+  true
+ ],
+ "actions.sleep_where": [
+  "Where is the sleep?",
+  "Where is the sleep?",
+  true
+ ],
+ "actions.sweep_w": [
+  "Sweep!",
+  "Sweep.",
+  true
+ ],
+ "actions.sweep_say": [
+  "Say it with me... sweep!",
+  "Say it with me. Sweep.",
+  true
+ ],
+ "actions.sweep_where": [
+  "Where is the sweep?",
+  "Where is the sweep?",
+  true
+ ],
+ "actions.cry_w": [
+  "Cry!",
+  "Cry",
+  true
+ ],
+ "actions.cry_say": [
+  "Say it with me... cry!",
+  "Say it with me cry",
+  true
+ ],
+ "actions.cry_where": [
+  "Where is the cry?",
+  "Where is the cry?",
+  true
+ ],
+ "actions.ride_w": [
+  "Ride a bike!",
+  "ride a bike",
+  true
+ ],
+ "actions.ride_say": [
+  "Say it with me... ride a bike!",
+  "Say it with me, ride a bike.",
+  true
+ ],
+ "actions.ride_where": [
+  "Where is the ride a bike?",
+  "Where is the Ride-A-Bike?",
+  true
+ ],
+ "actions.kick_w": [
+  "Kick!",
+  "KICK",
+  true
+ ],
+ "actions.kick_say": [
+  "Say it with me... kick!",
+  "Say it with me, kick.",
+  true
+ ],
+ "actions.kick_where": [
+  "Where is the kick?",
+  "Where is the kick?",
+  true
+ ],
+ "actions.clap_w": [
+  "Clap!",
+  "Clap",
+  true
+ ],
+ "actions.clap_say": [
+  "Say it with me... clap!",
+  "Say it with me clap",
+  true
+ ],
+ "actions.clap_where": [
+  "Where is the clap?",
+  "Where is the clap?",
+  true
+ ],
+ "actions.sneeze_w": [
+  "Sneeze!",
+  "SNEEZ",
+  true
+ ],
+ "actions.sneeze_say": [
+  "Say it with me... sneeze!",
+  "Say it with me, sneeze.",
+  true
+ ],
+ "actions.sneeze_where": [
+  "Where is the sneeze?",
+  "Where is the sneeze?",
+  true
+ ],
+ "actions.sing_w": [
+  "Sing!",
+  "sing",
+  true
+ ],
+ "actions.sing_say": [
+  "Say it with me... sing!",
+  "Say it with me sing",
+  true
+ ],
+ "actions.sing_where": [
+  "Where is the sing?",
+  "Where is the sing?",
+  true
+ ],
+ "hook0": [
+  "Hi friends! It's me, Lulo!",
+  "Hi friends, it's me, Lulu.",
+  true
+ ],
+ "hook1": [
+  "Today, we will review lots and lots of words!",
+  "Today, we will review lots and lots of words.",
+  true
+ ],
+ "hook2": [
+  "Are you ready? Let's go!",
+  "Are you ready? Let's go!",
+  true
+ ],
+ "game1": [
+  "Game time! Listen and find!",
+  "Game time listen and find",
+  true
+ ],
+ "abc": [
+  "Is it A, B, or C?",
+  "Is it A, B, or C?",
+  true
+ ],
+ "its_a": [
+  "It's A!",
+  "It's A.",
+  true
+ ],
+ "its_b": [
+  "It's B!",
+  "It's B.",
+  true
+ ],
+ "its_c": [
+  "It's C!",
+  "It's C.",
+  true
+ ],
+ "yay": [
+  "Yay! Great job!",
+  "Yay, great job!",
+  true
+ ],
+ "guess": [
+  "What is it?",
+  "What is it?",
+  true
+ ],
+ "bye": [
+  "Wow! You learned so many words today! Great job! See you next time. Bye bye!",
+  "Wow, you learned so many words today. Great job! See you next time. Bye-bye.",
+  true
+ ]
+}

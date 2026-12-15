@@ -1,0 +1,56 @@
+import numpy as np
+SR=24000
+def env_adsr(n,a=0.005,r=0.2):
+    e=np.ones(n); na=int(a*SR); e[:na]=np.linspace(0,1,na); e*=np.exp(-np.arange(n)/(r*SR)); return e
+def sfx_pop():
+    n=int(0.16*SR); t=np.arange(n)/SR; f=500+900*np.exp(-t*25); ph=2*np.pi*np.cumsum(f)/SR
+    return (np.sin(ph)*env_adsr(n,0.002,0.05)*0.8).astype(np.float32)
+def sfx_ding(f0=1318.5):
+    n=int(0.9*SR); t=np.arange(n)/SR
+    s=sum(a*np.sin(2*np.pi*f0*m*t) for a,m in [(1,1),(0.4,2.01),(0.2,3.02)])
+    return (s*env_adsr(n,0.002,0.35)*0.35).astype(np.float32)
+def sfx_whoosh(d=0.35,seed=1):
+    rng=np.random.default_rng(seed); n=int(d*SR); x=rng.standard_normal(n)
+    # sweep lowpass via moving average with varying window
+    out=np.zeros(n); acc=0; 
+    for i in range(n):
+        k=0.02+0.25*np.sin(np.pi*i/n); acc+= k*(x[i]-acc); out[i]=acc
+    return (out*np.sin(np.pi*np.arange(n)/n)*0.5).astype(np.float32)
+def sfx_correct():
+    out=np.zeros(int(0.8*SR),np.float32)
+    for i,f in enumerate([1046.5,1318.5,1568.0]):
+        d=sfx_ding(f)[:int(0.6*SR)]; s=int(i*0.09*SR); out[s:s+len(d)]+=d*0.8
+    return out
+def sfx_tick():
+    n=int(0.05*SR); t=np.arange(n)/SR; return (np.sin(2*np.pi*1800*t)*np.exp(-t*90)*0.5).astype(np.float32)
+def music(dur,seed=22,bpm=112):
+    rng=np.random.default_rng(seed); n=int(dur*SR); out=np.zeros(n,np.float32)
+    beat=60/bpm; key=[0,2,4,5,7,9,11]; root=55*2**(rng.integers(0,5)/12)*2  # ~110-150Hz
+    prog=[[0,2,4],[4,6,1],[5,0,2],[3,5,0]]  # I V vi IV (scale degrees)
+    def note(deg,octv): 
+        o,d=divmod(deg,7); return root*2**((key[d]+12*(o+octv))/12)
+    def pluck(f,d,amp):
+        m=int(d*SR); t=np.arange(m)/SR
+        s=np.sin(2*np.pi*f*t)+0.3*np.sin(2*np.pi*2*f*t)+0.12*np.sin(2*np.pi*3*f*t)
+        return (s*np.exp(-t*5.5)*np.minimum(1,t/0.004)*amp).astype(np.float32)
+    def add(s,t0):
+        i=int(t0*SR); j=min(n,i+len(s)); 
+        if i<n: out[i:j]+=s[:j-i]
+    mel_pat=[rng.choice([0,1,2,2,3,4,4,5,7]) for _ in range(16)]
+    t=0; bar=0
+    while t<dur:
+        ch=prog[bar%4]
+        add(pluck(note(ch[0],-1),beat*2,0.35),t); add(pluck(note(ch[0],-1),beat*2,0.3),t+beat*2)
+        for k in range(8):  # offbeat chord stabs + melody
+            tt=t+k*beat/2
+            if k%2==1:
+                for d in ch: add(pluck(note(d,1),0.25,0.07),tt)
+            idx=(bar%2)*8+k
+            if rng.random()<0.7: add(pluck(note(ch[0]+mel_pat[idx]%7,2),0.4,0.11),tt)
+        for k in range(8):  # shaker
+            m=int(0.04*SR); nz=rng.standard_normal(m)*np.exp(-np.arange(m)/(0.008*SR)); nz=np.diff(nz,prepend=0)
+            add((nz*(0.05 if k%2 else 0.03)).astype(np.float32),t+k*beat/2)
+        t+=beat*4; bar+=1
+    out/=np.max(np.abs(out))+1e-9
+    f=int(1.5*SR); out[-f:]*=np.linspace(1,0,f); out[:int(.5*SR)]*=np.linspace(0,1,int(.5*SR))
+    return out
