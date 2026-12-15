@@ -1,0 +1,19 @@
+# Líu Lo English – assets & build method (mirror of Claude's memory notes, updated 2026-12-15)
+
+## Assets the user sent
+- Lulo mascot: "Glossy_Lulo_Graduation_Sticker_Sheet" (4 poses) and "Graduation_Owl_Expression_Sticker_Sheet" (12 expressions: wow, wink, shock "!!", thinking "?", love heart, crying, angry, shy, sleeping, reading, idea bulb, party) — transparent PNG sheets
+- 10 backgrounds (Dec 13): clay rainbow + flowers, kids' study room desk, pastel night sky, village garden white fence, magic forest glowing mushrooms, tropical beach, farm red barn, lotus pond bridge, blue kids' bedroom, spring meadow
+- Frames/boards: kindergarten classroom scenes set, fantasy timber-house empty banner, kindergarten colourful banner, tree-stump house frame; landscapes 49682, 49686–49689
+- Item sheets: Dinosaurs chart, Careers poster, 20 emotions chibi, Garden insects chart, Space sheets (2), cute chibi icon sheets (24 and 25 icons — use instead of stock icons), Weather (14), Actions (20), Christmas (20), Food (Day 22, 20 items)
+- Word-scene frame images (Dec 15): spiral notebook, open book, pink sticky note, red retro TV, blue sky cloud frame, wooden sign board, green chalkboard (white text on it). Code-drawn frames too: TV, curtain stage, whiteboard, lined notebook, wooden picture frame, tablet, window, taped photo, candy-stripe, speech bubble. Vary frames/layouts between videos.
+- Word titles: letters spaced a little apart; spelling letters as loud as spoken words.
+
+## Build method (approved)
+- Voice: Kokoro TTS, af_heart, US English, style "B": slower (~0.9, key word ~0.88), expressive punctuation and breath pauses ("Say it with me... pizza!", "Now, let's spell it!"). Every line checked with Whisper; regenerate misheard lines.
+- Spelling letters = old approved letters cut from the Day 17 Dinosaurs video (Demucs vocals); F, J, Q, W, Z generated. Never regenerate/pitch-shift letters.
+- Per word: "Word!" → "Say it with me... word!" → "Now, let's spell it!" → letters ~0.85–0.9s apart → "Word!" → example sentence → action line → 1s pause → "Now, your turn!" → ~3.2s wait with ticks → praise (Great job / Well done / Awesome / Super).
+- Opening: find-mission hook with a Found counter; first word within ~10s.
+- Future videos: livelier and more interactive (guess-the-silhouette, Lulo acting out actions, clap/point/say-it-loud prompts, varied mini games, bigger rewards, yes/no questions); reuse items from earlier topics as decorative details.
+- Long compilation/review videos: 1440p output is enough; daily videos 4K.
+- Big Review (Dec 15): 166 words — Dinosaurs, Space, Bugs, Birds, Food, Jobs, Feelings, Weather, Actions (Christmas kept for a holiday video).
+- Backups: push every asset/code/voice change and these notes to this repo automatically.
