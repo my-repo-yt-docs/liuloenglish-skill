@@ -239,7 +239,7 @@ class WordScene(Scene):
         s.pulses = [s.tw - s.t0, s.tsay - s.t0, s.tw2 - s.t0]
         x0, y0, x1, y1 = s.cb; s.cw, s.ch = x1 - x0, y1 - y0; s.cx = (x0 + x1) / 2
         s.ty = y0 + 0.095 * s.ch; s.iy = y0 + 0.475 * s.ch; s.by = y0 + 0.89 * s.ch
-        s.item_h = fit_h('I_' + k, 0.66 * s.cw, 0.56 * s.ch)
+        s.item_h = fit_h('I_' + k, 0.74 * s.cw, 0.61 * s.ch)
         s.tsize = int(min(118 if len(w) < 10 else 100, 0.165 * s.ch))
         s.ssize = int(min(56, 0.09 * s.ch))
     def draw(s, fr, t):
@@ -321,7 +321,7 @@ class GameScene(Scene):
             a = 0.35 if (ans and not good) else 1.0
             bounce = 1 + (0.08 * math.sin(math.pi * min(1, (tg - r['tans']) / 0.4)) if ans and good else 0)
             blend(fr, cv2.resize(cs, None, fx=sc * bounce, fy=sc * bounce), cx, 560, a)
-            blend(fr, sprite('I_' + k, fit_h('I_' + k, 220, 210) * sc * bounce), cx, 545, a)
+            blend(fr, sprite('I_' + k, fit_h('I_' + k, 240, 240) * sc * bounce), cx, 548, a)
             lab = circle_spr(40, (66, 165, 245) if not (ans and good) else (102, 187, 106), 'ABC'[j])
             blend(fr, cv2.resize(lab, None, fx=sc, fy=sc), cx, 395, a)
         # countdown dots

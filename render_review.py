@@ -46,7 +46,7 @@ class TopicIntro(Scene):
         for i, k in enumerate(s.keys):
             cx = 960 + (i - 2) * 330; cy = 680 + (20 if i % 2 else -20)
             sci = pop(t, 0.3 + i * 0.12, 0.35)
-            if sci > 0.02: blend(fr, sprite('I_' + k, fit_h('I_' + k, 280, 250) * sci), cx, cy + 10 * math.sin(t * 3 + i))
+            if sci > 0.02: blend(fr, sprite('I_' + k, fit_h('I_' + k, 330, 300) * sci), cx, cy + 10 * math.sin(t * 3 + i))
         lulo_draw(fr, t, 'party', 1750, 900, 260)
 
 class RevWord(Scene):
@@ -62,8 +62,8 @@ class RevWord(Scene):
         tl.wait(s.reveal + 0.35)
         s.tw = tl.clip(V(f'{key}_w'), 1.1); s.tsay = tl.clip(V(f'{key}_say'), 0.7); s.t1 = tl.t
         x0, y0, x1, y1 = s.cb; s.cw, s.ch = x1 - x0, y1 - y0; s.cx = (x0 + x1) / 2
-        s.ty = y0 + 0.11 * s.ch; s.iy = y0 + 0.52 * s.ch; s.by = y0 + 0.9 * s.ch
-        s.item_h = fit_h('I_' + key, 0.7 * s.cw, 0.62 * s.ch)
+        s.ty = y0 + 0.10 * s.ch; s.iy = y0 + 0.57 * s.ch; s.by = y0 + 0.9 * s.ch
+        s.item_h = fit_h('I_' + key, 0.82 * s.cw, 0.74 * s.ch)
         s.tsize = int(min(118 if len(word) < 12 else 92, 0.16 * s.ch))
     def draw(s, fr, t):
         fr[:] = s.base; T0 = s.t0
@@ -87,7 +87,7 @@ class RevWord(Scene):
                 ws = word_spr(s.w, s.tsize, s.num); sc2 = pop(t, s.tw - T0 - 0.1, 0.3)
                 if sc2 > 0.02: blend(fr, cv2.resize(ws, None, fx=sc2, fy=sc2), s.cx, s.ty)
             if s.tw - T0 + 0.6 <= t < s.tsay - T0:
-                b = pill_spr('Say it!', int(min(50, 0.08 * s.ch)), bg=(102, 187, 106, 250), fg=(255, 255, 255)); blend(fr, b, s.cx, s.by)
+                b = pill_spr('Say it!', 50, bg=(102, 187, 106, 250), fg=(255, 255, 255)); lx, ly, lh = s.lulo; blend(fr, b, lx, ly - lh / 2 - 50)
         key = s.seq[0] if t < s.reveal else (s.seq[1] if t < s.tsay - T0 else s.seq[2])
         lx, ly, lh = s.lulo; lulo_draw(fr, t, key, lx, ly, lh)
         blend(fr, pill_spr(f'{s.num}/{s.total}', 40, bg=(255, 241, 118, 245), fg=(120, 60, 0)), *s.cpos)
