@@ -55,7 +55,7 @@ class RevWord(Scene):
         fr = get_frame(frame); s.cb = fr[1]; s.lulo = fr[2]; s.dark = fr[3].endswith('_dark'); s.hud = fr[3].replace('_dark', '')
         s.base = make_base(bg, header=None, frame=fr)
         hdr = pill_spr(topic_title, 40, bg=(255, 255, 255, 230), fg=(239, 108, 0)); blend(s.base, hdr, 40 + hdr.shape[1] / 2, 62)
-        s.cpos = (1700, 62) if s.hud == 'split' else (40 + 150, 140)
+        s.cpos = (40 + 90, 140)
         s.reveal = 1.3
         tl.clip(sfx_tick(), at=tl.t + 0.15, vol=0.35, kind='sfx')
         tl.clip(sfx_pop(), at=tl.t + s.reveal, vol=0.7, kind='sfx'); tl.clip(sfx_ding(1318.5), at=tl.t + s.reveal + 0.05, vol=0.25, kind='sfx')

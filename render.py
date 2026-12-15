@@ -218,7 +218,7 @@ class WordScene(Scene):
         s.base = make_base(bgname, header=None, frame=fr)
         hdr = pill_spr(f'Day {T.DAY} · {T.TOPIC}', 40, bg=(255, 255, 255, 230), fg=(239, 108, 0))
         blend(s.base, hdr, 40 + hdr.shape[1] / 2, 62)
-        s.cpos = (1700, 62) if s.hud == 'split' else (40 + counter_spr(n_total, n_total).shape[1] / 2, 140)
+        s.cpos = (40 + counter_spr(n_total, n_total).shape[1] / 2, 140)
         s.boxcol = boxcol; s.seq = seq or LULO_SEQ[idx % len(LULO_SEQ)]
         tl.clip(sfx_pop(), at=tl.t + 0.15, vol=0.7, kind='sfx'); s.reveal = 0.15
         tl.wait(0.6)

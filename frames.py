@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFilter
 import math
 W,H=1920,1080
-X0,Y0,X1,Y1=470,110,1450,975
+X0,Y0,X1,Y1=430,95,1500,990
 INNER=(255,253,246,240)
 def shadow(d,box,r): d.rounded_rectangle([box[0]+8,box[1]+16,box[2]+8,box[3]+16],r,fill=(0,0,0,55))
 def tv(ov,d):
@@ -81,15 +81,15 @@ DARK={'chalkboard'}
 def get_frame(kind):
     """returns overlay(1920x1080 RGBA), content box, lulo (x,y,h), hud ('split' or 'left')"""
     if kind in KINDS:
-        return frame_overlay(kind),(X0,Y0,X1,Y1),(255,790,360),'split'
+        return frame_overlay(kind),(X0,Y0,X1,Y1),(215,800,330),'split'
     im=Image.open(f'{ROOTF}/assets/frames/{kind}.png').convert('RGBA')
-    s=min(1560/im.width,1075/im.height); im=im.resize((int(im.width*s),int(im.height*s)),Image.LANCZOS)
-    cx,cy=1140,545; ox,oy=int(cx-im.width/2),int(cy-im.height/2)
+    s=min(1680/im.width,1110/im.height); im=im.resize((int(im.width*s),int(im.height*s)),Image.LANCZOS)
+    cx,cy=1150,545; ox,oy=int(cx-im.width/2),int(cy-im.height/2)
     ov=Image.new('RGBA',(W,H),(0,0,0,0))
     sh=Image.new('RGBA',im.size,(0,0,0,0)); sh.putalpha(im.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*0.3)))
     ov.alpha_composite(sh,(ox+8,oy+14)); ov.alpha_composite(im,(ox,oy))
     r=IMG_FRAMES[kind]; cb=(ox+r[0]*s,oy+r[1]*s,ox+r[2]*s,oy+r[3]*s)
-    return ov,cb,(190,840,300),('left_dark' if kind in DARK else 'left')
+    return ov,cb,(170,850,280),('left_dark' if kind in DARK else 'left')
 ALL_FRAMES=list(KINDS)+list(IMG_FRAMES)
 
 # ---- more code-drawn frames (Dec 15) ----

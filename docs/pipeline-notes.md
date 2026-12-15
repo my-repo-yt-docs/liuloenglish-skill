@@ -16,6 +16,7 @@
 - Opening: find-mission hook with a Found counter; first word within ~10s.
 - Future videos: livelier and more interactive (guess-the-silhouette, Lulo acting out actions, clap/point/say-it-loud prompts, varied mini games, bigger rewards, yes/no questions); reuse items from earlier topics as decorative details.
 - Long compilation/review videos: 1440p output is enough; daily videos 4K.
+- Frames bigger (Dec 15): image frames fill ~1680x1110 px of the 1920x1080 scene, drawn frames 430–1500 x 95–990; header and counter both top-left; Lulo smaller at bottom-left.
 - Items must be big in word scenes (Dec 15: enlarged to ~61% of the frame height in lessons, ~74% in review); don't redo the Big Review video.
 - Big Review (Dec 15): 166 words — Dinosaurs, Space, Bugs, Birds, Food, Jobs, Feelings, Weather, Actions (Christmas kept for a holiday video).
 - Backups: push every asset/code/voice change and these notes to this repo automatically.
