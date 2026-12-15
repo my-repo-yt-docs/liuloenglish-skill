@@ -108,7 +108,9 @@ class OutroRev(Scene):
 def build_review(T):
     for f in os.listdir(T.VOICE_DIR):
         if f.endswith('.wav'): VOICE[f[:-4]] = sf.read(f'{T.VOICE_DIR}/{f}')[0].astype(np.float32)
-    for f in os.listdir(f'{ROOT}/assets/lulo'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/lulo/{f}')
+    for d_ in ('lulo', 'lulo2'):
+        if os.path.isdir(f'{ROOT}/assets/{d_}'):
+            for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
     allkeys = []; words = []
     for sd, _, items in T.SETS:
         for k, w in items:

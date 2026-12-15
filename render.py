@@ -385,7 +385,9 @@ def build(T, voice_dir):
         if f.endswith('.wav'): VOICE[f[:-4]] = sf.read(f'{voice_dir}/{f}')[0].astype(np.float32)
     for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ': LET[c] = sf.read(f'{ROOT}/letters_final_loud/{c}.wav')[0].astype(np.float32)
     for k, _, _, _ in T.WORDS: SPR['I_' + k] = load_rgba(f'{ROOT}/{T.ITEM_DIR}/{k}.png')
-    for f in os.listdir(f'{ROOT}/assets/lulo'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/lulo/{f}')
+    for d_ in ('lulo', 'lulo2'):
+        if os.path.isdir(f'{ROOT}/assets/{d_}'):
+            for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
     tl = TL(); n = len(T.WORDS)
     tl.scenes.append(HookScene(tl, T, n))
     bgs = T.BGS; cols = [(239, 83, 80), (66, 165, 245), (102, 187, 106), (255, 167, 38), (171, 71, 188), (38, 198, 218)]
