@@ -72,7 +72,7 @@ IMG_FRAMES={  # name: safe content rect inside the 1536x1024 image
  'notebook_pencil':(345,205,1295,855),
  'book_open':(215,215,1290,870),
  'sticky_pink':(435,285,1265,895),
- 'tv_red':(365,335,1115,860),
+ 'tv_red':(345,318,1135,878),
  'cloud_sky':(235,305,1325,855),
  'wood_sign':(265,275,1300,830),
  'chalkboard':(355,265,1335,825),

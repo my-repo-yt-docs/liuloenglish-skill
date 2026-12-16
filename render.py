@@ -162,7 +162,7 @@ class TL:
 def V(key): return VOICE[key]
 VOICE = {}; LET = {}
 
-def letters_for(word): return [c for c in word.upper()]
+def letters_for(word): return [c if c.isalpha() else ' ' for c in word.upper()]
 
 # ---------------- scene builders ----------------
 class Scene:
@@ -179,8 +179,8 @@ def lulo_draw(fr, t, key, cx, cy, h, t_pop=None, bob=True):
 
 class HookScene(Scene):
     def __init__(s, tl, T, n_total):
-        super().__init__(tl.t); s.base = make_base('meadow', panel=False, header=f'Day {T.DAY} · {T.TOPIC}')
-        s.n = n_total; s.cols = [(239, 83, 80), (66, 165, 245), (102, 187, 106), (255, 167, 38), (171, 71, 188)]
+        super().__init__(tl.t); s.base = make_base(getattr(T, 'HOOK_BG', 'meadow'), panel=False, header=f'Day {T.DAY} · {T.TOPIC}')
+        s.n = n_total; s.inter = getattr(T, 'INTERACTIVE', False); s.cols = [(239, 83, 80), (66, 165, 245), (102, 187, 106), (255, 167, 38), (171, 71, 188)]
         tl.wait(0.25); tl.clip(sfx_whoosh(), at=tl.t, vol=0.5, kind='sfx')
         s.l0 = tl.clip(V('hook0'), 0.45); s.l1 = tl.clip(V('hook1'), 0.4); s.l2 = tl.clip(V('hook2'), 0.3)
         s.tc = tl.t; tl.clip(sfx_ding(), at=tl.t, vol=0.6, kind='sfx'); tl.wait(0.6)
@@ -188,7 +188,10 @@ class HookScene(Scene):
         s.t1 = tl.t
     def draw(s, fr, t):
         fr[:] = s.base
-        key = 'cry' if t < s.l1 - s.t0 else ('shock' if t < s.l2 - s.t0 else 'idea')
+        if getattr(s, 'inter', False):
+            key = 'hi_gift' if t < s.l0 - s.t0 + 1.2 else ('worried' if t < s.l2 - s.t0 else 'determined')
+        else:
+            key = 'cry' if t < s.l1 - s.t0 else ('shock' if t < s.l2 - s.t0 else 'idea')
         lulo_draw(fr, t, key, 960, 400, 520, t_pop=0.05)
         for i, c in enumerate(s.cols):
             sh = math.sin(2 * math.pi * (t * 3 + i * 0.37)) * (8 if t > s.l1 - s.t0 else 2)
@@ -208,6 +211,13 @@ class HookScene(Scene):
 def counter_spr(n, tot): return pill_spr(f'Found {n}/{tot}', 42, bg=(255, 241, 118, 245), fg=(120, 60, 0))
 
 FRAMES = ['tv', 'stage', 'notebook', 'woodframe', 'tablet', 'whiteboard']
+REWARDS = []
+def silhouette_spr(key, h, light=False):
+    sk = ('SL_' if light else 'S_') + key
+    if sk not in SPR:
+        a = SPR['I_' + key].copy(); a[..., :3] = (235, 245, 250) if light else (90, 60, 60); SPR[sk] = a
+    return sprite(sk, h)
+
 LULO_SEQ = [('wow', 'party', 'wink'), ('shock', 'pose1', 'love'), ('wow', 'pose3', 'wink'), ('think', 'party', 'idea'),
             ('shock', 'pose2', 'love'), ('wow', 'pose4', 'wink')]
 
@@ -220,8 +230,17 @@ class WordScene(Scene):
         blend(s.base, hdr, 40 + hdr.shape[1] / 2, 62)
         s.cpos = (40 + counter_spr(n_total, n_total).shape[1] / 2, 140)
         s.boxcol = boxcol; s.seq = seq or LULO_SEQ[idx % len(LULO_SEQ)]
-        tl.clip(sfx_pop(), at=tl.t + 0.15, vol=0.7, kind='sfx'); s.reveal = 0.15
-        tl.wait(0.6)
+        s.inter = getattr(T, 'INTERACTIVE', False); s.sil = 0
+        if s.inter:
+            s.sil = 1.3  # silhouette guess time
+            tl.clip(sfx_pop(), at=tl.t + 0.15, vol=0.6, kind='sfx'); tl.clip(sfx_tick(), at=tl.t + 0.7, vol=0.35, kind='sfx')
+            tl.clip(sfx_pop(), at=tl.t + 0.15 + s.sil, vol=0.7, kind='sfx'); tl.clip(sfx_ding(1318.5), at=tl.t + 0.2 + s.sil, vol=0.25, kind='sfx')
+            s.reveal = 0.15 + s.sil; tl.wait(0.6 + s.sil)
+            s.reward = REWARDS[idx % len(REWARDS)] if REWARDS else None
+            s.good_face = ['thumbs_up', 'cheer', 'laugh', 'excited'][idx % 4]
+        else:
+            tl.clip(sfx_pop(), at=tl.t + 0.15, vol=0.7, kind='sfx'); s.reveal = 0.15
+            tl.wait(0.6)
         s.tw = tl.clip(V(f'{k}_w'), 0.9); s.tsay = tl.clip(V(f'{k}_say'), 0.9)
         s.tspell = tl.clip(V('spell'), 0.55)
         s.letters = letters_for(w); s.lt = []
@@ -238,15 +257,20 @@ class WordScene(Scene):
         s.t1 = tl.t; s.sent = sent; s.act = act
         s.pulses = [s.tw - s.t0, s.tsay - s.t0, s.tw2 - s.t0]
         x0, y0, x1, y1 = s.cb; s.cw, s.ch = x1 - x0, y1 - y0; s.cx = (x0 + x1) / 2
-        s.ty = y0 + 0.095 * s.ch; s.iy = y0 + 0.475 * s.ch; s.by = y0 + 0.89 * s.ch
-        s.item_h = fit_h('I_' + k, 0.74 * s.cw, 0.61 * s.ch)
+        s.ty = y0 + 0.085 * s.ch; s.iy = y0 + 0.50 * s.ch; s.by = y0 + 0.91 * s.ch
+        s.item_h = fit_h('I_' + k, 0.78 * s.cw, 0.68 * s.ch)
         s.tsize = int(min(118 if len(w) < 10 else 100, 0.165 * s.ch))
         s.ssize = int(min(56, 0.09 * s.ch))
     def draw(s, fr, t):
         fr[:] = s.base; T0 = s.t0
-        if t < s.reveal + 0.45:
-            lo = min(1, max(0, t / (s.reveal + 0.2)))
-            box = lunchbox_spr(s.boxcol, round(lo, 2)); a = max(0.0, 1 - max(0, t - s.reveal - 0.1) / 0.3)
+        if s.inter and 0.15 <= t < s.reveal:
+            wob = 1 + 0.03 * math.sin(t * 9)
+            blend(fr, silhouette_spr(s.k, s.item_h * wob * min(1, (t - 0.15) / 0.25 + 0.01), s.dark), s.cx, s.iy)
+            q = text_spr('What is it?', int(min(80, 0.12 * s.ch)), color=(239, 108, 0), sw=10); blend(fr, q, s.cx, s.ty)
+            blend(fr, circle_spr(46, (255, 202, 40), '?', 70, (120, 60, 0)), s.cx + s.item_h * 0.42, s.iy - s.item_h * 0.38 + 8 * math.sin(t * 6))
+        if t < (0.6 if s.inter else s.reveal + 0.45):
+            lo = min(1, max(0, t / (0.35)))
+            box = lunchbox_spr(s.boxcol, round(lo, 2)); a = max(0.0, 1 - max(0, t - (0.15 if s.inter else s.reveal) - 0.1) / 0.3)
             k = 0.9 * s.ch / 865
             if a > 0: blend(fr, cv2.resize(box, (int(box.shape[1] * k), int(box.shape[0] * k))), s.cx, s.iy + 25 * k, a)
         sc = pop(t, s.reveal, 0.45)
@@ -257,7 +281,7 @@ class WordScene(Scene):
         if t >= s.tw - T0:
             ws = word_spr(s.w, s.tsize, s.idx); sc2 = pop(t, s.tw - T0, 0.3)
             if sc2 > 0.02: blend(fr, cv2.resize(ws, None, fx=sc2, fy=sc2), s.cx, s.ty)
-        n = len(s.letters); size = int(min(110, 0.15 * s.ch, s.cw * 0.98 / n - 6))
+        n = len(s.letters); size = int(min(110, 0.13 * s.ch, s.cw * 0.98 / n - 6))
         if s.tspell - T0 <= t < s.ts - T0:
             x0 = s.cx - (n * (size + 6)) / 2 + (size + 6) / 2
             for i, c in enumerate(s.letters):
@@ -274,11 +298,24 @@ class WordScene(Scene):
             sp = text_spr(txt, s.ssize, color=(255, 255, 255) if s.dark else (70, 45, 25), stroke=(30, 60, 45) if s.dark else (255, 255, 255), sw=8)
             if sp.shape[1] > s.cw * 0.98: sp = cv2.resize(sp, None, fx=s.cw * 0.98 / sp.shape[1], fy=s.cw * 0.98 / sp.shape[1], interpolation=cv2.INTER_AREA)
             blend(fr, sp, s.cx, s.by)
-        if t < s.tspell - T0: key = s.seq[0]
+        if s.inter and t < s.reveal: key = 'think2' if s.idx % 2 == 0 else 'peek'
+        elif t < s.tspell - T0: key = s.seq[0]
         elif t < s.ta - T0: key = s.seq[1]
+        elif s.inter and t >= s.tgood - T0: key = s.good_face
         else: key = s.seq[2]
         lx, ly, lh = s.lulo
         lulo_draw(fr, t, key, lx, ly, lh)
+        if s.inter and s.reward and t >= s.tgood - T0:
+            scr = pop(t, s.tgood - T0, 0.35)
+            if scr > 0.02:
+                ry = ly - lh / 2 - 105
+                blend(fr, circle_spr(85, (255, 241, 118)), lx, ry)
+                blend(fr, sprite('R_' + s.reward, fit_h('R_' + s.reward, 140, 130) * scr), lx, ry)
+                st_ = t - (s.tgood - T0)
+                if st_ < 0.7:
+                    for j in range(6):
+                        a_ = j * math.pi / 3; rr = 90 + st_ * 80
+                        blend(fr, circle_spr(9, (255, 235, 59)), lx + rr * math.cos(a_), ry + rr * math.sin(a_), max(0, 1 - st_ / 0.7))
         if s.tturn - T0 <= t < s.tgood - T0:
             sc3 = pop(t, s.tturn - T0, 0.3); b = pill_spr('Your turn!', 50, bg=(102, 187, 106, 250), fg=(255, 255, 255))
             if sc3 > 0.02: blend(fr, cv2.resize(b, None, fx=sc3, fy=sc3), lx, ly - lh / 2 - 60)
@@ -292,6 +329,7 @@ class GameScene(Scene):
         s.tintro = tl.clip(V('game1'), 0.4)
         for ri, (target, opts) in enumerate(rounds):
             r = {'target': target, 'opts': opts, 'name': dict((k, w) for k, w, _, _ in T.WORDS)[target]}
+            if target in getattr(T, 'PLURALS', ()): r['qtext'] = f"Where are the {r['name'].lower()}?"
             r['t0'] = tl.t; tl.clip(sfx_pop(), at=tl.t, vol=0.5, kind='sfx'); tl.wait(0.4)
             r['tq'] = tl.clip(V(f'{target}_where'), 0.35); r['tabc'] = tl.clip(V('abc'), 0.25)
             for j in range(3): tl.clip(sfx_tick(), at=tl.t + j * 0.8, vol=0.5, kind='sfx')
@@ -367,10 +405,22 @@ class OutroScene(Scene):
         super().__init__(tl.t); s.base = make_base(bgname, panel=False, header=f'Day {T.DAY} · {T.TOPIC}')
         s.items = [k for k, _, _, _ in T.WORDS]
         tl.clip(sfx_correct(), at=tl.t, vol=0.5, kind='sfx'); tl.wait(0.3)
+        s.inter = getattr(T, 'INTERACTIVE', False); s.tbye = None
+        if s.inter and 'gift_open' in VOICE:
+            tl.clip(V('gift_open'), 0.5); s.tbye = tl.t - s.t0
         tl.clip(V('bye'), 1.6); s.t1 = tl.t
     def draw(s, fr, t):
         fr[:] = s.base
         n = len(s.items)
+        if s.inter:
+            for i, k in enumerate(s.items):
+                row = i % 2; j = i // 2
+                cx = 135 + j * 183 + 6 * math.sin(t * 1.3 + i); cy = (190 if row == 0 else 935) + 12 * math.sin(2 * math.pi * t / 1.2 + i)
+                sc = pop(t, 0.05 + i * 0.04, 0.3)
+                if sc > 0.02: blend(fr, sprite('I_' + k, fit_h('I_' + k, 150, 130) * sc), cx, cy)
+            key = 'gift' if (s.tbye is None or t < s.tbye) else 'party'
+            lulo_draw(fr, t, key, 960, 560, 470 if key == 'gift' else 440, t_pop=0.0)
+            return
         for i, k in enumerate(s.items):
             row = i % 2; j = i // 2
             cx = 135 + j * 183 + 6 * math.sin(t * 1.3 + i); cy = (190 if row == 0 else 935) + 12 * math.sin(2 * math.pi * t / 1.2 + i)
@@ -385,6 +435,12 @@ def build(T, voice_dir):
         if f.endswith('.wav'): VOICE[f[:-4]] = sf.read(f'{voice_dir}/{f}')[0].astype(np.float32)
     for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ': LET[c] = sf.read(f'{ROOT}/letters_final_loud/{c}.wav')[0].astype(np.float32)
     for k, _, _, _ in T.WORDS: SPR['I_' + k] = load_rgba(f'{ROOT}/{T.ITEM_DIR}/{k}.png')
+    if getattr(T, 'INTERACTIVE', False):
+        import glob as _g
+        pool = sorted(p for d in ('food', 'dino', 'space', 'birds', 'insects', 'weather') for p in _g.glob(f'{ROOT}/assets/review/{d}/*.png'))
+        rng_ = random.Random(T.DAY * 31); rng_.shuffle(pool); REWARDS.clear()
+        for p in pool[:len(T.WORDS)]:
+            key = os.path.basename(os.path.dirname(p)) + '.' + os.path.basename(p)[:-4]; SPR['R_' + key] = load_rgba(p); REWARDS.append(key)
     for d_ in ('lulo', 'lulo2'):
         if os.path.isdir(f'{ROOT}/assets/{d_}'):
             for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
