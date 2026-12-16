@@ -18,5 +18,6 @@
 - Long compilation/review videos: 1440p output is enough; daily videos 4K.
 - Frames bigger (Dec 15): image frames fill ~1680x1110 px of the 1920x1080 scene, drawn frames 430–1500 x 95–990; header and counter both top-left; Lulo smaller at bottom-left.
 - Items must be big in word scenes (Dec 15: enlarged to ~61% of the frame height in lessons, ~74% in review); don't redo the Big Review video.
+- Reading pace of the Big Review video approved (Dec 16) — keep it: voice B (word ~0.88, lines ~0.9); per word silhouette ~1.3s → reveal → "Word!" → ~1.1s pause → "Say it with me... word!" → ~0.7s.
 - Big Review (Dec 15): 166 words — Dinosaurs, Space, Bugs, Birds, Food, Jobs, Feelings, Weather, Actions (Christmas kept for a holiday video).
 - Backups: push every asset/code/voice change and these notes to this repo automatically.
