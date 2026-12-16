@@ -22,3 +22,9 @@
 - Reading pace of the Big Review video approved (Dec 16) — keep it: voice B (word ~0.88, lines ~0.9); per word silhouette ~1.3s → reveal → "Word!" → ~1.1s pause → "Say it with me... word!" → ~0.7s.
 - Big Review (Dec 15): 166 words — Dinosaurs, Space, Bugs, Birds, Food, Jobs, Feelings, Weather, Actions (Christmas kept for a holiday video).
 - Backups: push every asset/code/voice change and these notes to this repo automatically.
+
+## Accessories set (Dec 16, Day 23)
+- `assets/accessories/` – 26 items cut from the user's accessories sheet (`_sheet_accessories.png`): straw_hat, sun_hat, crown, cap, beret, beanie, fedora, cat_ears, goggles, santa_hat, shoes, sneakers, boots, sneakers_purple, rain_boots, handbag, backpack, scarf, mittens, gloves, heart_glasses, star_glasses, bow_blue, bow_pink, hair_clip, umbrella.
+- User rule: for shoes, hats and similar accessories, use these standalone item images (not the girl-wearing versions). Girl versions kept as `assets/clothes/*_girl.png`.
+- Reuse them as props or rewards with Lulo in later videos (more interaction).
+- Day 23 Clothes: interactive mode (silhouette guess → reveal, reward sticker, gift outro). Output: 4K, about 11:30.
