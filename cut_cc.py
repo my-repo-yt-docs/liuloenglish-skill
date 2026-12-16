@@ -1,11 +1,11 @@
 import numpy as np, cv2, sys
 from PIL import Image, ImageFilter
-def cut_cc(path,rows,names,outdir,scale=2.0,sharp=(2.2,70,2),minseed=3000,join=45):
+def cut_cc(path,rows,names,outdir,scale=2.0,sharp=(2.2,70,2),minseed=3000,join=45,split_tall=False):
     a=np.array(Image.open(path).convert('RGBA')); m=(a[...,3]>40).astype(np.uint8)
     n0,lab0,st0,_=cv2.connectedComponentsWithStats(m)
     for i in range(1,n0):
         x,y,w,h,ar=st0[i]
-        if h>380:  # two items touching vertically: cut at narrowest row in the middle band
+        if split_tall and h>380:  # two items touching vertically: cut at narrowest row in the middle band
             sub=(lab0[y:y+h,x:x+w]==i).sum(1); lo,hi=int(h*0.3),int(h*0.7); cr=y+lo+int(np.argmin(sub[lo:hi]))
             m[cr,x:x+w]=0; m[cr+1,x:x+w]=0
     n,lab,st,cen=cv2.connectedComponentsWithStats(m)
