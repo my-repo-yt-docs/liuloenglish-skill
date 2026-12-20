@@ -27,3 +27,14 @@
 
 ## Posting schedule
 - From Dec 20, 2026: one video every 2 days, not daily.
+
+## Topic research (Dec 21, vidIQ)
+- Own channel, best videos (28 days): Jobs 1.37K views, Sea Animals 1.2K, Action Words 1.17K, Body Parts 969, Dinosaurs 824, Toys 821. Reviews and compilations are weaker.
+- Keywords:
+  - "guess the animal sound": 90K/mo, competition 48.
+  - "farm animal sounds": 104K, +144%.
+  - "animal sounds for kids": 183K, +42%.
+  - "farm animals for kids": 89K.
+  - "wild animals for kids": 81K, competition 47.
+- Next topic: Farm Animals with sounds, in story format ("Lulo visits the farm", guess the sound). After that: Wild/Jungle animals with sounds. New Year around Dec 27.
+- Real animal sounds in the vidIQ library: cow, pig, sheep, horse, duck, dog, cat, hen, frog, goat. No rooster or donkey; generating them costs credits.
