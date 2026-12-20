@@ -54,3 +54,44 @@ def music(dur,seed=22,bpm=112):
     out/=np.max(np.abs(out))+1e-9
     f=int(1.5*SR); out[-f:]*=np.linspace(1,0,f); out[:int(.5*SR)]*=np.linspace(0,1,int(.5*SR))
     return out
+
+def jingle_music(dur, bpm=120):
+    """Jingle Bells chorus (public domain, 1857) on glockenspiel + bass + sleigh bells, looped."""
+    n = int(dur * SR); out = np.zeros(n, np.float32); beat = 60 / bpm
+    rng = np.random.default_rng(7)
+    N = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11, 'C2': 12}
+    mel = [('E',1),('E',1),('E',2),('E',1),('E',1),('E',2),('E',1),('G',1),('C',1.5),('D',.5),('E',4),
+           ('F',1),('F',1),('F',1.5),('F',.5),('F',1),('E',1),('E',1),('E',.5),('E',.5),('E',1),('D',1),('D',1),('E',1),('D',2),('G',2),
+           ('E',1),('E',1),('E',2),('E',1),('E',1),('E',2),('E',1),('G',1),('C',1.5),('D',.5),('E',4),
+           ('F',1),('F',1),('F',1.5),('F',.5),('F',1),('E',1),('E',1),('E',.5),('E',.5),('G',1),('G',1),('F',1),('D',1),('C',4)]
+    chords = ['C','C','C','C','F','C','G','G','C','C','C','C','F','C','G','C']
+    root = {'C': 130.81, 'F': 174.61, 'G': 98.0}
+    def glock(f, d, amp):
+        m = int(min(d, 1.2) * SR) + int(0.3 * SR); t = np.arange(m) / SR
+        s_ = np.sin(2*np.pi*f*t) + 0.35*np.sin(2*np.pi*2.76*f*t)*np.exp(-t*9) + 0.15*np.sin(2*np.pi*5.4*f*t)*np.exp(-t*16)
+        return (s_ * np.exp(-t*3.2) * np.minimum(1, t/0.003) * amp).astype(np.float32)
+    def bass(f, d, amp):
+        m = int(d * SR); t = np.arange(m) / SR
+        s_ = np.sin(2*np.pi*f*t) + 0.25*np.sin(2*np.pi*2*f*t)
+        return (s_ * np.exp(-t*4) * np.minimum(1, t/0.005) * amp).astype(np.float32)
+    def add(s_, t0):
+        i = int(t0 * SR); j = min(n, i + len(s_))
+        if 0 <= i < n: out[i:j] += s_[:j - i]
+    loop = 64 * beat; t0 = 0.0
+    while t0 < dur:
+        t = t0
+        for name, d in mel:
+            add(glock(523.25 * 2 ** (N[name] / 12), d * beat, 0.22), t); t += d * beat
+        for b, ch in enumerate(chords):
+            tb = t0 + b * 4 * beat; f = root[ch] / 2
+            for k in range(4):
+                add(bass(f * (1.5 if k % 2 else 1.0), beat * 0.9, 0.32), tb + k * beat)
+                for d_ in (0, 4, 7):
+                    if k % 2 == 1: add(glock(root[ch] * 2 ** (d_ / 12) * (1.26 if (d_ == 4 and ch == 'G') else 1) , 0.2, 0.03), tb + k * beat)
+            for k in range(8):  # sleigh bells
+                m = int(0.07 * SR); nz = rng.standard_normal(m) * np.exp(-np.arange(m) / (0.015 * SR)); nz = np.diff(nz, prepend=0)
+                add((nz * (0.07 if k % 2 == 0 else 0.045)).astype(np.float32), tb + k * beat / 2)
+        t0 += loop
+    out /= np.max(np.abs(out)) + 1e-9
+    f = int(1.5 * SR); out[-f:] *= np.linspace(1, 0, f); out[:int(.3 * SR)] *= np.linspace(0, 1, int(.3 * SR))
+    return out

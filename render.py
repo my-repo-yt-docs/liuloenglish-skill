@@ -162,7 +162,7 @@ class TL:
 def V(key): return VOICE[key]
 VOICE = {}; LET = {}
 
-def letters_for(word): return [c if c.isalpha() else ' ' for c in word.upper()]
+def letters_for(word): return [c if c.isalpha() else ' ' for c in word.upper().replace('.', '')]
 
 # ---------------- scene builders ----------------
 class Scene:
@@ -181,10 +181,19 @@ class HookScene(Scene):
     def __init__(s, tl, T, n_total):
         super().__init__(tl.t); s.base = make_base(getattr(T, 'HOOK_BG', 'meadow'), panel=False, header=f'Day {T.DAY} · {T.TOPIC}')
         s.n = n_total; s.inter = getattr(T, 'INTERACTIVE', False); s.cols = [(239, 83, 80), (66, 165, 245), (102, 187, 106), (255, 167, 38), (171, 71, 188)]
-        tl.wait(0.25); tl.clip(sfx_whoosh(), at=tl.t, vol=0.5, kind='sfx')
-        s.l0 = tl.clip(V('hook0'), 0.45); s.l1 = tl.clip(V('hook1'), 0.4); s.l2 = tl.clip(V('hook2'), 0.3)
-        s.tc = tl.t; tl.clip(sfx_ding(), at=tl.t, vol=0.6, kind='sfx'); tl.wait(0.6)
-        s.lines = [(s.l0, T.HOOK[0]), (s.l1, T.HOOK[1]), (s.l2, T.HOOK[2])]
+        s.fast = getattr(T, 'FAST_HOOK', False)
+        if s.fast:
+            s.burst = [w[0] for w in T.WORDS][:10]
+            tl.clip(sfx_whoosh(), at=tl.t, vol=0.5, kind='sfx')
+            for i in range(len(s.burst)): tl.clip(sfx_pop(), at=tl.t + 0.1 + i * 0.12, vol=0.45, kind='sfx')
+            s.l0 = tl.clip(V('hook0'), 0.15); s.l1 = tl.clip(V('hook1'), 0.1); s.l2 = s.l1
+            s.tc = s.l0; tl.clip(sfx_ding(), at=tl.t, vol=0.6, kind='sfx'); tl.wait(0.25)
+            s.lines = [(s.l0, T.HOOK_TEXT[0]), (s.l1, T.HOOK_TEXT[1])]
+        else:
+            tl.wait(0.25); tl.clip(sfx_whoosh(), at=tl.t, vol=0.5, kind='sfx')
+            s.l0 = tl.clip(V('hook0'), 0.45); s.l1 = tl.clip(V('hook1'), 0.4); s.l2 = tl.clip(V('hook2'), 0.3)
+            s.tc = tl.t; tl.clip(sfx_ding(), at=tl.t, vol=0.6, kind='sfx'); tl.wait(0.6)
+            s.lines = [(s.l0, T.HOOK[0]), (s.l1, T.HOOK[1]), (s.l2, T.HOOK[2])]
         s.t1 = tl.t
     def draw(s, fr, t):
         fr[:] = s.base
@@ -192,6 +201,23 @@ class HookScene(Scene):
             key = 'hi_gift' if t < s.l0 - s.t0 + 1.2 else ('worried' if t < s.l2 - s.t0 else 'determined')
         else:
             key = 'cry' if t < s.l1 - s.t0 else ('shock' if t < s.l2 - s.t0 else 'idea')
+        if getattr(s, 'fast', False):
+            key = 'hi_gift' if t < s.l1 - s.t0 else 'excited'
+            lulo_draw(fr, t, key, 960, 560, 460, t_pop=0.0)
+            pos = [(230, 330), (1690, 330), (210, 760), (1710, 760), (520, 220), (1400, 220), (470, 930), (1450, 930), (760, 950), (1160, 950)]
+            for i, kk in enumerate(s.burst):
+                sc = pop(t, 0.1 + i * 0.12, 0.35)
+                if sc > 0.02:
+                    x, y = pos[i % len(pos)]; h = 250 * sc * (1 + 0.04 * math.sin(t * 5 + i))
+                    blend(fr, sprite('I_' + kk, h), x, y + 10 * math.sin(t * 3 + i))
+            txt = None
+            for tt, l in s.lines:
+                if t >= tt - s.t0: txt = l
+            if txt:
+                sp = pill_spr(txt, 70, bg=(255, 255, 255, 245), fg=(200, 40, 40), pad=(44, 20)); blend(fr, sp, 960, 110)
+            sc = pop(t, s.tc - s.t0)
+            if sc > 0.02: blend(fr, cv2.resize(counter_spr(0, s.n), None, fx=sc, fy=sc), 1700, 62)
+            return
         lulo_draw(fr, t, key, 960, 400, 520, t_pop=0.05)
         for i, c in enumerate(s.cols):
             sh = math.sin(2 * math.pi * (t * 3 + i * 0.37)) * (8 if t > s.l1 - s.t0 else 2)
@@ -241,19 +267,24 @@ class WordScene(Scene):
         else:
             tl.clip(sfx_pop(), at=tl.t + 0.15, vol=0.7, kind='sfx'); s.reveal = 0.15
             tl.wait(0.6)
-        s.tw = tl.clip(V(f'{k}_w'), 0.9); s.tsay = tl.clip(V(f'{k}_say'), 0.9)
+        tg = 0.7 if getattr(T, 'TIGHT', False) else 0.9; s_tg = tg
+        s.tw = tl.clip(V(f'{k}_w'), tg); s.tsay = tl.clip(V(f'{k}_say'), tg)
         s.tspell = tl.clip(V('spell'), 0.55)
         s.letters = letters_for(w); s.lt = []
         for i, c in enumerate(s.letters):
             if c == ' ': s.lt.append(tl.t); tl.wait(0.4); continue
             a = LET[c]; t0 = tl.clip(a, at=tl.t); s.lt.append(t0)
             last = all(cc == ' ' for cc in s.letters[i + 1:])
-            tl.t = t0 + (len(a) / SR + 0.7 if last else max(0.9, len(a) / SR + 0.4))
-        s.tw2 = tl.clip(V(f'{k}_w'), 1.0)
-        s.ts = tl.clip(V(f'{k}_s'), 0.9); s.ta = tl.clip(V(f'{k}_a'), 1.0)
+            tl.t = t0 + (len(a) / SR + 0.7 if last else max(0.8 if s_tg < 0.9 else 0.9, len(a) / SR + (0.35 if s_tg < 0.9 else 0.4)))
+        s.tw2 = tl.clip(V(f'{k}_w'), 1.0 if s_tg >= 0.9 else 0.8)
+        s.ts = tl.clip(V(f'{k}_s'), tg)
+        ae = getattr(T, 'ACTION_EVERY', 1)
+        if idx % ae == 0: s.ta = tl.clip(V(f'{k}_a'), 1.0)
+        else: s.ta = 1e9
         s.tturn = tl.clip(V('turn'), 0.0)
-        for j in range(3): tl.clip(sfx_tick(), at=tl.t + 0.8 + j * 0.8, vol=0.45, kind='sfx')
-        tl.wait(3.2); s.tfound = tl.t; tl.clip(sfx_ding(1568), at=tl.t, vol=0.4, kind='sfx'); s.tgood = tl.clip(V(f'good{idx % 4}'), 0.8)
+        tw_ = getattr(T, 'TURN_WAIT', 3.2); nt = 3 if tw_ >= 3 else 2
+        for j in range(nt): tl.clip(sfx_tick(), at=tl.t + 0.8 + j * 0.8, vol=0.45, kind='sfx')
+        tl.wait(tw_); s.tfound = tl.t; tl.clip(sfx_ding(1568), at=tl.t, vol=0.4, kind='sfx'); s.tgood = tl.clip(V(f'good{idx % 4}'), 0.8)
         s.t1 = tl.t; s.sent = sent; s.act = act
         s.pulses = [s.tw - s.t0, s.tsay - s.t0, s.tw2 - s.t0]
         x0, y0, x1, y1 = s.cb; s.cw, s.ch = x1 - x0, y1 - y0; s.cx = (x0 + x1) / 2
@@ -351,17 +382,17 @@ class GameScene(Scene):
         q = text_spr(r.get('qtext') or f"Where is the {r['name'].lower()}?", 76, color=(239, 108, 0), sw=10); blend(fr, q, 960, 200)
         ans = tg >= r['tans']
         for j, k in enumerate(r['opts']):
-            cx = 660 + j * 300; sc = pop(lt, 0.05 + j * 0.08, 0.35)
+            cx = 610 + j * 350; sc = pop(lt, 0.05 + j * 0.08, 0.35)
             if sc < 0.02: continue
             good = k == r['target']
             outline = (102, 187, 106) if (ans and good) else (255, 214, 120)
-            cs = card_spr(260, 330, outline=outline, ow=12 if (ans and good) else 8)
+            cs = card_spr(320, 400, outline=outline, ow=12 if (ans and good) else 8)
             a = 0.35 if (ans and not good) else 1.0
             bounce = 1 + (0.08 * math.sin(math.pi * min(1, (tg - r['tans']) / 0.4)) if ans and good else 0)
             blend(fr, cv2.resize(cs, None, fx=sc * bounce, fy=sc * bounce), cx, 560, a)
-            blend(fr, sprite('I_' + k, fit_h('I_' + k, 240, 240) * sc * bounce), cx, 548, a)
+            blend(fr, sprite('I_' + k, fit_h('I_' + k, 295, 330) * sc * bounce), cx, 552, a)
             lab = circle_spr(40, (66, 165, 245) if not (ans and good) else (102, 187, 106), 'ABC'[j])
-            blend(fr, cv2.resize(lab, None, fx=sc, fy=sc), cx, 395, a)
+            blend(fr, cv2.resize(lab, None, fx=sc, fy=sc), cx, 362, a)
         # countdown dots
         if tg >= r['tabc'] and not ans:
             el = tg - r['tabc'] - 0.0
@@ -431,6 +462,7 @@ class OutroScene(Scene):
 
 # ---------------- main ----------------
 def build(T, voice_dir):
+    global CUR_T; CUR_T = T
     for f in os.listdir(voice_dir):
         if f.endswith('.wav'): VOICE[f[:-4]] = sf.read(f'{voice_dir}/{f}')[0].astype(np.float32)
     for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ': LET[c] = sf.read(f'{ROOT}/letters_final_loud/{c}.wav')[0].astype(np.float32)
@@ -464,16 +496,18 @@ def build(T, voice_dir):
     tl.scenes.append(OutroScene(tl, T, T.OUTRO_BG))
     return tl
 
+CUR_T = None
 def mix(tl, path, seed):
     dur = tl.t + 0.5; n = int(dur * SR); v = np.zeros(n, np.float32); fx = np.zeros(n, np.float32)
     for t0, a, vol, kind in tl.audio:
         i = int(t0 * SR); j = min(n, i + len(a)); (v if kind == 'voice' else fx)[i:j] += a[:j - i] * vol
     v /= max(1e-6, np.max(np.abs(v))) / 0.92
-    m = music(dur, seed=seed)
+    m = jingle_music(dur) if getattr(CUR_T, 'MUSIC', '') == 'jingle' else music(dur, seed=seed)
     # duck music under voice
     env = np.convolve(np.abs(v), np.ones(int(0.15 * SR)) / (0.15 * SR), 'same'); duck = np.where(env > 0.02, 0.6, 1.0)
     duck = np.convolve(duck, np.ones(int(0.2 * SR)) / (0.2 * SR), 'same')
-    out = v + fx * 0.7 + m * 0.085 * duck
+    mv = getattr(CUR_T, 'MUSIC_VOL', 0.085)
+    out = v + fx * 0.7 + m * mv * duck
     out = np.tanh(out * 1.05) * 0.95
     sf.write(path, out, SR)
 

@@ -28,3 +28,19 @@
 - User rule: for shoes, hats and similar accessories, use these standalone item images (not the girl-wearing versions). Girl versions kept as `assets/clothes/*_girl.png`.
 - Reuse them as props or rewards with Lulo in later videos (more interaction).
 - Day 23 Clothes: interactive mode (silhouette guess → reveal, reward sticker, gift outro). Output: 4K, about 11:30.
+
+## Retention check (Dec 20, vidIQ, last 28 days)
+- Average view ~45–60 s (≈10%). On the sampled video, 25% had left by ~10 s and 60% by ~25 s. Relative retention was 0.12–0.2 (far below similar videos), so most loss happens in the opening.
+- Traffic sources:
+  - Suggested: 7.7K views, 69 s avg.
+  - Ads: 2.7K views, 26 s avg (drags the channel average down).
+  - Search/subscribers/browse: ~2 min, 19–27%.
+- Changes from Day 24 (flags in the topic config):
+  - FAST_HOOK: ~5 s hook with an item burst and the promise "surprise gift at the end".
+  - TIGHT: pauses 0.9 → 0.7 s, letters ≥0.8 s apart. Voice speed unchanged.
+  - ACTION_EVERY=2.
+  - TURN_WAIT=2.4.
+  - MUSIC='jingle': Jingle Bells, public domain, synthesized.
+  - MUSIC_VOL=0.13.
+  - Bigger game cards.
+- Day 24 Christmas: 20 items cut from the Christmas sheet plus santa_hat/mittens from accessories. Video ~10:42.
