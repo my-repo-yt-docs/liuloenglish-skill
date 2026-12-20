@@ -71,15 +71,15 @@ class StoryHook(R.Scene):
         u = (T - s.t0 - .2) / 4.5
         if 0 <= u <= 1.2:
             x = -300 + u * 2500; y = 260 - 80 * math.sin(u * 3)
-            blend(fr, sprite('I_sleigh', 260), x, y)
+            blend(fr, sprite('I_sleigh', 420), x, y)
         for i, k in enumerate(['I_gift', 'I_bell', 'I_star', 'I_candy_cane']):
             td = s.tdrop + 1.0 + i * .25 - s.t0
             if t > td - .6:
                 xs = -300 + ((td - .2) / 4.5) * 2500
                 fall = min(1, max(0, (t - td + .6) / 1.0)); y = 280 + fall * 520 + (0 if fall < 1 else 0)
-                if fall < 1 or t < s.l2 - s.t0: blend(fr, sprite(k, 150), xs + i * 40, y)
+                if fall < 1 or t < s.l2 - s.t0: blend(fr, sprite(k, 230), xs + i * 60, y)
         key = 'shock2' if t < s.l1 - s.t0 else ('worried' if t < s.l2 - s.t0 else 'determined')
-        lulo_draw(fr, t, key, 960, 640, 420)
+        lulo_draw(fr, t, key, 960, 640, 560)
         txt = 'Oh no! A hole in the sack!' if t < s.l2 - s.t0 else "Let's find the gifts!"
         blend(fr, pill_spr(txt, 66, bg=(255, 255, 255, 240), fg=(200, 40, 40), pad=(40, 18)), 960, 110)
         blend(fr, gift_counter(0, s.n), 1720, 62)
@@ -92,7 +92,7 @@ class Travel(R.Scene):
     def draw(s, fr, t):
         u = min(1, t / s.d); e = u * u * (3 - 2 * u); x0 = int(e * W)
         fr[:] = s.pan[:, x0:x0 + W]
-        spr = rot(sprite('L_excited', 300), -12, pivot_top=False)
+        spr = rot(sprite('L_excited', 440), -12, pivot_top=False)
         blend(fr, spr, 500 + 700 * math.sin(math.pi * u) * .6 + u * 300, 420 + 40 * math.sin(t * 6))
         draw_snow(fr, t)
 
@@ -129,40 +129,40 @@ class StoryWord(R.Scene):
     def draw(s, fr, t):
         fr[:] = s.bg; T = t + s.t0; k = 'I_' + s.k
         rel = lambda x: x - s.t0
-        mx, my = 1060, 560   # stage spot
+        mx, my = 1120, 560   # stage spot
         found = s.idx + (1 if T >= s.tcol + .8 else 0)
         if T < s.trev:      # snow mound with peeking top + sound waves
             wig0 = 12 * math.sin(T * 20) if any(0 <= T - d < .7 for d in s.dings) else 0
-            blend(fr, rot(sprite(k, 320), wig0), mx, my + 110)
-            cv2.ellipse(fr, (mx, my + 330), (460, 200), 0, 180, 360, (252, 248, 244), -1, cv2.LINE_AA)
-            cv2.rectangle(fr, (mx - 460, my + 330), (mx + 460, H), (252, 248, 244), -1)
-            cv2.ellipse(fr, (mx, my + 330), (460, 200), 0, 200, 340, (228, 218, 208), 4, cv2.LINE_AA)
+            blend(fr, rot(sprite(k, 440), wig0), mx, my + 130)
+            cv2.ellipse(fr, (mx, my + 340), (560, 230), 0, 180, 360, (252, 248, 244), -1, cv2.LINE_AA)
+            cv2.rectangle(fr, (mx - 560, my + 340), (mx + 560, H), (252, 248, 244), -1)
+            cv2.ellipse(fr, (mx, my + 340), (560, 230), 0, 200, 340, (228, 218, 208), 4, cv2.LINE_AA)
             for d0 in s.dings:
                 e = T - d0
                 if 0 <= e < 1.2:
                     for r in range(3):
-                        rr = int(60 + 120 * e + r * 40); a = max(0, 1 - e / 1.2)
+                        rr = int(120 + 160 * e + r * 50); a = max(0, 1 - e / 1.2)
                         cv2.ellipse(fr, (mx, my + 60), (rr, rr), 0, 210, 330, (255, 200, 80), 6, cv2.LINE_AA)
             wig = 8 * math.sin(T * 18) if any(0 <= T - d < .6 for d in s.dings) else 0
-            blend(fr, text_spr('?', 150, color=(255, 152, 0), sw=12), mx + 260 + wig, my - 120 + 10 * math.sin(T * 3))
+            blend(fr, text_spr('?', 220, color=(255, 152, 0), sw=14), mx + 380 + wig, my - 150 + 10 * math.sin(T * 3))
             blend(fr, pill_spr('What is that sound?', 70, bg=(255, 255, 255, 240), fg=(230, 81, 0), pad=(40, 18)), 960, 120)
-            lulo_draw(fr, t, 'peek' if T < s.dings[0] else 'think2', 330, 700, 400)
+            lulo_draw(fr, t, 'peek' if T < s.dings[0] else 'think2', 300, 690, 520)
         elif T < s.tscene:  # reveal & name
             sc = pop(t, rel(s.trev), .45); sw = 10 * math.sin((T - s.trev) * 6) * math.exp(-(T - s.trev) * .8)
-            blend(fr, rot(sprite(k, 460 * max(sc, .01)), sw), mx, my - 30 * sc)
+            blend(fr, rot(sprite(k, 640 * max(sc, .01)), sw), mx, my + 20 - 30 * sc)
             if T >= s.tw - .1:
-                ts = pop(t, rel(s.tw) - .1); blend(fr, cv2.resize(word_spr(s.word, 160, s.idx), None, fx=max(ts, .01), fy=max(ts, .01)), mx, 150)
+                ts = pop(t, rel(s.tw) - .1); blend(fr, cv2.resize(word_spr(s.word, 200, s.idx), None, fx=max(ts, .01), fy=max(ts, .01)), mx, 150)
             if T >= s.tsay:
-                blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 330, 420)
-            lulo_draw(fr, t, 'wow' if T < s.tw else ('excited' if T < s.tsay else 'cheer'), 330, 700, 400)
+                blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 300, 380)
+            lulo_draw(fr, t, 'wow' if T < s.tw else ('excited' if T < s.tsay else 'cheer'), 300, 690, 520)
         elif T < s.tg:      # animated sentence + action
             e = T - s.tscene; sw = 22 * math.sin(e * 5.5)
-            blend(fr, rot(sprite(k, 420), sw), mx, my - 40)
+            blend(fr, rot(sprite(k, 620), sw), mx, my - 10)
             for r in range(3):
-                ph = (e * 1.3 + r / 3) % 1; rr = int(230 + 200 * ph)
+                ph = (e * 1.3 + r / 3) % 1; rr = int(330 + 220 * ph)
                 col = (80, 200, 255)
-                cv2.ellipse(fr, (mx, my - 40), (rr, rr), 0, -40, 40, col, max(1, int(8 * (1 - ph))), cv2.LINE_AA)
-                cv2.ellipse(fr, (mx, my - 40), (rr, rr), 0, 140, 220, col, max(1, int(8 * (1 - ph))), cv2.LINE_AA)
+                cv2.ellipse(fr, (mx, my - 10), (rr, rr), 0, -40, 40, col, max(1, int(8 * (1 - ph))), cv2.LINE_AA)
+                cv2.ellipse(fr, (mx, my - 10), (rr, rr), 0, 140, 220, col, max(1, int(8 * (1 - ph))), cv2.LINE_AA)
             if T < s.ta: cap = 'The bell goes ding dong!'
             elif T < s.tturn: cap = 'Ring, ring, ring!'
             else: cap = 'Your turn!' if T < s.tgood else 'Great job!'
@@ -172,29 +172,29 @@ class StoryWord(R.Scene):
             elif T < s.tgood: lk = 'hi'
             else: lk = 'thumbs_up'
             bx = 330 + (25 * math.sin(T * 9) if s.ta <= T < s.tturn else 0)
-            lulo_draw(fr, t, lk, bx, 700, 420)
+            lulo_draw(fr, t, lk, bx - 30, 690, 540)
         elif T < s.tcol:    # boxes game
             e = T - s.tg; opened = T >= s.topen
             blend(fr, pill_spr('Which box has the bell?', 66, bg=(255, 255, 255, 240), fg=(230, 81, 0), pad=(40, 18)), 960, 120)
-            for j, bxx in enumerate([600, 1000, 1400]):
+            for j, bxx in enumerate([600, 1080, 1560]):
                 sc = pop(e, .05 + j * .1); jig = 6 * math.sin(T * 10 + j) if not opened else 0
                 if j == 1 and opened:
-                    o = T - s.topen; blend(fr, sprite('I_gift', 260), bxx, 600 - 500 * min(1, o / .5), max(0, 1 - o / .6))
-                    blend(fr, sprite(k, 320 * pop(o, 0)), bxx, 600)
+                    o = T - s.topen; blend(fr, sprite('I_gift', 380), bxx, 620 - 500 * min(1, o / .5), max(0, 1 - o / .6))
+                    blend(fr, sprite(k, 460 * pop(o, 0)), bxx, 610)
                 else:
-                    blend(fr, sprite('I_gift', 260 * max(sc, .01)), bxx + jig, 600, .45 if opened else 1)
-                blend(fr, R.circle_spr(40, (66, 165, 245), 'ABC'[j]), bxx, 410)
+                    blend(fr, sprite('I_gift', 380 * max(sc, .01)), bxx + jig, 620, .45 if opened else 1)
+                blend(fr, R.circle_spr(48, (66, 165, 245), 'ABC'[j]), bxx, 360)
             if not opened:
                 for j in range(3):
                     on = e >= .1 + j * .8
-                    cv2.circle(fr, (940 + j * 60, 880), 18, (255, 167, 38) if on else (220, 220, 220), -1, cv2.LINE_AA)
-            lulo_draw(fr, t, 'think' if not opened else 'excited', 220, 760, 340)
+                    cv2.circle(fr, (1060 + j * 60, 930), 18, (255, 167, 38) if on else (220, 220, 220), -1, cv2.LINE_AA)
+            lulo_draw(fr, t, 'think' if not opened else 'excited', 200, 800, 380)
         else:               # collect into sack
             e = T - s.tcol; u = min(1, e / .8)
-            x = 1000 + (1720 - 1000) * u; y = 600 + (62 - 600) * u - 200 * math.sin(math.pi * u)
-            if u < 1: blend(fr, sprite(k, 300 * (1 - .75 * u)), x, y)
-            blend(fr, word_spr(s.word, 150, s.idx), 960, 420)
-            lulo_draw(fr, t, 'party', 330, 700, 420)
+            x = 1120 + (1720 - 1120) * u; y = 610 + (62 - 610) * u - 200 * math.sin(math.pi * u)
+            if u < 1: blend(fr, sprite(k, 460 * (1 - .8 * u)), x, y)
+            blend(fr, word_spr(s.word, 220, s.idx), 1120, 420)
+            lulo_draw(fr, t, 'party', 330, 690, 560)
         gs = gift_counter(found, s.n)
         if T >= s.tcol + .8 and T < s.tcol + 1.3: gs = cv2.resize(gs, None, fx=1.15, fy=1.15)
         blend(fr, gs, 1720, 62)
@@ -209,7 +209,7 @@ def build_sample():
     tl = TL(); n = 15
     tl.scenes.append(StoryHook(tl, n))
     tl.scenes.append(Travel(tl, 'night', 2, trees=[('I_tree', x, 200) for x in (400, 1300, 2300, 3300)]))
-    tl.scenes.append(StoryWord(tl, 'bell', 'Bell', 'night', 3, 0, n, trees=[('I_tree', 1790, 280), ('I_gingerbread_house', 120, 220)]))
+    tl.scenes.append(StoryWord(tl, 'bell', 'Bell', 'night', 3, 0, n, trees=[("I_tree", 1840, 260), ("I_gingerbread_house", 110, 210)]))
     return tl
 
 class _T: DAY = 25; MUSIC = 'jingle'; MUSIC_VOL = 0.13
