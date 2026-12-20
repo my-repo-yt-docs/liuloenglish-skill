@@ -16,6 +16,19 @@ def sfx_bell(f0=880, d=1.6, amp=0.5):
 def sfx_ding_dong(): a = sfx_bell(988, 1.2); b = sfx_bell(784, 1.6); out = np.zeros(int(2.2 * SR), np.float32); out[:len(a)] += a; out[int(.55 * SR):int(.55 * SR) + len(b)] += b; return out
 def sfx_snow(): n = int(.5 * SR); z = np.random.default_rng(3).standard_normal(n) * np.exp(-np.arange(n) / (.12 * SR)); return (np.convolve(z, np.ones(30) / 30, 'same') * .6).astype(np.float32)
 
+
+def rot(spr, ang, pivot_top=True):
+    """rotate without clipping corners (pads canvas)"""
+    h, w = spr.shape[:2]; p = int(math.hypot(w, h) / 2) + 4
+    big = cv2.copyMakeBorder(spr, p, p, p, p, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+    c = (big.shape[1] / 2, p + 20 if pivot_top else big.shape[0] / 2)
+    M = cv2.getRotationMatrix2D(c, ang, 1)
+    out = cv2.warpAffine(big, M, (big.shape[1], big.shape[0]), flags=cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0))
+    ys, xs = np.where(out[..., 3] > 0)
+    if len(ys) == 0: return spr
+    # keep the sprite centre where it was: crop symmetric around original centre
+    return out
+
 # ---------- winter backgrounds ----------
 def snow_ground(img, seed, trees=(), houses=()):
     rng = np.random.default_rng(seed); h, w = img.shape[:2]
@@ -79,8 +92,7 @@ class Travel(R.Scene):
     def draw(s, fr, t):
         u = min(1, t / s.d); e = u * u * (3 - 2 * u); x0 = int(e * W)
         fr[:] = s.pan[:, x0:x0 + W]
-        spr = sprite('L_excited', 300); M = cv2.getRotationMatrix2D((spr.shape[1] / 2, spr.shape[0] / 2), -12, 1)
-        spr = cv2.warpAffine(spr, M, (spr.shape[1], spr.shape[0]), borderValue=(0, 0, 0, 0))
+        spr = rot(sprite('L_excited', 300), -12, pivot_top=False)
         blend(fr, spr, 500 + 700 * math.sin(math.pi * u) * .6 + u * 300, 420 + 40 * math.sin(t * 6))
         draw_snow(fr, t)
 
@@ -121,8 +133,7 @@ class StoryWord(R.Scene):
         found = s.idx + (1 if T >= s.tcol + .8 else 0)
         if T < s.trev:      # snow mound with peeking top + sound waves
             wig0 = 12 * math.sin(T * 20) if any(0 <= T - d < .7 for d in s.dings) else 0
-            spr = sprite(k, 300); M = cv2.getRotationMatrix2D((spr.shape[1] / 2, 20), wig0, 1)
-            blend(fr, cv2.warpAffine(spr, M, (spr.shape[1], spr.shape[0]), borderValue=(0, 0, 0, 0)), mx, my + 170)
+            blend(fr, rot(sprite(k, 320), wig0), mx, my + 110)
             cv2.ellipse(fr, (mx, my + 330), (460, 200), 0, 180, 360, (252, 248, 244), -1, cv2.LINE_AA)
             cv2.rectangle(fr, (mx - 460, my + 330), (mx + 460, H), (252, 248, 244), -1)
             cv2.ellipse(fr, (mx, my + 330), (460, 200), 0, 200, 340, (228, 218, 208), 4, cv2.LINE_AA)
@@ -138,9 +149,7 @@ class StoryWord(R.Scene):
             lulo_draw(fr, t, 'peek' if T < s.dings[0] else 'think2', 330, 700, 400)
         elif T < s.tscene:  # reveal & name
             sc = pop(t, rel(s.trev), .45); sw = 10 * math.sin((T - s.trev) * 6) * math.exp(-(T - s.trev) * .8)
-            spr = sprite(k, 460 * max(sc, .01)); M = cv2.getRotationMatrix2D((spr.shape[1] / 2, 20), sw, 1)
-            spr = cv2.warpAffine(spr, M, (spr.shape[1], spr.shape[0]), borderValue=(0, 0, 0, 0))
-            blend(fr, spr, mx, my - 30 * sc)
+            blend(fr, rot(sprite(k, 460 * max(sc, .01)), sw), mx, my - 30 * sc)
             if T >= s.tw - .1:
                 ts = pop(t, rel(s.tw) - .1); blend(fr, cv2.resize(word_spr(s.word, 160, s.idx), None, fx=max(ts, .01), fy=max(ts, .01)), mx, 150)
             if T >= s.tsay:
@@ -148,9 +157,7 @@ class StoryWord(R.Scene):
             lulo_draw(fr, t, 'wow' if T < s.tw else ('excited' if T < s.tsay else 'cheer'), 330, 700, 400)
         elif T < s.tg:      # animated sentence + action
             e = T - s.tscene; sw = 22 * math.sin(e * 5.5)
-            spr = sprite(k, 420); M = cv2.getRotationMatrix2D((spr.shape[1] / 2, 15), sw, 1)
-            spr = cv2.warpAffine(spr, M, (spr.shape[1], spr.shape[0]), borderValue=(0, 0, 0, 0))
-            blend(fr, spr, mx, my - 40)
+            blend(fr, rot(sprite(k, 420), sw), mx, my - 40)
             for r in range(3):
                 ph = (e * 1.3 + r / 3) % 1; rr = int(230 + 200 * ph)
                 col = (80, 200, 255)
