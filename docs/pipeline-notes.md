@@ -86,3 +86,15 @@
   - gift_alert + correct_flourish when a game answer opens;
   - desk_bell when counting.
 - "Ho ho ho" uses the Kokoro am_santa voice.
+
+## Farm Animals assets (Dec 21, part 1)
+- `assets/farm_hd/`, cut from the user's HD images:
+  - cow, cow_call
+  - pig
+  - sheep, sheep_call
+  - horse, horse_call
+  - duck_call (white)
+  - duckling_call (yellow)
+- Speech bubbles ("Moo!", "Baa!", "Neigh!") and backgrounds were removed (rembg + manual mask).
+- `assets/sfx_animals/`: real sounds from the vidIQ library for cow, pig, sheep, horse, duck, hen, dog, cat, frog.
+- Still waiting on the user for the remaining animals (chicken, rooster, chick, goat, donkey, dog, cat, rabbit, turkey, goose).
