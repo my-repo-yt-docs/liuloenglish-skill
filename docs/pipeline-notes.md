@@ -61,3 +61,16 @@
      - "Which box?" game;
      - item flies into the gift counter.
 - Planned variations per word: guess by sound / peek / shadow / falling; games: which box / what's missing / puzzle / count / odd one out.
+
+## Christmas Adventure, full story video (Dec 20)
+- `story2.py` + `topics/xmas_story.py`. Voice is in `voice_xs/`. Command: `python3 story2.py topics.xmas_story out/Name`.
+- Structure:
+  - Hook: Santa's sleigh, then "follow Santa to the North Pole, find 15 words, surprise gift at the end".
+  - 4 locations with a travel scene and a location title: forest, village (winterized), workshop (indoor + decor), North Pole.
+  - 15 words, about 32 s each.
+  - Guess types: sound / peek / shadow / zoom (magnifier) / fall.
+  - Scene animations: swing, hop, build, twinkle, run, smoke, bounce, fill, wave, shake, slide, waddle.
+  - Games: boxes / where / missing / shadowgame / count.
+  - Review, then outro with Santa and the gift. Length 8:56.
+- `assets/christmas_hd/`: 10 HD items from the user (~1000–1500 px). The tree file had a fake checkerboard background, cleaned with rembg.
+- User: will prepare better images for future videos (separate HD items).
