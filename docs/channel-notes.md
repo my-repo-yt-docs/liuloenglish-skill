@@ -24,3 +24,6 @@
 - Big multicolour chunky title word (dark outline + white outer stroke), short ("YUMMY!", "DINOS!", "166 WORDS!"); position varies.
 - Different illustrated background each day (user's background set), bright colours, no sunburst/light rays.
 - Nothing overlaps; bottom-right ~15% kept clear (duration badge); don't cut subject details.
+
+## Posting schedule
+- From Dec 20, 2026: one video every 2 days, not daily.
