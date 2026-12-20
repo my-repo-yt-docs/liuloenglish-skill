@@ -7,22 +7,31 @@ from render import sprite, blend, pop, word_spr, pill_spr, text_spr, lulo_draw, 
 from lib_audio import *
 from story import rot, make_bg, draw_snow, sfx_bell, sfx_ding_dong, sfx_snow
 
-def sfx_tap():
-    out = np.zeros(int(1.4 * SR), np.float32)
-    for j in range(3):
-        n = int(.08 * SR); t = np.arange(n) / SR
-        s = (np.sin(2 * np.pi * 1800 * t) * .5 + np.random.default_rng(j).standard_normal(n) * .4) * np.exp(-t * 60)
-        i = int(j * .4 * SR); out[i:i + n] += s.astype(np.float32) * .7
-    return out
-def sfx_sleighbells(d=1.6):
-    n = int(d * SR); out = np.zeros(n, np.float32); rng = np.random.default_rng(9)
-    for k in range(int(d * 8)):
-        m = int(.09 * SR); z = rng.standard_normal(m) * np.exp(-np.arange(m) / (.02 * SR)); z = np.diff(z, prepend=0)
-        i = int(k * SR / 8); out[i:i + m] += (z * (.5 if k % 2 == 0 else .3))[:n - i].astype(np.float32)
-    return out + np.pad(sfx_bell(2093, .5, .15), (0, max(0, n - int(.5 * SR))))[:n]
 def sfx_fall():
     n = int(.8 * SR); t = np.arange(n) / SR; f = 1400 - 1000 * t / .8
     return (np.sin(2 * np.pi * np.cumsum(f) / SR) * .25 * (1 - t / .8)).astype(np.float32)
+
+
+_REAL = {}
+def real(name, vol=1.0, dur=None, fade=.15):
+    if name not in _REAL:
+        import soundfile as sf_
+        a, sr = sf_.read(f'{ROOT}/assets/sfx_real/{name}.wav', dtype='float32')
+        if a.ndim > 1: a = a.mean(1)
+        if sr != SR:
+            x = np.arange(0, len(a), sr / SR); a = np.interp(x, np.arange(len(a)), a).astype(np.float32)
+        a = a / (np.max(np.abs(a)) + 1e-9) * .6; _REAL[name] = a
+    a = _REAL[name].copy()
+    if dur: a = a[:int(dur * SR)]
+    f = min(len(a), int(fade * SR)); a[-f:] *= np.linspace(1, 0, f)
+    return a * vol
+def sfx_sleighbells(d=1.6):
+    out = np.zeros(int(d * SR), np.float32); j = real('keys_jingle')
+    t = 0.0
+    while t < d - .3:
+        i = int(t * SR); seg = j[:len(out) - i]; out[i:i + len(seg)] += seg * .8; t += .35
+    return out
+def sfx_tap(): return real('hammer', .9)
 
 def silhouette(spr, col=(60, 40, 90)):
     s = spr.copy(); s[..., 0], s[..., 1], s[..., 2] = col[2], col[1], col[0]; return s
@@ -129,24 +138,28 @@ class Word(R.Scene):
             if guess == 'fall': tl.clip(sfx_fall(), at=s.tq, vol=.6, kind='sfx')
         for j in range(2): tl.clip(sfx_tick(), at=tl.t + .3 + j * .7, vol=.4, kind='sfx')
         tl.wait(1.7)
-        s.trev = tl.t; tl.clip(sfx_correct(), at=tl.t, vol=.5, kind='sfx'); tl.clip(sfx_pop(), at=tl.t, vol=.5, kind='sfx')
+        s.trev = tl.t; tl.clip(real('magic_dust', .8), at=tl.t, kind='sfx'); tl.clip(real('kids_woah', .55, 1.6, .4), at=tl.t + .15, kind='sfx')
         tl.wait(.3); s.trv = tl.clip(V(f'{k}_reveal'), .35)
         s.tw = tl.clip(V(f'{k}_w'), .6); s.tsay = tl.clip(V(f'{k}_say'), 1.3)
         # ---- animated sentence
         s.tscene = tl.t
         if anim == 'swing': tl.clip(sfx_ding_dong(), at=tl.t + .1, vol=.8, kind='sfx')
-        elif anim in ('hop', 'run', 'waddle'):
-            for j in range(4): tl.clip(sfx_pop(), at=tl.t + .3 + j * .5, vol=.35, kind='sfx')
+        elif anim == 'hop':
+            for j in range(4): tl.clip(real('boing', .5), at=tl.t + .3 + j * .98, kind='sfx')
+        elif anim in ('run', 'waddle'):
+            tl.clip(real('snow_steps', .6), at=tl.t + .2, kind='sfx')
         elif anim == 'slide': tl.clip(sfx_sleighbells(2.0), at=tl.t, vol=.6, kind='sfx')
         elif anim in ('twinkle', 'fill', 'build'):
-            for j in range(4): tl.clip(sfx_ding(), at=tl.t + .3 + j * .45, vol=.3, kind='sfx')
+            for j in range(3): tl.clip(real(['twinkle', 'sparkle', 'twinkle'][j], .55), at=tl.t + .3 + j * .7, kind='sfx')
+        elif anim in ('wave', 'bounce', 'shake'):
+            tl.clip(real('giggle_duo', .5), at=tl.t + .4, kind='sfx')
         tl.wait(.4); s.ts = tl.clip(V(f'{k}_s'), .3)
         s.tw2 = tl.clip(V(f'{k}_w'), .6)
         # ---- action + your turn
         s.ta = tl.clip(V(f'{k}_a'), .3) if act else None
         s.tturn = tl.clip(V('turn'), 0)
         for j in range(2): tl.clip(sfx_tick(), at=tl.t + .8 + j * .8, vol=.45, kind='sfx')
-        tl.wait(2.3); s.tgood = tl.clip(V(f'good{wi % 4}'), .6); tl.clip(sfx_correct(), at=s.tgood, vol=.4, kind='sfx')
+        tl.wait(2.3); s.tgood = tl.clip(V(f'good{wi % 4}'), .6); tl.clip(real(['cheer_applause', 'applause_small', 'high_cheer', 'clap_rhythm'][wi % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
         # ---- mini game
         s.tg = tl.t
         if game == 'missing':   # show 3, cover, k vanishes
@@ -156,16 +169,16 @@ class Word(R.Scene):
             s.tgq = tl.clip(V(f'{k}_q'), .2)
         if game == 'count':
             s.tcount = tl.clip(V('count'), .3)
-            for j in range(4): tl.clip(sfx_pop(), at=s.tcount + .1 + j * .62, vol=.5, kind='sfx')
+            for j in range(4): tl.clip(real('desk_bell', .45, .6), at=s.tcount + .1 + j * .62, kind='sfx')
             s.topen = tl.t - .3
         else:
             for j in range(3): tl.clip(sfx_tick(), at=tl.t + .1 + j * .8, vol=.45, kind='sfx')
             tl.wait(2.5); s.topen = tl.t
-            tl.clip(sfx_pop(), at=tl.t, kind='sfx'); tl.clip(sfx_correct(), at=tl.t + .2, vol=.5, kind='sfx')
+            tl.clip(real('gift_alert', .7), at=tl.t, kind='sfx'); tl.clip(real('correct_flourish', .6), at=tl.t + .2, kind='sfx')
             tl.wait(.3); tl.clip(V('here'), .2)
         s.tw3 = tl.clip(V(f'{k}_w'), .5)
         # ---- collect
-        s.tcol = tl.t; tl.clip(sfx_whoosh(.4, 3), at=tl.t, vol=.5, kind='sfx'); tl.clip(sfx_ding(), at=tl.t + .8, vol=.6, kind='sfx')
+        s.tcol = tl.t; tl.clip(sfx_whoosh(.4, 3), at=tl.t, vol=.5, kind='sfx'); tl.clip(real('sparkle', .7), at=tl.t + .7, kind='sfx')
         s.tfound = tl.clip(V('found'), .5); s.t1 = tl.t
 
     # ---------- drawing helpers
@@ -397,7 +410,7 @@ class Review(R.Scene):
 class Outro(R.Scene):
     def __init__(s, tl, st):
         super().__init__(tl.t); s.bg = make_bg('night', 41, trees=[('I_tree', 240, 320), ('I_gingerbread_house', 1720, 320)])
-        s.e0 = tl.clip(V('end0'), .3); tl.clip(sfx_correct(), at=tl.t, vol=.6, kind='sfx'); s.e1 = tl.clip(V('end1'), .5)
+        tl.clip(real('victory_whoop', .5), at=tl.t, kind='sfx'); s.e0 = tl.clip(V('end0'), .3); s.esanta = tl.clip(V('santa_mc'), .4); tl.clip(real('applause_small', .45), at=tl.t, kind='sfx'); s.e1 = tl.clip(V('end1'), .5)
         s.e2 = tl.clip(V('end2'), 1.5); s.t1 = tl.t
     def draw(s, fr, t):
         fr[:] = s.bg; T = t + s.t0

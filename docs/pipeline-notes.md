@@ -74,3 +74,15 @@
   - Review, then outro with Santa and the gift. Length 8:56.
 - `assets/christmas_hd/`: 10 HD items from the user (~1000–1500 px). The tree file had a fake checkerboard background, cleaned with rembg.
 - User: will prepare better images for future videos (separate HD items).
+
+## Sound effects (Dec 20)
+- User: the synthesized laugh/clap sounds felt too mechanical. Now using real recorded sound effects from the vidIQ library (free search), saved in `assets/sfx_real/`:
+  - reveal: magic_dust + kids_woah;
+  - praise: cheer/applause;
+  - hop: boing; run/waddle: snow_steps;
+  - twinkle/sparkle;
+  - giggle on wave/bounce/shake;
+  - hammer for the elf; sleigh bells built from keys_jingle;
+  - gift_alert + correct_flourish when a game answer opens;
+  - desk_bell when counting.
+- "Ho ho ho" uses the Kokoro am_santa voice.
