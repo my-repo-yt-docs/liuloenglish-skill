@@ -44,3 +44,20 @@
   - MUSIC_VOL=0.13.
   - Bigger game cards.
 - Day 24 Christmas: 20 items cut from the Christmas sheet plus santa_hat/mittens from accessories. Video ~10:42.
+
+## New format: "Lulo's Adventure" (Dec 20, sample)
+- User decisions:
+  - Content felt repetitive, had no story and static pictures, so switch to a story adventure with illustrated sentence scenes.
+  - Keep 15 words; drop spelling.
+- Reference channels: Ms. B Early Education (each word a mini game ~1 min: guess, sound, reveal, repeat), Ms. Rachel (pauses, direct address), Cocomelon (familiar frame with fresh content).
+- `story.py` sample flow:
+  1. Story hook: Santa's sack has a hole and the gifts fall.
+  2. Travel: Lulo flies over a snowy panorama.
+  3. For each word:
+     - guess by sound, with the item buried in a snow mound;
+     - reveal, then the word ×4;
+     - animated sentence (bell swings with sound waves);
+     - action + Your turn;
+     - "Which box?" game;
+     - item flies into the gift counter.
+- Planned variations per word: guess by sound / peek / shadow / falling; games: which box / what's missing / puzzle / count / odd one out.
