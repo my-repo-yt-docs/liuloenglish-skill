@@ -116,3 +116,17 @@
 - rlottie-python is installed (`pip install rlottie-python --break-system-packages`).
 - `lottie_fx.lottie_draw(fr, path, t, cx, cy, width)` overlays a Lottie JSON with frame caching. Speed: about 35 ms per new frame at 960 px.
 - Put Lottie JSON files in `assets/lottie/`. Source: LottieFiles free animations (confetti, stars, clapping, check, balloons…), downloaded by the user; my shell cannot reach the site.
+
+## Approved format (Dec 21)
+- The user approved the farm sample (`farm.py`). Use this structure for new videos:
+  1. Cold open where frame 1 = the thumbnail, with a real sound in the first second and the big title "Guess the Sound!".
+  2. For each word:
+     - guess by real sound, the silhouette wiggling on each sound;
+     - reveal with sparkle and kids "woah";
+     - the word ×4;
+     - a scene where the animal speaks (call pose + speech bubble);
+     - action, then Your turn, then applause;
+     - a game card;
+     - the item flies into the "Found x/15" counter.
+  3. A teaser for the next item: its sound + a peek.
+- Render at 60 fps. Real animal sounds; 15 words; no spelling.
