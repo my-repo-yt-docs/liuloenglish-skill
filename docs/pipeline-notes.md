@@ -98,3 +98,16 @@
 - Speech bubbles ("Moo!", "Baa!", "Neigh!") and backgrounds were removed (rembg + manual mask).
 - `assets/sfx_animals/`: real sounds from the vidIQ library for cow, pig, sheep, horse, duck, hen, dog, cat, frog.
 - Still waiting on the user for the remaining animals (chicken, rooster, chick, goat, donkey, dog, cat, rabbit, turkey, goose).
+
+## Smoother motion (Dec 21)
+- `blend()` now positions sprites to a fraction of a pixel (warpAffine), so slow moves no longer step 1 px at a time.
+- `sprite()` rounds sizes to 1 px instead of 2 px.
+- `lulo_draw()`: breathing with squash & stretch (feet stay planted). When the pose changes it cross-fades over 0.18 s with a small 6% kick, instead of a hard cut.
+- story2 `alive()`: items squash & stretch gently while on screen.
+- Frame rate is set with env `LULO_FPS` (default 30). 60 fps takes about 46 ms per frame, roughly 25 min for a 9-minute video.
+- Options weighed and not adopted:
+  - Remotion/Motion Canvas: would need a full rewrite in JS plus headless Chrome.
+  - Manim: aimed at math animation.
+  - RIFE interpolation: far too slow on CPU.
+  - Spine: needs rigged characters.
+  - Meta AnimatedDrawings: humanoid figures only. Could be worth trying for Lulo dancing.

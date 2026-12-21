@@ -33,6 +33,13 @@ def sfx_sleighbells(d=1.6):
     return out
 def sfx_tap(): return real('hammer', .9)
 
+
+def alive(spr, t, amp=0.025, speed=2.2, phase=0.0):
+    """gentle squash & stretch so items never look frozen; caller keeps the bottom anchored"""
+    h, w = spr.shape[:2]; k = math.sin(2 * math.pi * speed * t / 2 + phase)
+    nh, nw = max(2, int(h * (1 + amp * k))), max(2, int(w * (1 - amp * .6 * k)))
+    return cv2.resize(spr, (nw, nh), interpolation=cv2.INTER_LINEAR), (h - nh) / 2
+
 def silhouette(spr, col=(60, 40, 90)):
     s = spr.copy(); s[..., 0], s[..., 1], s[..., 2] = col[2], col[1], col[0]; return s
 
@@ -244,7 +251,7 @@ class Word(R.Scene):
                 ang = j * 1.05 + e * 2; r_ = 120 + 30 * math.sin(e * 3 + j)
                 cv2.circle(fr, (int(mx + math.cos(ang) * 300), int(my + h / 2 - u * h + math.sin(ang) * 40)), int(r_ / 6), (255, 255, 255), -1, cv2.LINE_AA)
         elif a == 'twinkle':
-            blend(fr, s.item(base) if True else None, mx, my + 6 * math.sin(e * 2))
+            sp_, off_ = alive(s.item(base), T); blend(fr, sp_, mx, my + off_)
             rng = np.random.default_rng(4)
             for j in range(26):
                 px, py, ph = rng.uniform(-330, 330), rng.uniform(-330, 330), rng.uniform(0, 6)
@@ -258,7 +265,7 @@ class Word(R.Scene):
             blend(fr, rot(s.item(560), 8 * math.sin(e * 14), pivot_top=False), x, y)
             for j in range(3): cv2.line(fr, (int(x - 330 - j * 30), int(y - 60 + j * 60)), (int(x - 230 - j * 30), int(y - 60 + j * 60)), (255, 255, 255), 8, cv2.LINE_AA)
         elif a == 'smoke':
-            spr = s.item(base); blend(fr, spr, mx, my)
+            sp_, off_ = alive(s.item(base), T); blend(fr, sp_, mx, my + off_)
             for j in range(5):
                 ph = (e * .5 + j / 5) % 1; x_ = int(mx + 210 + 40 * math.sin(ph * 6 + j)); y_ = int(my - 290 - ph * 260)
                 cv2.circle(fr, (x_, y_), int(30 + 40 * ph), (255, 255, 255), -1, cv2.LINE_AA)
@@ -268,7 +275,7 @@ class Word(R.Scene):
             for j in range(4):
                 ph = (e * .7 + j / 4) % 1; blend(fr, heart_spr(70 * (1 - ph) + 30), mx + 300 * math.cos(j * 1.6), my - 200 - ph * 200)
         elif a == 'fill':
-            blend(fr, s.item(base), mx, my + 20)
+            sp_, off_ = alive(s.item(base), T); blend(fr, sp_, mx, my + 20 + off_)
             for j, kk in enumerate(['I_candy_cane', 'I_gift', 'I_star', 'I_bell']):
                 ph = (e * .6 - j * .3) % 1.6
                 if ph < 1: blend(fr, sprite(kk, 150), mx - 60 + j * 40, -100 + ph * 420, 1 - max(0, ph - .8) * 5)
@@ -348,7 +355,7 @@ class Word(R.Scene):
             if s.guess == 'fall' and T < s.trev + .5:
                 o = T - s.trev; blend(fr, sprite('I_gift', 440), mx, my + 80 - 600 * o / .5, max(0, 1 - o / .5))
             if s.guess == 'peek': pass
-            blend(fr, rot(s.item(640 * max(sc, .01)), sw), mx, my + 20 - 30 * sc)
+            sp_, off_ = alive(rot(s.item(640 * max(sc, .01)), sw), T); blend(fr, sp_, mx, my + 20 - 30 * sc + off_)
             for j in range(10):
                 ang = j * .63; d = 200 + (T - s.trev) * 500
                 if T - s.trev < .8: cv2.circle(fr, (int(mx + math.cos(ang) * d), int(my + math.sin(ang) * d)), 9, (80, 220, 255), -1, cv2.LINE_AA)

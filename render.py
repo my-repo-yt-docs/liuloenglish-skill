@@ -7,7 +7,8 @@ from lib_audio import *
 from frames import frame_overlay, get_frame, ALL_FRAMES
 import random
 
-W, H, FPS = 1920, 1080, 30
+W, H = 1920, 1080
+FPS = int(os.environ.get('LULO_FPS', '30'))
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = f'{ROOT}/fonts/Fredoka.ttf'
 
@@ -32,10 +33,16 @@ def _scaled(key, h):
 
 SPR = {}
 def sprite(key, h):
-    return _scaled(key, int(round(h / 2) * 2))
+    return _scaled(key, max(2, int(round(h))))
 
 def blend(dst, spr, cx, cy, alpha=1.0):
-    h, w = spr.shape[:2]; x0, y0 = int(cx - w / 2), int(cy - h / 2)
+    """alpha-composite with sub-pixel positioning (no 1px stepping on slow moves)"""
+    h, w = spr.shape[:2]; fx0, fy0 = cx - w / 2, cy - h / 2
+    x0, y0 = int(math.floor(fx0)), int(math.floor(fy0)); dx, dy = fx0 - x0, fy0 - y0
+    if (dx > 0.02 or dy > 0.02) and w > 8 and h > 8:
+        M = np.float32([[1, 0, dx], [0, 1, dy]])
+        spr = cv2.warpAffine(spr, M, (w + 1, h + 1), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        h, w = spr.shape[:2]
     xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
     if xa >= xb or ya >= yb: return
     s = spr[ya - y0:yb - y0, xa - x0:xb - x0]; d = dst[ya:yb, xa:xb]
@@ -169,13 +176,29 @@ class Scene:
     def __init__(s, t0): s.t0 = t0; s.t1 = None
     def draw(s, fr, t): pass
 
+_LULO_STATE = {}
 def lulo_draw(fr, t, key, cx, cy, h, t_pop=None, bob=True):
+    """Lulo with soft breathing (squash & stretch anchored at the feet) and a quick cross-fade when the pose changes"""
     sc = 1.0
     if t_pop is not None: sc = pop(t, t_pop, 0.4) if t < t_pop + 0.4 else 1.0
     if sc <= 0.01: return
-    yy = cy + (10 * math.sin(2 * math.pi * t / 1.4) if bob else 0)
-    hh = h * sc * (1 + 0.015 * math.sin(2 * math.pi * t / 0.7))
-    blend(fr, sprite('L_' + key, hh), cx, yy)
+    slot = (int(cx) // 80, int(cy) // 80); st = _LULO_STATE.get(slot)
+    if st is None or (st['key'] != key and abs(t - st.get('t', t)) > 1.0):   # new scene / seek: no fade
+        st = {'key': key, 'prev': None, 'tc': -9, 't': t}
+    elif st['key'] != key:
+        st = {'key': key, 'prev': st['key'], 'tc': t, 't': t}
+    st['t'] = t; _LULO_STATE[slot] = st
+    ph = 2 * math.pi * t / 1.4
+    yy = cy + (9 * math.sin(ph) if bob else 0)
+    sy = 1 + 0.022 * math.sin(ph * 2); sx = 1 - 0.012 * math.sin(ph * 2)
+    e = t - st['tc']; fade = min(1.0, max(0.0, e / 0.18)); kick = 1 + 0.06 * math.sin(min(1, e / 0.3) * math.pi) if e < 0.3 else 1
+    def one(k, a):
+        base = sprite('L_' + k, h * sc * kick)
+        bh, bw = base.shape[:2]; nh, nw = max(2, int(bh * sy)), max(2, int(bw * sx))
+        spr = cv2.resize(base, (nw, nh), interpolation=cv2.INTER_LINEAR)
+        blend(fr, spr, cx, yy + bh / 2 - nh / 2, a)          # keep feet planted
+    if st['prev'] and fade < 1: one(st['prev'], 1 - fade)
+    one(key, fade if (st['prev'] and fade < 1) else 1.0)
 
 class HookScene(Scene):
     def __init__(s, tl, T, n_total):
