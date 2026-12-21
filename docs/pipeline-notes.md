@@ -111,3 +111,8 @@
   - RIFE interpolation: far too slow on CPU.
   - Spine: needs rigged characters.
   - Meta AnimatedDrawings: humanoid figures only. Could be worth trying for Lulo dancing.
+
+## Lottie effects (Dec 21)
+- rlottie-python is installed (`pip install rlottie-python --break-system-packages`).
+- `lottie_fx.lottie_draw(fr, path, t, cx, cy, width)` overlays a Lottie JSON with frame caching. Speed: about 35 ms per new frame at 960 px.
+- Put Lottie JSON files in `assets/lottie/`. Source: LottieFiles free animations (confetti, stars, clapping, check, balloons…), downloaded by the user; my shell cannot reach the site.
