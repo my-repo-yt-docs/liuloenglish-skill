@@ -149,3 +149,9 @@
   - Sunburst behind the reveal.
   - Zoom punch on reveal and on each call.
   - Kids "whoop" when an animal is found.
+
+## Thumbnail Lulo poses (Dec 22)
+- User: Lulo had the same pose on every thumbnail. Never reuse the pose from the last 3 thumbnails, and match the pose to the topic, e.g. shock2 / think2 for a guessing video.
+- Already used: love (Day 2x, twice), wow, cool (Day 23), gift (Day 24), excited (Christmas Adventure, Farm v1).
+- Farm options made: A = shock2, B = laugh, C = think2.
+- Unused so far: shock2, laugh, think2, peek, cheer, thumbs_up, hi, idea2, determined, party, wink, read, dizzy.
