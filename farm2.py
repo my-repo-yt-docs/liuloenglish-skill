@@ -9,6 +9,37 @@ from story2 import rot, alive, real, silhouette, check_spr, heart_spr
 from farm import animal, bubble, farm_bg, item, draw_animal
 from story import sfx_snow
 
+
+CONF_COLS = [(66, 165, 245), (255, 202, 40), (239, 83, 80), (102, 187, 106), (171, 71, 188), (255, 138, 101)]
+_CONF = {}
+def confetti(fr, e, seed=0, cx=W / 2, n=70, dur=2.2):
+    """procedural confetti burst: pieces shoot up from cx then fall with spin"""
+    if not (0 <= e < dur): return
+    if seed not in _CONF:
+        r = np.random.default_rng(seed); _CONF[seed] = r.uniform(0, 1, (n, 6))
+    for (a, b, c, d, f_, g) in _CONF[seed]:
+        vx = (a - .5) * 1400; vy = -500 - 450 * b; x = cx + vx * e; y = 540 + vy * e + 1300 * e * e
+        if y > H + 40: continue
+        ang = (c * 6 + e * (4 + 8 * d)); w_, h_ = 14 + 10 * f_, 8 + 6 * f_
+        ca, sa = math.cos(ang), math.sin(ang) * abs(math.sin(e * 6 + g * 6))
+        pts = np.array([[x + ca * w_ - sa * h_, y + sa * w_ + ca * h_], [x - ca * w_ - sa * h_, y - sa * w_ + ca * h_],
+                        [x - ca * w_ + sa * h_, y - sa * w_ - ca * h_], [x + ca * w_ + sa * h_, y + sa * w_ - ca * h_]], np.int32)
+        cv2.fillPoly(fr, [pts], CONF_COLS[int(g * 6) % 6], cv2.LINE_AA)
+
+def sunburst(fr, e, cx, cy, dur=1.4, r=520):
+    if not (0 <= e < dur): return
+    a = min(1, e / .2) * (1 - max(0, e - dur + .4) / .4); ov = fr.copy()
+    for k in range(12):
+        t0 = k * math.pi / 6 + e * .8
+        pts = np.array([[cx, cy], [cx + r * math.cos(t0), cy + r * math.sin(t0)], [cx + r * math.cos(t0 + .18), cy + r * math.sin(t0 + .18)]], np.int32)
+        cv2.fillPoly(ov, [pts], (120, 235, 255), cv2.LINE_AA)
+    cv2.addWeighted(ov, .35 * a, fr, 1 - .35 * a, 0, dst=fr)
+
+def zoom_punch(fr, e, amp=.06, dur=.35):
+    if not (0 <= e < dur): return
+    z = 1 + amp * math.sin(e / dur * math.pi)
+    M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z); fr[:] = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
 GOOD = ['thumbs_up', 'cheer', 'laugh', 'excited']
 MX, MY = 1150, 610
 
@@ -30,6 +61,7 @@ class ColdOpen(R.Scene):
         if calling: blend(fr, bubble('MOO!', 120), 1600, 330 + 6 * math.sin(T * 9))
         lulo_draw(fr, t, 'wow' if T < s.l0 else 'excited', 380, 650, 520)
         sc = pop(t, 0, .4); blend(fr, cv2.resize(word_spr('Guess the Sound!', 120, 3), None, fx=max(sc, .01), fy=max(sc, .01)), 960, 110)
+        confetti(fr, T - s.tm, 1, 1180); zoom_punch(fr, T - s.tm)
 
 class Travel(R.Scene):
     def __init__(s, tl, li, T):
@@ -93,7 +125,7 @@ class Animal(R.Scene):
             if src != 'none': tl.wait(.2); play(.7, 1.0)
             tl.wait(.3); tl.clip(V('here'), .2)
         s.tw3 = tl.clip(V(f'{k}_w'), .4)
-        s.tcol = tl.t; tl.clip(sfx_whoosh(.4, 3), at=tl.t, vol=.5, kind='sfx'); tl.clip(real('sparkle', .7), at=tl.t + .7, kind='sfx')
+        s.tcol = tl.t; tl.clip(sfx_whoosh(.4, 3), at=tl.t, vol=.5, kind='sfx'); tl.clip(real('sparkle', .7), at=tl.t + .7, kind='sfx'); tl.clip(real('victory_whoop', .3, 1.2, .3), at=tl.t + .75, kind='sfx')
         tl.wait(1.3); s.t1 = tl.t
 
     def anim_on(s, fr, T, h=640, x=MX, y=MY, calling=False, tc=None):
@@ -132,7 +164,7 @@ class Animal(R.Scene):
             blend(fr, text_spr('?', 230, color=(255, 152, 0), sw=14), MX + 430, MY - 220 + 10 * math.sin(T * 3))
             lulo_draw(fr, t, 'think2' if s.guess != 'peek' else 'peek', 330, 690, 520)
         elif T < s.tsc:
-            sc = pop(T - s.trev, 0, .45); draw_animal(fr, s.k, 640 * max(sc, .01), MX, MY + 10, T)
+            sunburst(fr, T - s.trev, MX, MY - 20); sc = pop(T - s.trev, 0, .45); draw_animal(fr, s.k, 640 * max(sc, .01), MX, MY + 10, T)
             if T - s.trev < .7:
                 for j in range(12):
                     a = j * .52; d = 220 + (T - s.trev) * 520
@@ -166,6 +198,8 @@ class Animal(R.Scene):
             if u < 1: blend(fr, item(s.k, 400 * (1 - .8 * u)), x, y)
             blend(fr, word_spr(s.w, 200, s.wi), MX, 430)
             lulo_draw(fr, t, 'party', 330, 690, 560)
+        confetti(fr, T - s.trev, 10 + s.wi, MX); confetti(fr, T - s.tgood, 40 + s.wi, 400, 50); confetti(fr, T - s.topen, 70 + s.wi, 1010, 50)
+        zoom_punch(fr, T - s.trev); zoom_punch(fr, T - s.tm1, .035, .3)
         gs = pill_spr(f'Found {found}/{s.n}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30))
         if s.tcol + .7 <= T < s.tcol + 1.2: gs = cv2.resize(gs, None, fx=1.15, fy=1.15)
         blend(fr, gs, 1720, 62)
@@ -266,7 +300,7 @@ def build(T):
     tl.chapters.append((tl.t, 'Bye bye!')); tl.scenes.append(Outro(tl, T))
     return tl
 
-class _M: DAY = 27; MUSIC = ''; MUSIC_VOL = 0.10
+class _M: DAY = 27; MUSIC = 'farm'; MUSIC_VOL = 0.12
 if __name__ == '__main__':
     T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T); R.CUR_T = _M
     print('duration', round(tl.t, 1)); [print(f'{int(c)//60}:{int(c)%60:02d} {nm}') for c, nm in tl.chapters]

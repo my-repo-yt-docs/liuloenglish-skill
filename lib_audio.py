@@ -95,3 +95,47 @@ def jingle_music(dur, bpm=120):
     out /= np.max(np.abs(out)) + 1e-9
     f = int(1.5 * SR); out[-f:] *= np.linspace(1, 0, f); out[:int(.3 * SR)] *= np.linspace(0, 1, int(.3 * SR))
     return out
+
+def farm_music(dur, bpm=116):
+    """'Old MacDonald Had a Farm' (traditional, public domain) on marimba + bass + shaker, looped, bright and bouncy."""
+    n = int(dur * SR); out = np.zeros(n, np.float32); beat = 60 / bpm; rng = np.random.default_rng(3)
+    N = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+    def f(nm, o=0): return 261.63 * 2 ** ((N[nm] + 12 * o) / 12)
+    G4, A4, B4 = f('G'), f('A'), f('B'); D4, E4 = f('D'), f('E'); G3, D3 = f('G', -1), f('D', -1)
+    mel = [(G4,1),(G4,1),(G4,1),(D4,1),(E4,1),(E4,1),(D4,2),(B4,1),(B4,1),(A4,1),(A4,1),(G4,3),(0,1),
+           (D4,1),(G4,1),(G4,1),(G4,1),(D4,1),(E4,1),(E4,1),(D4,2),(B4,1),(B4,1),(A4,1),(A4,1),(G4,3),(0,1),
+           (D4,.5),(D4,.5),(G4,1),(G4,1),(G4,1),(D4,.5),(D4,.5),(G4,1),(G4,1),(G4,2),
+           (G4,.5),(G4,.5),(G4,1),(G4,.5),(G4,.5),(G4,1),(G4,.5),(G4,.5),(G4,.5),(G4,.5),(G4,1),(G4,1),
+           (G4,1),(G4,1),(G4,1),(D4,1),(E4,1),(E4,1),(D4,2),(B4,1),(B4,1),(A4,1),(A4,1),(G4,3),(0,1)]
+    chords = [G3, G3, f('C', -1), G3, G3, D3, G3, G3] * 2
+    def marimba(fr, d, amp):
+        m = int(min(d, .9) * SR) + int(.25 * SR); t = np.arange(m) / SR
+        s_ = np.sin(2*np.pi*fr*t) + .3*np.sin(2*np.pi*4*fr*t)*np.exp(-t*30) + .15*np.sin(2*np.pi*2*fr*t)*np.exp(-t*8)
+        return (s_ * np.exp(-t*5.5) * np.minimum(1, t/.002) * amp).astype(np.float32)
+    def bass(fr, d, amp):
+        m = int(d * SR); t = np.arange(m) / SR
+        return ((np.sin(2*np.pi*fr*t) + .3*np.sin(2*np.pi*2*fr*t)) * np.exp(-t*5) * np.minimum(1, t/.004) * amp).astype(np.float32)
+    def add(s_, t0):
+        i = int(t0 * SR); j = min(n, i + len(s_))
+        if 0 <= i < n: out[i:j] += s_[:j - i]
+    total = sum(d for _, d in mel); loop = total * beat; t0 = 0.0
+    while t0 < dur:
+        t = t0
+        for fr, d in mel:
+            if fr: add(marimba(fr * 2, d * beat, .22), t)
+            t += d * beat
+        nb = int(total)
+        for b in range(nb):
+            tb = t0 + b * beat; ch = chords[(b // 4) % len(chords)]
+            add(bass(ch / 2 if b % 2 == 0 else ch * .75, beat * .8, .30), tb)
+            if b % 2 == 1:
+                for k in (1, 1.26, 1.5): add(marimba(ch * 2 * k, .2, .03), tb)
+            for h in range(2):   # shaker 8ths
+                m = int(.05 * SR); z = rng.standard_normal(m) * np.exp(-np.arange(m) / (.01 * SR)); z = np.diff(z, prepend=0)
+                add((z * (.05 if h == 0 else .03)).astype(np.float32), tb + h * beat / 2)
+            if b % 4 == 3:   # little clap on the 4th beat
+                m = int(.06 * SR); z = rng.standard_normal(m) * np.exp(-np.arange(m) / (.012 * SR)); add((z * .09).astype(np.float32), tb)
+        t0 += loop
+    out /= np.max(np.abs(out)) + 1e-9
+    fa = int(1.5 * SR); out[-fa:] *= np.linspace(1, 0, fa); out[:int(.3 * SR)] *= np.linspace(0, 1, int(.3 * SR))
+    return out

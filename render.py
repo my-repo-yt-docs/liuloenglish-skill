@@ -525,7 +525,8 @@ def mix(tl, path, seed):
     for t0, a, vol, kind in tl.audio:
         i = int(t0 * SR); j = min(n, i + len(a)); (v if kind == 'voice' else fx)[i:j] += a[:j - i] * vol
     v /= max(1e-6, np.max(np.abs(v))) / 0.92
-    m = jingle_music(dur) if getattr(CUR_T, 'MUSIC', '') == 'jingle' else music(dur, seed=seed)
+    mk = getattr(CUR_T, 'MUSIC', '')
+    m = jingle_music(dur) if mk == 'jingle' else (farm_music(dur) if mk == 'farm' else music(dur, seed=seed))
     # duck music under voice
     env = np.convolve(np.abs(v), np.ones(int(0.15 * SR)) / (0.15 * SR), 'same'); duck = np.where(env > 0.02, 0.6, 1.0)
     duck = np.convolve(duck, np.ones(int(0.2 * SR)) / (0.2 * SR), 'same')

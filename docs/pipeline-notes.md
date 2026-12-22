@@ -137,3 +137,15 @@
 - Real sounds for cow, pig, horse, goat, sheep, dog, duck, hen, chick. Duckling = duck sound pitched up.
 - Kokoro am_puck voices the donkey, turkey, goose and rooster.
 - Rabbit has no sound: "Who is hiding?" peek from a bush, and it hops.
+
+## Farm v2 (Dec 22)
+- User said the horse and pig sounds were not right, and asked for more fun.
+- New real sounds from Mixkit (free license, commercial use, no attribution), saved in `assets/sfx_mixkit/`: pig grunt, stallion neigh, donkey, rooster crow, goat baa, hen cluck, horse gallop.
+- The best 1–3 s segment is picked automatically by energy window and saved to `assets/sfx_animals/`.
+- OpenGameArt has CC0 animal sounds too, e.g. donkey bray. Only turkey and goose are still TTS (am_puck).
+- Fun additions:
+  - Background music: "Old MacDonald" (traditional, public domain) on marimba + bass + shaker (`farm_music`, MUSIC=farm).
+  - Confetti bursts on reveal, praise and game answer.
+  - Sunburst behind the reveal.
+  - Zoom punch on reveal and on each call.
+  - Kids "whoop" when an animal is found.
