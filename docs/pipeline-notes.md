@@ -130,3 +130,10 @@
      - the item flies into the "Found x/15" counter.
   3. A teaser for the next item: its sound + a peek.
 - Render at 60 fps. Real animal sounds; 15 words; no spelling.
+
+## Farm Animals full video (Dec 22)
+- `farm2.py` + `topics/farm_story.py`, voice in `voice_farm2/`. Command: `LULO_FPS=60 python3 farm2.py topics.farm_story out/Farm_Animals`.
+- 15 animals across 4 locations: barnyard, meadow, pond, chicken coop. Length 8:08.
+- Real sounds for cow, pig, horse, goat, sheep, dog, duck, hen, chick. Duckling = duck sound pitched up.
+- Kokoro am_puck voices the donkey, turkey, goose and rooster.
+- Rabbit has no sound: "Who is hiding?" peek from a bush, and it hops.
