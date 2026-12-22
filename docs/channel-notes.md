@@ -38,3 +38,13 @@
   - "wild animals for kids": 81K, competition 47.
 - Next topic: Farm Animals with sounds, in story format ("Lulo visits the farm", guess the sound). After that: Wild/Jungle animals with sounds. New Year around Dec 27.
 - Real animal sounds in the vidIQ library: cow, pig, sheep, horse, duck, dog, cat, hen, frog, goat. No rooster or donkey; generating them costs credits.
+
+## Video formats (Dec 22)
+- User: guess-the-sound alone feels repetitive. Rotate formats every 2 days:
+  1. Guess the Sound / shadow.
+  2. Matching / sorting games ("What does it eat?", "Where does it live?", "Big or small?").
+  3. Short vocabulary stories (Lulo solves a problem; words woven in).
+- Plan:
+  - 25/12: What Does It Eat? (matching; farm animals + foods).
+  - 27/12: Lulo's New Year Party (story + countdown).
+  - 29/12: Wild Animals (guess the sound/shadow).
