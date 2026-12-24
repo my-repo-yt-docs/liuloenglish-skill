@@ -60,7 +60,7 @@ CARD_Y = 840; CARD_X = [760, 1180, 1600]
 class ColdOpen(R.Scene):
     """frame 1 = thumbnail: hungry dog, three foods orbiting a big '?', title"""
     def __init__(s, tl):
-        super().__init__(tl.t); s.bg = farm_bg('farm')
+        super().__init__(tl.t); s.bg = farm_bg('meadow')
         tl.clip(sfx_rumble(1.0), at=tl.t, kind='sfx'); tl.clip(animal('dog', .9, 1.0), at=tl.t + .9, kind='sfx'); s.tw = tl.t + .9
         tl.wait(.35); s.l0 = tl.clip(V('cold0'), .3); s.t1 = tl.t
     def draw(s, fr, t):
@@ -304,7 +304,8 @@ def build(T):
         for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
     tl = TL(); tot = len(T.ROUNDS); tl.chapters = [(0, 'What does it eat?')]
     tl.scenes.append(ColdOpen(tl))
-    def bg(i): r = T.ROUNDS[i]; return (F_BG if r[0] == 'F' else W_BG)[(i // 2) % 3]
+    CYC = ['rainbow', 'forest', 'fence', 'meadow', 'lotus', 'farm']
+    def bg(i): return CYC[i % 6]
     for i, r in enumerate(T.ROUNDS):
         if i > 0: tl.scenes.append(Teaser(tl, ('I_' if r[0] == 'F' else 'F_') + r[1], i, tot, bg(i)))
         tl.chapters.append((tl.t, f"{r[2]} - {r[3]}"))

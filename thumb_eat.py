@@ -2,7 +2,7 @@ import sys; sys.path.insert(0,'.')
 import render as R, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
 W,H=1920,1080
-bg=Image.open('assets/bgs/farm.jpg').convert('RGB')
+bg=Image.open('assets/bgs/rainbow.jpg').convert('RGB')
 s=max(W/bg.width,H/bg.height); bg=bg.resize((int(bg.width*s)+1,int(bg.height*s)+1),Image.LANCZOS)
 bg=bg.crop(((bg.width-W)//2,(bg.height-H)//2,(bg.width-W)//2+W,(bg.height-H)//2+H))
 bg=ImageEnhance.Color(bg).enhance(1.25); bg=ImageEnhance.Brightness(bg).enhance(1.05); bg=bg.filter(ImageFilter.GaussianBlur(1.2))

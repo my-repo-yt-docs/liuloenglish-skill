@@ -58,3 +58,13 @@
 - Engine: eat.py + topics/eat_story.py. Cutouts in assets/food_hd. The user's PNGs already have alpha; for glow-edged ones use the original alpha remapped from 110–230 to 0–1.
 - Kokoro reads "peck" as "pack", so avoid that word in voice lines.
 - Titles and descriptions: the user asked to drop "for kids".
+
+## Rule: avoid repeating backgrounds (user, 2026-12-24)
+- Farm Animals and What Does It Eat? (posted back to back) both used farm.jpg in the thumbnail and the cold open. Don't repeat this.
+- Each new video's thumbnail and cold open must use a different background from the previous video's. Log it below.
+- Inside a video, consecutive rounds or scenes must not share a background. eat.py cycles 6 backgrounds: CYC = rainbow, forest, fence, meadow, lotus, farm.
+- Background log (thumbnail / cold open):
+  - Farm Animals: farm / farm.
+  - What Does It Eat?: farm / farm as uploaded. A rainbow thumbnail exists if the user wants to swap it.
+  - Next video: not farm.
+- Don't re-render a delivered video just for this. Apply it from the next video on.
