@@ -1,4 +1,4 @@
-"""What Does It Eat? – matching-game format. LULO_FPS=60 python3 eat.py out/name [--preview t,t]"""
+"""What Does It Eat? – matching-game format. LULO_FPS=60 python3 eat.py topics.eat_story out/name [--preview t,t]"""
 import sys, os, math, subprocess, random
 import numpy as np, cv2, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -78,35 +78,39 @@ class ColdOpen(R.Scene):
 
 class FeedRound(R.Scene):
     """'What does the dog eat?': 3 food cards, one funny wrong try, then the right food is eaten"""
-    def __init__(s, tl, k, w, ans, wrong, d2, n, tot):
+    def __init__(s, tl, rd, n, tot, mouth, bgname):
+        _, k, w, ans, wrong, d2, sent, turn = rd
         super().__init__(tl.t); s.k, s.w, s.ans, s.wrong, s.n, s.tot = k, w, ans, wrong, n, tot
-        s.bg = farm_bg('farm'); s.foods = [wrong, ans, d2]   # positions: wrong left, answer middle, other right
-        s.foods = [d2, wrong, ans] if n % 2 else [wrong, ans, d2]
+        s.cap_s = sent.split('.')[0] + '!'; t_ = turn.replace('Say, ', ''); s.cap_t = t_[:11] + t_[11:12].upper() + t_[12:]
+        s.bg = farm_bg(bgname)
+        s.foods = [d2, wrong, ans] if n % 4 == 2 else ([ans, d2, wrong] if n % 4 == 0 else [wrong, ans, d2])
         s.ia, s.iw = s.foods.index(ans), s.foods.index(wrong)
         s.ax, s.ay, s.ah = 1180, 420, 470
-        s.mx, s.my = s.ax + 22, s.ay - 32
-        tl.clip(sfx_rumble(.9, n), at=tl.t, kind='sfx'); s.trum = tl.t; tl.wait(.5)
+        mx, my = mouth.get(k, (0, -.15)); s.mx, s.my = s.ax + mx * s.ah, s.ay + my * s.ah
+        has = os.path.exists(f'{ROOT}/assets/sfx_animals/{k}.wav')
+        def call(at, vol=.8, d=1.0):
+            if has: tl.clip(animal(k, vol, d), at=at, kind='sfx')
+            else: tl.clip(real('boing', .5), at=at, kind='sfx')
+        tl.clip(sfx_rumble(.9, n), at=tl.t, kind='sfx'); s.trum = tl.t; call(tl.t + .9, .6, .8); tl.wait(.5)
         s.tq = tl.clip(V(f'q_{k}'), .1); s.tcards = s.tq
         for j in range(3): tl.clip(sfx_pop(), at=s.tq + .2 + j * .15, vol=.5, kind='sfx')
         s.tcount = tl.t
         for j in range(3): tl.clip(real('desk_bell', .35, .5), at=tl.t + j * .7, kind='sfx')
         tl.wait(2.2)
-        # wrong try
-        s.ttry = tl.clip(V('try_carrot'), .1); s.tfly1 = tl.t; tl.clip(sfx_whoosh(.4, 2), at=tl.t, vol=.5, kind='sfx'); tl.wait(.55)
+        s.ttry = tl.clip(V(f'try_{wrong}'), .1); s.tfly1 = tl.t; tl.clip(sfx_whoosh(.4, 2), at=tl.t, vol=.5, kind='sfx'); tl.wait(.55)
         s.tno = tl.t; tl.clip(sfx_buzz(), at=tl.t, vol=.6, kind='sfx'); tl.clip(real('boing', .4), at=tl.t + .1, kind='sfx'); tl.wait(.3)
-        tl.clip(V('notthis'), .25); s.tback = s.tno + .9
-        # right answer
-        s.tyes = tl.clip(V('yes_bone'), 0); s.tfly2 = s.tyes + .5; tl.clip(sfx_whoosh(.4, 4), at=s.tfly2, vol=.5, kind='sfx')
+        tl.clip(V(f'not_{wrong}'), .25); s.tback = s.tno + .9; tl.t = max(tl.t, s.tback + .5)
+        s.tyes = tl.clip(V(f'yes_{ans}'), 0); s.tfly2 = s.tyes + .5; tl.clip(sfx_whoosh(.4, 4), at=s.tfly2, vol=.5, kind='sfx')
         s.teat = s.tfly2 + .6; tl.t = max(tl.t, s.teat)
-        tl.clip(sfx_chomp(3), at=s.teat, kind='sfx'); tl.clip(real('correct_flourish', .55), at=s.teat + .1, kind='sfx')
-        tl.clip(animal(k, .8, 1.0), at=s.teat + .75, kind='sfx'); tl.clip(real('kids_woah', .4, 1.4, .4), at=s.teat + .3, kind='sfx')
+        tl.clip(sfx_chomp(3, .21, n), at=s.teat, kind='sfx'); tl.clip(real('correct_flourish', .55), at=s.teat + .1, kind='sfx')
+        call(s.teat + .75); tl.clip(real('kids_woah', .4, 1.4, .4), at=s.teat + .3, kind='sfx')
         tl.wait(1.5)
-        # learn the word
         s.tword = tl.clip(V(f'{ans}_w'), .4); s.tsay = tl.clip(V(f'{ans}_say'), .9)
         s.tsent = tl.clip(V(f'{k}_s'), .3)
-        s.tturn = tl.clip(V('turn_yum'), 0)
+        s.tturn = tl.clip(V(f'{k}_turn'), 0)
         for j in range(2): tl.clip(sfx_tick(), at=tl.t + .6 + j * .7, vol=.45, kind='sfx')
-        tl.wait(1.9); s.tgood = tl.clip(V('good0'), .6); tl.clip(real('cheer_applause', .45, 2.0, .5), at=s.tgood, kind='sfx')
+        tl.wait(1.9); s.tgood = tl.clip(V(f'good{n % 4}'), .6)
+        tl.clip(real(['cheer_applause', 'applause_small', 'high_cheer', 'clap_rhythm'][n % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
         s.t1 = tl.t
 
     def card_pos(s, j): return CARD_X[j], CARD_Y
@@ -162,7 +166,7 @@ class FeedRound(R.Scene):
             ts = pop(T - s.tword + .1, 0); blend(fr, cv2.resize(word_spr(s.ans.title(), 190, 2), None, fx=max(ts, .01), fy=max(ts, .01)), 1480, 170)
             if T >= s.tsay and T < s.tsent: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 330, 330)
             if T >= s.tsent:
-                cap = f'The {s.w.lower()} eats a {s.ans}!' if T < s.tturn else ('Your turn! Yum, yum!' if T < s.tgood else 'Great job!')
+                cap = s.cap_s if T < s.tturn else (s.cap_t if T < s.tgood else ['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.n % 4])
                 blend(fr, pillc(cap, (70, 45, 25), 62), 1180, 980)
         # ---- Lulo
         if T < s.tcount: lk = 'worried'
@@ -179,38 +183,43 @@ class FeedRound(R.Scene):
         counter(fr, s.n + (1 if T >= s.teat + .6 else 0), s.tot, s.teat + .6 <= T < s.teat + 1.0)
 
 class Teaser(R.Scene):
-    def __init__(s, tl, k, n, tot):
-        super().__init__(tl.t); s.k, s.n, s.tot = k, n, tot; s.bg = farm_bg('forest')
-        tl.clip(sfx_rumble(.9, 9), at=tl.t + .1, kind='sfx'); s.tt = tl.clip(V('next'), .5); s.t1 = tl.t
+    def __init__(s, tl, key, n, tot, bgname):
+        super().__init__(tl.t); s.key, s.n, s.tot = key, n, tot; s.bg = farm_bg(bgname)
+        tl.clip(sfx_rumble(.9, 9 + n), at=tl.t + .1, kind='sfx'); s.tt = tl.clip(V('next'), .5); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg; peek = ease(t / .7)
         wob = 6 * math.sin(T * 30) * (1 if .1 < t < 1.0 else 0)
-        blend(fr, rot(silhouette(sprite('F_' + s.k, 560), (70, 45, 100)), -10, pivot_top=False), W + 220 - peek * 560 + wob, 620)
+        blend(fr, rot(silhouette(sprite(s.key, 520), (70, 45, 100)), -10, pivot_top=False), W + 220 - peek * 560 + wob, 620)
         blend(fr, pillc('Who is hungry next?'), 960, 90)
         blend(fr, text_spr('?', 200, color=(255, 152, 0), sw=14), 1180, 420 + 10 * math.sin(T * 3))
         lulo_draw(fr, t, 'peek', 420, 690, 520); counter(fr, s.n, s.tot)
 
 class WhoRound(R.Scene):
     """'Who eats bamboo?': food shown big, three animal shadows; the right one comes alive and munches"""
-    def __init__(s, tl, food_k, ans, others, k_say, n, tot):
-        super().__init__(tl.t); s.f, s.ans, s.n, s.tot, s.k = food_k, ans, n, tot, k_say
-        s.bg = farm_bg('forest'); s.opts = list(others); s.ia = 2 if n % 2 else 1; s.opts.insert(s.ia, ans)
+    def __init__(s, tl, rd, n, tot, bgname):
+        _, ans, w, food_k, others, q, sent, act, bub, so = rd
+        super().__init__(tl.t); s.f, s.ans, s.n, s.tot, s.w, s.bub = food_k, ans, n, tot, w, bub
+        a = ans.split('_')[0]; s.q = q
+        s.cap_s = sent.split('.')[0] + '!'; s.cap_a = act.split('!')[0] + '!'; b0 = bub.rstrip('!'); s.cap_t = f'Your turn! {b0}, {b0.lower()}!'
+        s.bg = farm_bg(bgname); s.opts = list(others); s.ia = [1, 2, 0][n % 3]; s.opts.insert(s.ia, ans)
         s.tq = tl.clip(V(f'q_{food_k}'), .1)
         for j in range(3): tl.clip(sfx_pop(), at=s.tq + .3 + j * .15, vol=.5, kind='sfx')
         s.tcount = tl.t
         for j in range(3): tl.clip(real('desk_bell', .35, .5), at=tl.t + j * .7, kind='sfx')
         tl.wait(2.2)
         s.trev = tl.t; tl.clip(real('magic_dust', .8), at=tl.t, kind='sfx'); tl.clip(real('kids_woah', .5, 1.5, .4), at=tl.t + .15, kind='sfx')
-        tl.wait(.2); tl.clip(V(f'{k_say}_rev'), .5)
-        s.tmunch = tl.t; tl.clip(sfx_chomp(4, .24, 7), at=tl.t, kind='sfx'); tl.clip(real('correct_flourish', .5), at=tl.t + .1, kind='sfx')
+        if so: tl.clip(animal(so, .8, 1.2), at=tl.t + .3, kind='sfx')
+        tl.wait(.2); tl.clip(V(f'{a}_rev'), .5)
+        s.tmunch = tl.t; tl.clip(sfx_chomp(4, .24, 7 + n), at=tl.t, kind='sfx'); tl.clip(real('correct_flourish', .5), at=tl.t + .1, kind='sfx')
         tl.wait(1.3)
         s.tword = tl.clip(V(f'{food_k}_w'), .4); s.tsay = tl.clip(V(f'{food_k}_say'), .9)
-        s.tsent = tl.clip(V(f'{k_say}_s'), .2); tl.clip(sfx_chomp(2, .24, 8), at=s.tsent + 1.6, vol=.8, kind='sfx')
-        s.tact = tl.clip(V(f'{k_say}_a'), .2)
-        for j in range(3): tl.clip(sfx_chomp(1, .2, 10 + j), at=s.tact + 1.3 + j * .35, vol=.6, kind='sfx')
+        s.tsent = tl.clip(V(f'{a}_s'), .2); tl.clip(sfx_chomp(2, .24, 8 + n), at=s.tsent + 1.6, vol=.8, kind='sfx')
+        s.tact = tl.clip(V(f'{a}_a'), .2)
+        for j in range(3): tl.clip(sfx_chomp(1, .2, 10 + j + n), at=s.tact + 1.3 + j * .35, vol=.6, kind='sfx')
         s.tturn = tl.clip(V('turn'), 0)
         for j in range(2): tl.clip(sfx_tick(), at=tl.t + .6 + j * .7, vol=.45, kind='sfx')
-        tl.wait(1.9); s.tgood = tl.clip(V('good1'), .6); tl.clip(real('high_cheer', .45, 2.0, .5), at=s.tgood, kind='sfx')
+        tl.wait(1.9); s.tgood = tl.clip(V(f'good{n % 4}'), .6)
+        tl.clip(real(['cheer_applause', 'applause_small', 'high_cheer', 'clap_rhythm'][n % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
         s.t1 = tl.t
 
     def draw(s, fr, t):
@@ -231,7 +240,7 @@ class WhoRound(R.Scene):
             if s.tcount <= T < s.trev:
                 c = 3 - int((T - s.tcount) / .7)
                 if c >= 1: blend(fr, R.circle_spr(70, (255, 112, 67), str(c)), 1650, 330)
-            blend(fr, pillc(f'Who eats {s.f}?'), 960, 70)
+            blend(fr, pillc(s.q), 960, 70)
             sunburst(fr, T - s.trev, [680, 1130, 1580][s.ia], 800)
             lulo_draw(fr, t, 'think2' if T < s.trev else 'wow', 230, 520, 400)
         else:
@@ -239,15 +248,15 @@ class WhoRound(R.Scene):
             munch = (e < 1.2) or (s.tsent + 1.5 <= T < s.tsent + 2.2) or (s.tact + 1.2 <= T < s.tact + 2.4)
             sq = .05 * abs(math.sin(T * 14)) if munch else 0
             spr = sprite('F_' + s.ans, 680 * (1 + sq)); spr, off = alive(spr, T, amp=.02)
-            ax = 1220 if not learn else 900
+            ax = 1220 if not learn else 980
             blend(fr, spr, ax, 590 + off)
-            if munch: blend(fr, bubble('Munch!', 80), ax + 380, 230 + 6 * math.sin(T * 9))
+            if munch: blend(fr, bubble(s.bub, 80), ax + 380, 230 + 6 * math.sin(T * 9))
             if learn:
                 ts = pop(T - s.tword + .1, 0); blend(fr, cv2.resize(word_spr(s.f.title(), 180, 5), None, fx=max(ts, .01), fy=max(ts, .01)), 1500, 150)
                 f, off2 = alive(fitf(s.f, 400, 320), T + 1, amp=.03); blend(fr, f, 1560, 560 + off2)
                 if s.tsay <= T < s.tsent: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 330, 330)
                 if T >= s.tsent:
-                    cap = f'The panda eats {s.f}!' if T < s.tact else ('Munch like a panda!' if T < s.tturn else ('Your turn! Munch, munch!' if T < s.tgood else 'Awesome!'))
+                    cap = s.cap_s if T < s.tact else (s.cap_a if T < s.tturn else (s.cap_t if T < s.tgood else ['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.n % 4]))
                     blend(fr, pillc(cap, (70, 45, 25), 62), 1100, 990)
             lk = 'laugh' if not learn else ('excited' if T < s.tact else ('cheer' if T < s.tturn else ('hi' if T < s.tgood else 'thumbs_up')))
             lulo_draw(fr, t, lk, 260 + (18 * math.sin(T * 12) if s.tact <= T < s.tturn else 0), 690, 470)
@@ -255,37 +264,62 @@ class WhoRound(R.Scene):
         zoom_punch(fr, T - s.trev, .04)
         counter(fr, s.n + (1 if T >= s.tmunch + .5 else 0), s.tot, s.tmunch + .5 <= T < s.tmunch + .9)
 
-class EndTease(R.Scene):
-    def __init__(s, tl, n, tot):
-        super().__init__(tl.t); s.n, s.tot = n, tot; s.bg = farm_bg('meadow')
-        tl.clip(sfx_rumble(.8, 11), at=tl.t, kind='sfx'); s.te = tl.clip(V('end'), 1.0); s.t1 = tl.t
+class Review(R.Scene):
+    def __init__(s, tl, T):
+        super().__init__(tl.t); s.bg = farm_bg('meadow'); s.T = T
+        tl.clip(real('victory_whoop', .4), at=tl.t, kind='sfx'); s.tr = tl.clip(V('review'), .4); s.ts = []
+        for r in T.ROUNDS: s.ts.append(tl.t); tl.clip(real('sparkle', .3), at=tl.t, kind='sfx'); tl.clip(V(f'{r[3]}_w'), .7)
+        s.t1 = tl.t
     def draw(s, fr, t):
-        T = t + s.t0; fr[:] = s.bg; sc = pop(t, .05)
-        f, off = alive(fitf('honey', 420 * max(sc, .01), 380 * max(sc, .01)), T, amp=.04); blend(fr, f, 1500, 560 + off)
-        blend(fr, silhouette(sprite('F_bear_eat', 560), (70, 45, 100)), 960, 600)
-        blend(fr, text_spr('?', 220, color=(255, 152, 0), sw=14), 960, 300 + 10 * math.sin(T * 3))
-        blend(fr, pillc('Who eats honey?'), 960, 80); lulo_draw(fr, t, 'peek', 330, 690, 500); counter(fr, s.n, s.tot)
+        fr[:] = s.bg; T = t + s.t0; cur = max([i for i, x in enumerate(s.ts) if T >= x], default=-1)
+        if cur >= 0:
+            r = s.T.ROUNDS[cur]; sc = pop(T - s.ts[cur], 0)
+            akey = ('I_' if r[0] == 'F' else 'F_') + r[1]
+            spr, off = alive(sprite(akey, 420 * max(sc, .01)), T, amp=.03); blend(fr, spr, 880, 600 + off)
+            f, off2 = alive(fitf(r[3], 440 * max(sc, .01), 360 * max(sc, .01)), T + 1, amp=.03); blend(fr, f, 1420, 600 + off2)
+            blend(fr, word_spr(r[3].title(), 160, cur), 1150, 150)
+            for j in range(cur): blend(fr, fitf(s.T.ROUNDS[j][3], 110, 100), 90 + j * 125, 1010)
+        else: blend(fr, pillc("Let's say all the foods!", (46, 125, 50), 80), 1100, 300)
+        lulo_draw(fr, t, 'cheer' if cur >= 0 else 'excited', 300, 620, 460); counter(fr, 15, 15)
 
-def build():
+class Outro(R.Scene):
+    def __init__(s, tl, T):
+        super().__init__(tl.t); s.bg = farm_bg('farm'); s.T = T
+        tl.clip(real('applause_small', .45), at=tl.t, kind='sfx'); s.e0 = tl.clip(V('end0'), .4); s.e1 = tl.clip(V('end1'), 1.5); s.t1 = tl.t
+    def draw(s, fr, t):
+        fr[:] = s.bg; T = t + s.t0
+        for j, r in enumerate(s.T.ROUNDS):
+            x = 200 + (j % 8) * 225; y = 560 + (j // 8) * 300; sc = pop(t, .05 + j * .06)
+            spr, off = alive(fitf(r[3], 210 * max(sc, .01), 190 * max(sc, .01)), T + j, amp=.04, speed=3)
+            blend(fr, spr, x, y + off - abs(math.sin(T * 4 + j)) * 25)
+        lulo_draw(fr, t, 'party', 960, 280, 300)
+        blend(fr, pillc('Thank you!' if T < s.e1 else 'Bye bye!', (200, 40, 40), 84), 960, 80)
+
+F_BG = ['farm', 'meadow', 'fence']; W_BG = ['forest', 'rainbow', 'lotus']
+def build(T):
     for f in os.listdir('voice_eat'): R.VOICE[f[:-4]] = sf.read(f'voice_eat/{f}')[0].astype(np.float32)
     for f in os.listdir(f'{ROOT}/assets/farm_hd'): SPR['I_' + f[:-4]] = load_rgba(f'{ROOT}/assets/farm_hd/{f}')
     for f in os.listdir(f'{ROOT}/assets/food_hd'): SPR['F_' + f[:-4]] = load_rgba(f'{ROOT}/assets/food_hd/{f}')
     for d_ in ('lulo', 'lulo2'):
         for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
-    tl = TL(); tot = 15
+    tl = TL(); tot = len(T.ROUNDS); tl.chapters = [(0, 'What does it eat?')]
     tl.scenes.append(ColdOpen(tl))
-    tl.scenes.append(FeedRound(tl, 'dog', 'Dog', 'bone', 'carrot', 'banana', 0, tot))
-    tl.scenes.append(Teaser(tl, 'panda_eat', 1, tot))
-    tl.scenes.append(WhoRound(tl, 'bamboo', 'panda_eat', ['monkey_eat', 'bear_eat'], 'panda', 1, tot))
-    tl.scenes.append(EndTease(tl, 2, tot))
+    def bg(i): r = T.ROUNDS[i]; return (F_BG if r[0] == 'F' else W_BG)[(i // 2) % 3]
+    for i, r in enumerate(T.ROUNDS):
+        if i > 0: tl.scenes.append(Teaser(tl, ('I_' if r[0] == 'F' else 'F_') + r[1], i, tot, bg(i)))
+        tl.chapters.append((tl.t, f"{r[2]} - {r[3]}"))
+        tl.scenes.append(FeedRound(tl, r, i, tot, T.MOUTH, bg(i)) if r[0] == 'F' else WhoRound(tl, r, i, tot, bg(i)))
+    tl.chapters.append((tl.t, 'Say all the foods!')); tl.scenes.append(Review(tl, T))
+    tl.chapters.append((tl.t, 'Bye bye!')); tl.scenes.append(Outro(tl, T))
     return tl
 
 class _M: DAY = 28; MUSIC = 'farm'; MUSIC_VOL = 0.10
 if __name__ == '__main__':
-    out = sys.argv[1]; tl = build(); R.CUR_T = _M
-    print('duration', round(tl.t, 1), [(type(x).__name__, round(x.t0, 1)) for x in tl.scenes], flush=True)
-    if len(sys.argv) > 2 and sys.argv[2] == '--preview':
-        R.render(tl, out, [float(x) for x in sys.argv[3].split(',')])
+    import importlib
+    T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T); R.CUR_T = _M
+    print('duration', round(tl.t, 1)); [print(f'{int(c)//60}:{int(c)%60:02d} {nm}') for c, nm in tl.chapters]
+    if len(sys.argv) > 3 and sys.argv[3] == '--preview':
+        R.render(tl, out, [float(x) for x in sys.argv[4].split(',')])
     else:
         R.mix(tl, out + '.wav', 28); R.render(tl, out)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + '_1080p.mp4'], check=True)
