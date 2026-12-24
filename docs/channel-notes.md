@@ -48,3 +48,13 @@
   - 25/12: What Does It Eat? (matching; farm animals + foods).
   - 27/12: Lulo's New Year Party (story + countdown).
   - 29/12: Wild Animals (guess the sound/shadow).
+
+## 2026-12-24 – "What Does It Eat?" (matching format, Day 28)
+- Demo approved by the user. Full video: 15 rounds, 6:10, rendered 1080p60 and upscaled to 1440p.
+- Two question types alternate:
+  - Feed: "What does the X eat?". Hungry rumble, 3 food cards, a funny wrong try ("Yuck!" + buzzer), then the right food flies into the mouth with chomps.
+  - Who: "Who eats Y?". The food is shown with 3 animal silhouettes taken from the eating images; the correct animal comes alive and munches.
+- Pairs: dog–bone, cat–milk, rabbit–carrot, monkey–banana, cow–grass, horse–hay, mouse–cheese, hen–worm, squirrel–nuts, chick–seeds, goat–lettuce, panda–bamboo, pig–apple, bear–honey, rooster–corn. Fish is only used as a distractor.
+- Engine: eat.py + topics/eat_story.py. Cutouts in assets/food_hd. The user's PNGs already have alpha; for glow-edged ones use the original alpha remapped from 110–230 to 0–1.
+- Kokoro reads "peck" as "pack", so avoid that word in voice lines.
+- Titles and descriptions: the user asked to drop "for kids".
