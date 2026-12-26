@@ -80,7 +80,10 @@
   - Farm (A/B/C): rainbow title top-left, sticker animal centre, Lulo bottom-left, farm background.
   - What Does It Eat?: same template, rainbow background. Too similar to Farm.
   - Peekaboo Jungle: close-up lion face between big leaves; yellow one-color tilted title at the bottom; "Who is hiding?" pill top-left; small Lulo peeking top-right; blurred jungle2 background.
-  - Next video: avoid both templates. Try split screen, a single giant character with no title box, or a dark/night palette.
+  - Peekaboo Jungle v2 (FINAL): vidIQ scored v1 (busy close-up between leaves) 33/100: "too busy / low energy". v2 scored 86/100: plain radial sky-blue gradient with soft rays, one huge white-outlined lion over one bush on the right, stacked title PEEK / A / BOO! on the left (white + yellow, thick dark outline), tiny Lulo bottom-left.
+  - Lessons: plain, saturated backdrops beat busy scene backgrounds; one big hero with a sticker outline; the hero's colour should contrast the backdrop (orange on blue); big short words.
+  - Title score: "Peekaboo Animals! 🦁 Who Is Hiding in the Jungle? | Wild Animal Names for Toddlers" = 99, the earlier one = 96.
+  - Next video: keep the plain vivid backdrop but change colour, layout and title placement (e.g. split screen, title on the right).
 
 ## Rule: say the word often, ask fewer questions (user, 2026-12-26)
 - Feedback on Peekaboo Jungle: the animal name was said too few times and there were too many questions.
