@@ -99,15 +99,23 @@ class Round(R.Scene):
         if s.textra: tl.clip(real('giggle_duo', .4), at=tl.t - .2, kind='sfx')
         s.tword = tl.clip(V(f"{s.k}_w"), 1.1); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
         s.tsay = tl.clip(V(f"{s.k}_say"), 1.3)
-        s.ttriple = tl.clip(V(f"{s.k}_triple"), 1.3)
-        s.trip = [s.ttriple + o for o in TRIPLE_OFFS[s.k]]
-        for x in s.trip[1:]: tl.clip(sfx_pop(), at=x - .05, vol=.25, kind='sfx')
-        s.tchant = tl.clip(V(f"{s.k}_chant"), 1.2)
-        s.tturn = tl.clip(V('turn'), .4); tl.wait(1.2)
+        s.mini = r.get('mini', 'loud'); s.tl1 = s.tl2 = s.tself = None
+        if s.mini == 'loud':
+            s.tml1 = tl.clip(V('say_loud'), 1.2); s.tl1 = tl.clip(V(f"{s.k}_loud"), .25); tl.clip(real('boing', .35), at=s.tl1, kind='sfx')
+            s.tml2 = tl.clip(V('whisper'), 1.1); s.tl2 = tl.clip(V(f"{s.k}_whisp"), .3); tl.clip(real('twinkle', .25), at=s.tl2, kind='sfx')
+        else:
+            s.tself = tl.clip(V(f"{s.k}_self"), 1.2); tl.clip(real('blink_squeak', .35), at=s.tself - .1, kind='sfx')
+        s.tchant = tl.clip(V(f"{s.k}_act"), 1.2)          # movement line
+        s.tact_call = tl.t + .05
+        if r['sound']: tl.clip(animal(r['sound'], .8, 1.4), at=s.tact_call, kind='sfx')
+        else: tl.clip(real('giggle_duo', .4), at=s.tact_call, kind='sfx')
+        tl.wait(1.3)
+        s.ttriple = s.tl1 or s.tself
+        s.tturn = tl.clip(V('turn'), .6); tl.wait(1.2)
         s.tboo2 = tl.clip(V(f"{s.k}_boo"), 0); tl.clip(sfx_pop(), at=s.tboo2, vol=.6, kind='sfx')
         s.tgood = tl.clip(V(f'good{n % 4}'), .5)
         tl.clip(real(['cheer_applause', 'applause_small', 'high_cheer', 'clap_rhythm'][n % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
-        s.tbye = tl.clip(V(f"{s.k}_bye"), .5); tl.wait(.4); s.t1 = tl.t
+        s.tbye = 1e9; tl.wait(.6); s.t1 = tl.t
 
     def animal_pos(s, T):
         """returns (sprite key, x, y, in_front, scale) for the animal at time T"""
@@ -119,7 +127,7 @@ class Round(R.Scene):
             if pk == 'side': return (k, s.PX + 130 + 70 * u + wig, s.PY - 40, False, 1.0)
             return (k, s.PX + wig, s.PY - 90 - 40 * u, False, 1.0)       # tall: head over the bamboo
         e = T - s.tboo; u = back(e / .45)
-        call = s.tcall <= T < s.tcall + 1.5
+        call = (s.tcall <= T < s.tcall + 1.5) or (s.tact_call <= T < s.tact_call + 1.3)
         key = k + '_call' if call and ('I_' + k + '_call') in SPR else k
         x = s.PX + 40 * u; y = s.PY - 100 - 120 * math.sin(math.pi * min(1, e / .45)) + 30 * u
         if T >= s.tword: x = s.PX - 250 * ease((T - s.tword) / .5)
@@ -143,7 +151,9 @@ class Round(R.Scene):
         if ap and ap[3]:
             spr, off = alive(item(ap[0], s.ah * ap[4]), T, amp=.03, speed=3 if T < s.tword else 2)
             blend(fr, spr, ap[1], ap[2] + off)
-            if s.tcall <= T < s.tcall + 1.4: blend(fr, bubble(s.r['bubble'], 100), ap[1] + 330, 230 + 6 * math.sin(T * 9))
+            by = 230 if T < s.tword else 470          # below the word card once it is on screen
+            if s.tcall <= T < s.tcall + 1.4 or s.tact_call <= T < s.tact_call + 1.3: blend(fr, bubble(s.r['bubble'], 90), ap[1] + 330, by + 6 * math.sin(T * 9))
+            if s.tself and s.tself <= T < s.tself + 1.8: blend(fr, bubble(f"I'm {'an' if s.r['word'][0] in 'AEIOU' else 'a'} {s.r['word'].lower()}!", 76), ap[1] + 340, by + 6 * math.sin(T * 7))
         # Peekaboo burst
         if s.tboo <= T < s.tboo + 1.2:
             sc = back((T - s.tboo) / .3); a = 1 - max(0, (T - s.tboo - .8) / .4)
@@ -157,14 +167,15 @@ class Round(R.Scene):
             blend(fr, pillc(q), 960, 80)
             blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), s.PX + 360, 330 + 10 * math.sin(T * 3))
         if learn:
-            ts = pop(T - s.tword, 0); blend(fr, cv2.resize(word_spr(s.r['word'], 180, s.n), None, fx=max(ts, .01), fy=max(ts, .01)), 1450, 170)
+            ts = pop(T - s.tword, 0)
+            if s.tl1 and s.tl1 <= T < s.tml2: ts *= 1.45 + .05 * math.sin(T * 30)
+            elif s.tl2 and s.tml2 <= T < s.tchant: ts *= .55
+            blend(fr, cv2.resize(word_spr(s.r['word'], 180, s.n), None, fx=max(ts, .01), fy=max(ts, .01)), 1450, 190)
             if s.tsay <= T < s.ttriple: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 1450, 330)
             w = s.r['word']
-            if s.ttriple <= T < s.tchant:
-                nrep = sum(1 for x in s.trip if T >= x); blend(fr, pillc('  '.join([f'{w}!'] * nrep), (70, 45, 25), 66), 1180, 980)
-            if s.tchant <= T < s.tturn:
-                blend(fr, pillc(f'Peekaboo, {w.lower()}!', (200, 40, 40), 62), 1180, 930)
-                if T > s.tchant + len(R.VOICE[f'{s.k}_chant']) / SR * .5: blend(fr, pillc(f'I see you, {w.lower()}!', (70, 45, 25), 62), 1180, 1020)
+            if s.tl1 and s.tml1 <= T < s.tml2: blend(fr, pillc('Say it LOUD!', (200, 40, 40), 70), 1180, 980)
+            if s.tl2 and s.tml2 <= T < s.tchant: blend(fr, pillc('Shh... whisper...', (90, 70, 160), 54), 1180, 980)
+            if s.tchant <= T < s.tturn: blend(fr, pillc(ACT[s.k].split('!')[0] + '!', (46, 125, 50), 62), 1180, 980)
             if s.tturn <= T < s.tgood: blend(fr, pillc('Your turn! Cover your eyes...' if T < s.tboo2 else f'Peekaboo, {w.lower()}!', (46, 125, 50), 64), 1180, 980)
             if s.tgood <= T < s.tbye: blend(fr, pillc(['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.n % 4], (200, 40, 40), 64), 1180, 980)
             if s.tbye <= T: blend(fr, pillc(f'Bye bye, {w.lower()}!', (46, 125, 50), 64), 1180, 980)
@@ -177,14 +188,15 @@ class Round(R.Scene):
         elif T < s.tboo: lk = 'excited'
         elif T < s.trev: lk = 'shock2'
         elif s.textra and T < s.tword: lk = 'laugh'
-        elif T < s.ttriple: lk = 'cheer'
+        elif T < (s.ttriple or s.tchant): lk = 'cheer'
+        elif s.tl2 and s.tml2 <= T < s.tchant: lk = 'shy'
         elif T < s.tchant: lk = 'excited'
         elif T < s.tturn: lk = 'hi'
         elif T < s.tboo2: lk = 'shy'
         elif T < s.tgood: lk = 'wow'
         elif T < s.tbye: lk = 'thumbs_up'
         else: lk = 'hi'
-        lx = 300 + (16 * math.sin(T * 10) if s.tchant <= T < s.tturn else 0)
+        lx = 300 + (22 * math.sin(T * 12) if s.tchant <= T < s.tturn else 0)
         lulo_draw(fr, t, lk, lx, 680, 480)
         confetti(fr, T - s.tboo - .5, 40 + s.n, s.PX); confetti(fr, T - s.tgood, 60 + s.n, 400, 50)
         sunburst(fr, T - s.tboo, s.PX, s.PY - 150)
@@ -245,9 +257,9 @@ class Outro(R.Scene):
         lulo_draw(fr, t, 'party', 960, 260, 300)
         blend(fr, pillc('Thank you!' if T < s.e1 else 'Bye bye!', (200, 40, 40), 84), 960, 70)
 
-TRIPLE_OFFS = {}
+ACT = {}
 def build(T):
-    import json; TRIPLE_OFFS.update(json.load(open('voice_peek/triple_offsets.json')))
+    ACT.update(T.ACT)
     if os.environ.get('PEEK_DEMO'): T.ROUNDS = T.ROUNDS[:int(os.environ['PEEK_DEMO'])]
     for f in os.listdir('voice_peek'):
         if f.endswith('.wav'): R.VOICE[f[:-4]] = sf.read(f'voice_peek/{f}')[0].astype(np.float32)

@@ -20,3 +20,15 @@ ROUNDS = [
  dict(key='owl', word='Owl', spot='bamboo', peek='side', sound='owl', bubble='HOO-HOO!', clue="I see big round eyes! Who is it?",
       extra="Hello, owl! You look just like me!", bg='night'),
 ]
+
+# a different movement line for each animal (says the name inside it)
+ACT = {'lion': "Let's roar like a lion! Roar!", 'monkey': "Let's jump like a monkey! Ooh, ooh, aah, aah!",
+       'zebra': "Let's gallop like a zebra! Clip, clop!", 'hippo': "Open your mouth wide like a hippo! Aaah!",
+       'elephant': "Swing your trunk like an elephant! Toot, toot!", 'snake': "Let's wiggle like a snake! Hiss!",
+       'giraffe': "Stretch up tall like a giraffe!", 'crocodile': "Snap your arms like a crocodile! Snap, snap!",
+       'tiger': "Let's creep like a tiger! Grrr!", 'parrot': "Flap your wings like a parrot! Squawk!",
+       'gorilla': "Beat your chest like a gorilla! Thump, thump!", 'frog': "Let's hop like a frog! Ribbit!",
+       'bear': "Let's stomp like a bear! Stomp, stomp!", 'wolf': "Let's howl like a wolf! Ah-woooo!",
+       'owl': "Blink your big eyes like an owl! Hoo, hoo!"}
+# rotating mini game so rounds don't feel the same: loud/whisper or the animal introduces itself
+for i, r in enumerate(ROUNDS): r['mini'] = 'loud' if i % 2 == 0 else 'self'
