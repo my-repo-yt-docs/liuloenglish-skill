@@ -23,7 +23,7 @@ ROUNDS = [
 
 # a different movement line for each animal (says the name inside it)
 ACT = {'lion': "Let's roar like a lion! Roar!", 'monkey': "Let's jump like a monkey! Ooh, ooh, aah, aah!",
-       'zebra': "Let's gallop like a zebra! Clip, clop!", 'hippo': "Open your mouth wide like a hippo! Aaah!",
+       'zebra': "Let's gallop like a zebra! Clip, clop!", 'hippo': "Open your mouth big and wide like a hippo! Yawn!",
        'elephant': "Swing your trunk like an elephant! Toot, toot!", 'snake': "Let's wiggle like a snake! Hiss!",
        'giraffe': "Stretch up tall like a giraffe!", 'crocodile': "Snap your arms like a crocodile! Snap, snap!",
        'tiger': "Let's creep like a tiger! Grrr!", 'parrot': "Flap your wings like a parrot! Squawk!",

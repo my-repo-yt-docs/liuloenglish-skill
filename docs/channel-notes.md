@@ -95,3 +95,8 @@
   7. "Bye bye, lion!"
 - Apply the same to all future formats.
 - Approved spacing (2026-12-26): about 1.2 s between repeats in "Lion! … Lion! … Lion!", and 1.1–1.3 s between lines that contain the word. The earlier 0.3 s gaps were too tight for kids to repeat.
+- (2026-12-26, later) The user found plain repetition ("Lion! Lion! Lion!" plus the same chant every round) boring. Approved replacement:
+  - Keep the core: "It's a lion!", "Lion!", "Say it with me… lion!", "Peekaboo, lion!".
+  - Add one movement line per animal, different for each, e.g. "Let's roar like a lion! Roar!", "Hop like a frog!".
+  - Rotate a mini game: loud/whisper (word card grows / shrinks) or the animal introducing itself in a cartoon voice ("Hi! I'm a monkey!").
+- Also reinstated, because the user noticed they were missing: the word goes inside one of the user's frame images (rotating notebook / book / sticky note / TV / cloud / wood sign / chalkboard), and icons from earlier sheets (insects, birds) flutter across every scene. Always include frames and icons in new formats.
