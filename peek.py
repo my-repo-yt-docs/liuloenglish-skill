@@ -32,11 +32,41 @@ def rock_spr(w=680, h=440):
     cv2.polylines(img, [pts], True, (40, 45, 55, 255), 9, cv2.LINE_AA)
     return cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
 
-PROP_H = {'bush': 430, 'rock': 430, 'bamboo': 560}
+PROP_H = {'bush': 430, 'rock': 430, 'bamboo': 560, 'hay': 400, 'log': 300, 'water': 300}
 def prop(kind, h=None):
     h = h or PROP_H[kind]
-    if kind == 'rock': return sprite('P_rock', h)
-    return sprite('F_grass' if kind == 'bush' else 'F_bamboo', h)
+    if kind in ('rock', 'log', 'water'): return sprite('P_' + kind, h)
+    return sprite({'bush': 'F_grass', 'bamboo': 'F_bamboo', 'hay': 'F_hay'}[kind], h)
+
+def log_spr(w=760, h=300):
+    S = 2; W_, H_ = w * S, h * S; img = np.zeros((H_, W_, 4), np.uint8)
+    top, bot, x0, x1 = int(H_ * .18), int(H_ * .9), int(W_ * .08), int(W_ * .86)
+    cv2.rectangle(img, (x0, top), (x1, bot), (40, 85, 140, 255), -1)
+    cv2.ellipse(img, (x0, (top + bot) // 2), (int(W_ * .07), (bot - top) // 2), 0, 90, 270, (40, 85, 140, 255), -1, cv2.LINE_AA)
+    for i in range(7):   # bark lines
+        y = top + (bot - top) * (i + .5) / 7; cv2.line(img, (x0 + 30, int(y)), (x1 - 40, int(y + 6 * math.sin(i))), (25, 60, 105, 255), 7, cv2.LINE_AA)
+    g = np.linspace(1.25, .8, H_)[:, None, None]; img[..., :3] = np.clip(img[..., :3] * g, 0, 255).astype(np.uint8)
+    cx, cy, rx, ry = x1, (top + bot) // 2, int(W_ * .08), (bot - top) // 2
+    cv2.ellipse(img, (cx, cy), (rx, ry), 0, 0, 360, (120, 185, 230, 255), -1, cv2.LINE_AA)
+    for k in (.75, .5, .25): cv2.ellipse(img, (cx, cy), (int(rx * k), int(ry * k)), 0, 0, 360, (70, 130, 185, 255), 6, cv2.LINE_AA)
+    cv2.ellipse(img, (cx, cy), (rx, ry), 0, 0, 360, (20, 40, 70, 255), 10, cv2.LINE_AA)
+    cnt = np.array([[x0, top], [x1, top], [x1, bot], [x0, bot]], np.int32)
+    cv2.line(img, (x0, top), (x1, top), (20, 40, 70, 255), 10, cv2.LINE_AA); cv2.line(img, (x0, bot), (x1, bot), (20, 40, 70, 255), 10, cv2.LINE_AA)
+    cv2.ellipse(img, (x0, cy), (int(W_ * .07), ry), 0, 90, 270, (20, 40, 70, 255), 10, cv2.LINE_AA)
+    for lx in (.3, .55): cv2.circle(img, (int(W_ * lx), top + 8), 26, (60, 165, 90, 255), -1, cv2.LINE_AA)
+    return cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
+
+def water_spr(w=900, h=300):
+    S = 2; W_, H_ = w * S, h * S; img = np.zeros((H_, W_, 4), np.uint8)
+    c = (W_ // 2, int(H_ * .55)); ax = (int(W_ * .48), int(H_ * .42))
+    cv2.ellipse(img, c, ax, 0, 0, 360, (225, 175, 80, 255), -1, cv2.LINE_AA)
+    cv2.ellipse(img, (c[0], c[1] + 20), (ax[0] - 40, ax[1] - 30), 0, 0, 360, (240, 150, 40, 255), -1, cv2.LINE_AA)
+    for k, yy in ((.7, -.1), (.45, .15), (.85, .3)):
+        cv2.ellipse(img, (c[0] + int((k - .6) * W_ * .3), c[1] + int(yy * ax[1])), (int(ax[0] * k * .5), 10), 0, 200, 340, (255, 235, 200, 255), 6, cv2.LINE_AA)
+    for px, py in ((.18, .62), (.8, .5), (.72, .8)):
+        cv2.ellipse(img, (int(W_ * px), int(H_ * py)), (70, 36), 0, 25, 340, (80, 170, 70, 255), -1, cv2.LINE_AA)
+    cv2.ellipse(img, c, ax, 0, 0, 360, (150, 110, 40, 255), 10, cv2.LINE_AA)
+    return cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
 
 def shake_rot(spr, T, t0, dur=.6, amp=6):
     e = T - t0
@@ -60,6 +90,7 @@ class Round(R.Scene):
         s.tboo = tl.clip(V('boo'), 0) - 0.0
         tl.clip(real('pop_cork', .6) if 'pop_cork' in os.listdir(f'{ROOT}/assets/sfx_real') else sfx_pop(), at=s.tboo, kind='sfx')
         tl.clip(real('kids_woah', .5, 1.5, .4), at=s.tboo + .25, kind='sfx')
+        if r['spot'] == 'water': tl.clip(real('splash', .8), at=s.tboo + .05, kind='sfx')
         if r['sound']: tl.clip(animal(r['sound'], .9, 1.6), at=s.tboo + .45, kind='sfx'); s.tcall = s.tboo + .45
         else: tl.clip(real('giggle_duo', .5), at=s.tboo + .45, kind='sfx'); s.tcall = s.tboo + .45
         tl.wait(1.0)
@@ -82,7 +113,7 @@ class Round(R.Scene):
         if T < s.tboo:   # peeking from behind the prop
             u = ease((T - s.tpeek) / .5); wig = 6 * math.sin(T * 6)
             if pk == 'top': d = s.r.get('depth', 150); return (k, s.PX, s.PY + d - 150 * u + wig, False, 1.0)
-            if pk == 'side': return (k, s.PX + 190 + 70 * u + wig, s.PY - 40, False, 1.0)
+            if pk == 'side': return (k, s.PX + 130 + 70 * u + wig, s.PY - 40, False, 1.0)
             return (k, s.PX + wig, s.PY - 90 - 40 * u, False, 1.0)       # tall: head over the bamboo
         e = T - s.tboo; u = back(e / .45)
         call = s.tcall <= T < s.tcall + 1.5
@@ -102,7 +133,7 @@ class Round(R.Scene):
         prop_y = s.PY + (0 if T < s.tboo else 260 * ease((T - s.tboo) / .35))
         if ap and not ap[3]:
             spr, off = alive(item(ap[0], s.ah * ap[4]), T, amp=.02)
-            cut = int(prop_y + PROP_H[s.r['spot']] * .40 - (ap[2] + off - spr.shape[0] / 2))   # hide everything below the prop's base
+            cut = int(prop_y + PROP_H[s.r['spot']] * (-.05 if s.r['spot'] == 'water' else .40) - (ap[2] + off - spr.shape[0] / 2))   # hide everything below the prop's base
             if 0 < cut < spr.shape[0]: spr = spr.copy(); spr[cut:, :, 3] = 0
             blend(fr, spr, ap[1], ap[2] + off)
         if prop_alpha > 0: blend(fr, pr, s.PX, prop_y, prop_alpha)
@@ -177,23 +208,41 @@ class Teaser(R.Scene):
         blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), Round.PX + 360, 330 + 10 * math.sin(T * 3))
         lulo_draw(fr, t, 'peek', 300, 680, 480)
 
-class EndS(R.Scene):
+class Review(R.Scene):
+    def __init__(s, tl, T):
+        super().__init__(tl.t); s.bg = farm_bg('jungle'); s.T = T
+        tl.clip(real('victory_whoop', .4), at=tl.t, kind='sfx'); s.tr = tl.clip(V('review'), .4); s.ts = []
+        for r in T.ROUNDS: s.ts.append(tl.t); tl.clip(real('sparkle', .3), at=tl.t, kind='sfx'); tl.clip(V(f"{r['key']}_w"), .7)
+        s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = s.bg; cur = max([i for i, x in enumerate(s.ts) if T >= x], default=-1)
+        if cur >= 0:
+            r = s.T.ROUNDS[cur]; sc = pop(T - s.ts[cur], 0)
+            spr, off = alive(item(r['key'], 560 * max(sc, .01)), T, amp=.03); blend(fr, spr, 1150, 620 + off)
+            blend(fr, word_spr(r['word'], 170, cur), 1150, 160)
+            for j in range(cur): blend(fr, item(s.T.ROUNDS[j]['key'], 105), 80 + j * 118, 1010)
+        else: blend(fr, pillc("Let's say them all!", (46, 125, 50), 80), 1100, 300)
+        lulo_draw(fr, t, 'cheer' if cur >= 0 else 'excited', 300, 650, 460)
+
+class Outro(R.Scene):
     def __init__(s, tl, T):
         super().__init__(tl.t); s.bg = farm_bg('jungle2'); s.T = T
-        tl.clip(real('applause_small', .4), at=tl.t, kind='sfx'); s.e0 = tl.clip(V('end0'), .3); s.e1 = tl.clip(V('end1'), .8); tl.wait(.3); s.t1 = tl.t
+        tl.clip(real('applause_small', .45), at=tl.t, kind='sfx'); s.e0 = tl.clip(V('end0'), .4); s.e1 = tl.clip(V('end1'), 1.2); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg
         for j, r in enumerate(s.T.ROUNDS):
-            sc = pop(t, .1 + j * .12); spr, off = alive(item(r['key'], 380 * max(sc, .01)), T + j, amp=.04, speed=3)
-            blend(fr, spr, 760 + j * 380, 640 + off - abs(math.sin(T * 4 + j)) * 25)
-        blend(fr, pillc('Who else is hiding?' if T < s.e1 else 'Bye bye!', (200, 40, 40), 80), 1150, 120)
-        lulo_draw(fr, t, 'party' if T >= s.e1 else 'peek', 280, 680, 480)
+            x = 170 + (j % 8) * 225; y = 560 + (j // 8) * 300; sc = pop(t, .05 + j * .06)
+            spr, off = alive(item(r['key'], 230 * max(sc, .01)), T + j, amp=.04, speed=3); blend(fr, spr, x, y + off - abs(math.sin(T * 4 + j)) * 25)
+        lulo_draw(fr, t, 'party', 960, 260, 300)
+        blend(fr, pillc('Thank you!' if T < s.e1 else 'Bye bye!', (200, 40, 40), 84), 960, 70)
 
 def build(T):
     for f in os.listdir('voice_peek'): R.VOICE[f[:-4]] = sf.read(f'voice_peek/{f}')[0].astype(np.float32)
     for f in os.listdir(f'{ROOT}/assets/wild_hd'): SPR['I_' + f[:-4]] = load_rgba(f'{ROOT}/assets/wild_hd/{f}')
     for f in ('grass', 'bamboo'): SPR['F_' + f] = load_rgba(f'{ROOT}/assets/food_hd/{f}.png')
-    SPR['P_rock'] = rock_spr()
+    SPR['P_rock'] = rock_spr(); SPR['P_log'] = log_spr(); SPR['P_water'] = water_spr()
+    SPR['F_hay'] = load_rgba(f'{ROOT}/assets/food_hd/hay.png')
+    if 'I_monkey' not in SPR: SPR['I_monkey'] = load_rgba(f'{ROOT}/assets/food_hd/monkey_eat.png')
     for d_ in ('lulo', 'lulo2'):
         for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
     tl = TL(); tl.chapters = [(0, 'Peekaboo!')]; n = len(T.ROUNDS)
@@ -201,7 +250,8 @@ def build(T):
     for i, r in enumerate(T.ROUNDS):
         if i > 0: tl.scenes.append(Teaser(tl, r, i, n))
         tl.chapters.append((tl.t, r['word'])); tl.scenes.append(Round(tl, r, i, n, first=(i == 0)))
-    tl.chapters.append((tl.t, 'Bye bye!')); tl.scenes.append(EndS(tl, T))
+    tl.chapters.append((tl.t, 'Say them all!')); tl.scenes.append(Review(tl, T))
+    tl.chapters.append((tl.t, 'Bye bye!')); tl.scenes.append(Outro(tl, T))
     return tl
 
 class _M: DAY = 29; MUSIC = 'none'; MUSIC_VOL = 0.12

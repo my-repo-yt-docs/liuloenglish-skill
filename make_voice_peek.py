@@ -6,7 +6,8 @@ OUT = 'voice_peek'; os.makedirs(OUT, exist_ok=True)
 L = {'cold0': "Peekaboo! Who is hiding in the jungle?", 'hide': "Shh! Someone is hiding! Can you see?",
      'ready': "Ready? One, two, three...", 'boo': "Peekaboo!", 'turn': "Your turn! Cover your eyes...", 'turn_boo': "Peekaboo!",
      'good0': "Great job!", 'good1': "Awesome!", 'good2': "Well done!", 'good3': "Super!", 'next': "Who is hiding next?",
-     'end0': "Who else is hiding in the jungle?", 'end1': "Let's play peekaboo again next time! Bye bye!"}
+     'end0': "Thank you for playing peekaboo with Lulo!", 'end1': "See you next time! Bye bye!",
+     'review': f"We found all {len(ROUNDS)} animals! Let's say them all!"}
 for r in ROUNDS:
     k, w, spot, clue, extra = r['key'], r['word'], r['spot'], r['clue'], r.get('extra')
     L[f'{k}_clue'] = clue; L[f"{k}_rev"] = f"It's {'an' if w[0] in 'AEIOU' else 'a'} {w.lower()}!"; L[f'{k}_w'] = w + '!'
