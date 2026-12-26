@@ -81,3 +81,16 @@
   - What Does It Eat?: same template, rainbow background. Too similar to Farm.
   - Peekaboo Jungle: close-up lion face between big leaves; yellow one-color tilted title at the bottom; "Who is hiding?" pill top-left; small Lulo peeking top-right; blurred jungle2 background.
   - Next video: avoid both templates. Try split screen, a single giant character with no title box, or a dark/night palette.
+
+## Rule: say the word often, ask fewer questions (user, 2026-12-26)
+- Feedback on Peekaboo Jungle: the animal name was said too few times and there were too many questions.
+- Spoken lines should be statements, not questions: "Shh! Someone is hiding!", "I see a fluffy mane!", "One, two, three... Peekaboo!". At most one on-screen question.
+- Say the target word about 10 times per round:
+  1. "It's a lion!"
+  2. "Lion!"
+  3. "Say it with me... lion!"
+  4. "Lion! Lion! Lion!" (built by joining the clean single-word clip 3 times)
+  5. "Peekaboo, lion! I see you, lion!"
+  6. Kid's turn: "Peekaboo, lion!"
+  7. "Bye bye, lion!"
+- Apply the same to all future formats.

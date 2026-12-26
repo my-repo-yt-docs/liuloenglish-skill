@@ -99,12 +99,13 @@ class Round(R.Scene):
         if s.textra: tl.clip(real('giggle_duo', .4), at=tl.t - .2, kind='sfx')
         s.tword = tl.clip(V(f"{s.k}_w"), .5); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
         s.tsay = tl.clip(V(f"{s.k}_say"), .9)
-        s.tchant = tl.clip(V(f"{s.k}_chant"), .5)
+        s.ttriple = tl.clip(V(f"{s.k}_triple"), .5)
+        s.tchant = tl.clip(V(f"{s.k}_chant"), .6)
         s.tturn = tl.clip(V('turn'), .4); tl.wait(1.2)
-        s.tboo2 = tl.clip(V('turn_boo'), 0); tl.clip(sfx_pop(), at=s.tboo2, vol=.6, kind='sfx')
+        s.tboo2 = tl.clip(V(f"{s.k}_boo"), 0); tl.clip(sfx_pop(), at=s.tboo2, vol=.6, kind='sfx')
         s.tgood = tl.clip(V(f'good{n % 4}'), .5)
         tl.clip(real(['cheer_applause', 'applause_small', 'high_cheer', 'clap_rhythm'][n % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
-        tl.wait(.5); s.t1 = tl.t
+        s.tbye = tl.clip(V(f"{s.k}_bye"), .5); tl.wait(.4); s.t1 = tl.t
 
     def animal_pos(s, T):
         """returns (sprite key, x, y, in_front, scale) for the animal at time T"""
@@ -150,17 +151,20 @@ class Round(R.Scene):
                 if T >= x:
                     sc = pop(T - x, 0, .25); blend(fr, cv2.resize(R.circle_spr(70, [(239, 83, 80), (255, 167, 38), (102, 187, 106)][j], str(j + 1)), None, fx=max(sc, .01), fy=max(sc, .01)), 720 + j * 240, 180)
         if T < s.tready:
-            q = 'Who is hiding?' if T < s.tpeek + .5 else 'Who is it?'
+            q = 'Who is hiding?'
             blend(fr, pillc(q), 960, 80)
             blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), s.PX + 360, 330 + 10 * math.sin(T * 3))
         if learn:
             ts = pop(T - s.tword, 0); blend(fr, cv2.resize(word_spr(s.r['word'], 180, s.n), None, fx=max(ts, .01), fy=max(ts, .01)), 1450, 170)
-            if s.tsay <= T < s.tchant: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 1450, 330)
+            if s.tsay <= T < s.ttriple: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 1450, 330)
+            w = s.r['word']
+            if s.ttriple <= T < s.tchant: blend(fr, pillc(f'{w}! {w}! {w}!', (70, 45, 25), 66), 1180, 980)
             if s.tchant <= T < s.tturn:
-                w = s.r['word']; blend(fr, pillc(f'{w}, {w.lower()}, where are you?', (70, 45, 25), 58), 1180, 930)
-                if T > s.tchant + len(R.VOICE[f'{s.k}_chant']) / SR * .55: blend(fr, pillc('Peekaboo! I see you!', (200, 40, 40), 64), 1180, 1020)
-            if s.tturn <= T < s.tgood: blend(fr, pillc('Your turn! Cover your eyes...' if T < s.tboo2 else 'Peekaboo!', (46, 125, 50), 64), 1180, 980)
-            if s.tgood <= T: blend(fr, pillc(['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.n % 4], (200, 40, 40), 64), 1180, 980)
+                blend(fr, pillc(f'Peekaboo, {w.lower()}!', (200, 40, 40), 62), 1180, 930)
+                if T > s.tchant + len(R.VOICE[f'{s.k}_chant']) / SR * .5: blend(fr, pillc(f'I see you, {w.lower()}!', (70, 45, 25), 62), 1180, 1020)
+            if s.tturn <= T < s.tgood: blend(fr, pillc('Your turn! Cover your eyes...' if T < s.tboo2 else f'Peekaboo, {w.lower()}!', (46, 125, 50), 64), 1180, 980)
+            if s.tgood <= T < s.tbye: blend(fr, pillc(['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.n % 4], (200, 40, 40), 64), 1180, 980)
+            if s.tbye <= T: blend(fr, pillc(f'Bye bye, {w.lower()}!', (46, 125, 50), 64), 1180, 980)
             if s.tboo2 <= T < s.tboo2 + 1.5:
                 for j in range(5):
                     ph = (T - s.tboo2) * .9 + j / 5; blend(fr, heart_spr(44 + 30 * (ph % 1)), 1050 + j * 120, 700 - (ph % 1) * 200, 1 - ph % 1)
@@ -170,11 +174,13 @@ class Round(R.Scene):
         elif T < s.tboo: lk = 'excited'
         elif T < s.trev: lk = 'shock2'
         elif s.textra and T < s.tword: lk = 'laugh'
-        elif T < s.tchant: lk = 'cheer'
+        elif T < s.ttriple: lk = 'cheer'
+        elif T < s.tchant: lk = 'excited'
         elif T < s.tturn: lk = 'hi'
         elif T < s.tboo2: lk = 'shy'
         elif T < s.tgood: lk = 'wow'
-        else: lk = 'thumbs_up'
+        elif T < s.tbye: lk = 'thumbs_up'
+        else: lk = 'hi'
         lx = 300 + (16 * math.sin(T * 10) if s.tchant <= T < s.tturn else 0)
         lulo_draw(fr, t, lk, lx, 680, 480)
         confetti(fr, T - s.tboo - .5, 40 + s.n, s.PX); confetti(fr, T - s.tgood, 60 + s.n, 400, 50)
@@ -204,7 +210,7 @@ class Teaser(R.Scene):
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg
         pr = shake_rot(prop(s.r['spot']), T, s.t0 + .1, 1.2, 8); blend(fr, pr, Round.PX, Round.PY, min(1, t / .3))
-        blend(fr, pillc('Who is hiding next?'), 960, 80)
+        blend(fr, pillc('Shh! Someone is hiding!'), 960, 80)
         blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), Round.PX + 360, 330 + 10 * math.sin(T * 3))
         lulo_draw(fr, t, 'peek', 300, 680, 480)
 

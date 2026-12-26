@@ -7,7 +7,7 @@ ROUNDS = [
  dict(key='zebra', word='Zebra', spot='bush', peek='top', depth=170, sound='zebra', bubble='HEE-HAW!', clue="I see black and white stripes! Who is it?", bg='meadow'),
  dict(key='hippo', word='Hippo', spot='water', peek='top', depth=120, sound='hippo', bubble='HONK!', clue="I see little ears in the water! Who is it?", bg='lotus'),
  dict(key='elephant', word='Elephant', spot='rock', peek='top', depth=90, sound='elephant', bubble='TOOT!', clue="I see big floppy ears! Who is it?", bg='jungle2'),
- dict(key='snake', word='Snake', spot='log', peek='top', depth=150, sound='snake', bubble='HISS!', clue="I see green spots! Who is it?", bg='jungle'),
+ dict(key='snake', word='Snake', spot='log', peek='top', depth=150, sound='snake', bubble='HISS!', clue="Oh! I see green spots! Who is it?", bg='jungle'),
  dict(key='giraffe', word='Giraffe', spot='bamboo', peek='tall', sound=None, bubble='Hee hee!', clue="Look! A very long neck! Who is it?",
       extra="Silly giraffe! Your neck is too long to hide!", bg='meadow'),
  dict(key='crocodile', word='Crocodile', spot='water', peek='top', depth=140, sound='crocodile', bubble='SNAP!', clue="I see bumpy eyes in the water! Who is it?", bg='lotus'),
