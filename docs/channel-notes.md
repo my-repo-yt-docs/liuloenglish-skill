@@ -94,3 +94,4 @@
   6. Kid's turn: "Peekaboo, lion!"
   7. "Bye bye, lion!"
 - Apply the same to all future formats.
+- Approved spacing (2026-12-26): about 1.2 s between repeats in "Lion! … Lion! … Lion!", and 1.1–1.3 s between lines that contain the word. The earlier 0.3 s gaps were too tight for kids to repeat.
