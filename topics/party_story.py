@@ -1,0 +1,36 @@
+"""Lulo's New Year Party – Countdown 10 to 1. Each friend brings N party things (10 down to 1)."""
+DAY = 30
+NUMS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+# key: item sprite, word: plural (singular for 1), animal: friend who brings it
+ROUNDS = [
+    dict(key='balloon', n=10, word='Balloons', animal='monkey', name='Monkey',
+         self="I have balloons for the party!", deco="Let's hang the balloons up high!",
+         act="Let's blow up a big balloon! Whoosh!", act_pill='Blow up a balloon!'),
+    dict(key='star', n=9, word='Stars', animal='owl', name='Owl',
+         self="I have shiny stars!", deco="Let's put the stars on the window!",
+         act="Let's twinkle like a little star! Twinkle, twinkle!", act_pill='Twinkle, twinkle!'),
+    dict(key='candle', n=8, word='Candles', animal='bear', name='Bear',
+         self="I have candles!", deco="Let's light the candles on the table!",
+         act="Let's blow out a candle! Whoo!", act_pill='Blow out a candle!'),
+    dict(key='cupcake', n=7, word='Cupcakes', animal='elephant', name='Elephant',
+         self="I have yummy cupcakes!", deco="Let's put the cupcakes on the table!",
+         act="Let's eat a cupcake! Yum, yum!", act_pill='Yum, yum!'),
+    dict(key='party_hat', n=6, word='Party hats', animal='giraffe', name='Giraffe',
+         self="I have party hats!", deco="Let's put on our party hats!",
+         act="Let's put a party hat on your head! Ta-da!", act_pill='Put on a party hat!'),
+    dict(key='gift', n=5, word='Gifts', animal='lion', name='Lion',
+         self="I have gifts for everyone!", deco="Let's put the gifts in a pile!",
+         act="Let's shake a gift! Shake, shake, shake!", act_pill='Shake a gift!'),
+    dict(key='confetti', n=4, word='Confetti', animal='zebra', name='Zebra',
+         self="I have confetti poppers!", deco="Let's get the confetti ready!",
+         act="Let's throw confetti up in the air! Hooray!", act_pill='Throw confetti!'),
+    dict(key='fireworks', n=3, word='Fireworks', animal='tiger', name='Tiger',
+         self="I have fireworks!", deco="Let's watch the fireworks later!",
+         act="Let's clap for the fireworks! Clap, clap!", act_pill='Clap, clap!'),
+    dict(key='clock', n=2, word='Clocks', animal='hippo', name='Hippo',
+         self="I have clocks!", deco="Let's watch the clocks tick!",
+         act="Let's tick like a clock! Tick, tock!", act_pill='Tick, tock!'),
+    dict(key='cake2027', n=1, word='Cake', animal='frog', name='Frog',
+         self="I have a big cake!", deco="Let's put the cake on the table!",
+         act="Let's sing a happy song for the cake! La la la!", act_pill='La la la!'),
+]

@@ -1,0 +1,276 @@
+"""Lulo's New Year Party – Countdown 10 to 1. LULO_FPS=60 PARTY_DEMO=2 python3 party.py topics.party_story out/name [--preview t,t]"""
+import sys, os, math, subprocess, importlib
+import numpy as np, cv2, soundfile as sf
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import render as R
+from render import sprite, blend, pop, word_spr, pill_spr, text_spr, lulo_draw, TL, V, SPR, load_rgba, ROOT, W, H
+from lib_audio import *
+from story2 import rot, alive, real, heart_spr
+from farm import bubble, farm_bg, item
+from farm2 import confetti, sunburst, zoom_punch, pillc
+from peek import framed_word, FRAME_ORDER, ease, back
+
+NUMS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+NUMCOL = [(239, 83, 80), (255, 167, 38), (255, 202, 40), (102, 187, 106), (38, 166, 154),
+          (66, 165, 245), (92, 107, 192), (171, 71, 188), (236, 64, 122), (255, 112, 67)]
+
+def scl(spr, k):
+    k = max(k, .01); return cv2.resize(spr, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR)
+
+def hue_shift(img, dh):
+    hsv = cv2.cvtColor(img[..., :3], cv2.COLOR_BGR2HSV); hsv[..., 0] = (hsv[..., 0].astype(int) + dh) % 180
+    out = img.copy(); out[..., :3] = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR); return out
+
+BALLOON_HUES = [0, 30, 60, 100, 140]          # red, yellow, green, blue, purple
+def item_key(k, j):
+    return f'balloon_c{j % 5}' if k == 'balloon' else k
+
+# ---------- fireworks ----------
+def burst(fr, e, cx, cy, col, seed=0, r=230, dur=1.5):
+    """additive firework burst: rays + sparkles, fades out"""
+    if not 0 <= e < dur: return
+    rng = np.random.default_rng(seed); u = ease(e / (dur * .55)); fade = 1 - max(0, (e - dur * .4) / (dur * .6))
+    x0, y0, x1, y1 = int(cx - r * 1.2), int(cy - r * 1.2), int(cx + r * 1.2), int(cy + r * 1.3)
+    x0c, y0c, x1c, y1c = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    if x1c <= x0c or y1c <= y0c: return
+    lay = np.zeros((y1 - y0, x1 - x0, 3), np.uint8); ox, oy = cx - x0, cy - y0
+    c = tuple(int(v * fade) for v in col[::-1]); wc = tuple(int(255 * fade) for _ in range(3))
+    n = 26
+    for i in range(n):
+        a = 2 * math.pi * i / n + rng.uniform(-.06, .06); rr = r * u * rng.uniform(.8, 1.05); sag = 40 * (e / dur) ** 2
+        p1 = (int(ox + math.cos(a) * rr * .55), int(oy + math.sin(a) * rr * .55 + sag * .5))
+        p2 = (int(ox + math.cos(a) * rr), int(oy + math.sin(a) * rr + sag))
+        cv2.line(lay, p1, p2, c, 6, cv2.LINE_AA); cv2.circle(lay, p2, 7, wc, -1, cv2.LINE_AA)
+    if e < .25: cv2.circle(lay, (int(ox), int(oy)), int(60 * (1 - e / .25)), (255, 255, 255), -1, cv2.LINE_AA)
+    glow = cv2.GaussianBlur(cv2.resize(lay, None, fx=.25, fy=.25), (0, 0), 3); glow = cv2.resize(glow, (lay.shape[1], lay.shape[0]))
+    lay = cv2.add(lay, glow)
+    sub = fr[y0c:y1c, x0c:x1c]; cv2.add(sub, lay[y0c - y0:y1c - y0, x0c - x0:x1c - x0], dst=sub)
+
+FW_COLS = [(255, 82, 82), (255, 215, 64), (105, 240, 174), (64, 196, 255), (224, 64, 251), (255, 171, 64)]
+def sky_show(fr, T, t0, seed=0, every=.55, n=12):
+    """a sequence of bursts across the sky starting at t0"""
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        ts = t0 + i * every + rng.uniform(0, .2); x = rng.uniform(250, W - 250); y = rng.uniform(150, 450)
+        burst(fr, T - ts, x, y, FW_COLS[i % 6], seed + i, rng.uniform(170, 260))
+
+def booms(tl, t0, n, every=.55, seed=0, vol=.5):
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        tl.clip(real('p_boom1' if i % 2 == 0 else 'p_boom2', vol * rng.uniform(.7, 1.0), 1.6), at=t0 + i * every + .1, kind='sfx')
+
+# ---------- room decorations that build up across rounds ----------
+def deco_slots(k, n):
+    if k == 'balloon': return [(600 + j * 82, 150 + (j % 2) * 55, 150) for j in range(n)]
+    if k == 'star': return [(640 + (j % 5) * 165, 330 + (j // 5) * 150 + (j % 2) * 30, 95) for j in range(n)]
+    if k == 'candle': return [(1500 + j * 50, 560, 90) for j in range(n)]
+    return [(1480 + (j % 4) * 70, 600 - (j // 4) * 60, 90) for j in range(n)]
+
+def draw_deco(fr, T, done):
+    """done: list of round dicts already decorated"""
+    for r in done:
+        for j, (x, y, h) in enumerate(deco_slots(r['key'], r['n'])):
+            spr = item(item_key(r['key'], j), h)
+            if r['key'] == 'balloon': blend(fr, spr, x + 6 * math.sin(T * 1.3 + j), y + 10 * math.sin(T * 1.7 + j * 1.3))
+            elif r['key'] == 'star': blend(fr, scl(spr, 1 + .12 * math.sin(T * 4 + j * 1.7)), x, y)
+            else: blend(fr, spr, x, y)
+
+def grid_pos(j, n):
+    cols = 5 if n > 5 else n; rows = (n + cols - 1) // cols; row, col = j // cols, j % cols
+    ncol = cols if row < rows - 1 else n - cols * (rows - 1)
+    return 960 + (col - (ncol - 1) / 2) * 170, 670 + (row - (rows - 1) / 2) * 175
+
+class Round(R.Scene):
+    AX, AY = 1640, 720
+    def __init__(s, tl, r, i, tot, done):
+        super().__init__(tl.t); s.r, s.k, s.i, s.tot, s.done = r, r['key'], i, tot, list(done); s.bg = farm_bg('party_room')
+        s.n = r['n']
+        tl.clip(real('p_ding', .8), at=tl.t + .1, kind='sfx'); tl.clip(real('p_ding', .7), at=tl.t + .45, kind='sfx')
+        s.tin = tl.t + .5; tl.clip(sfx_whoosh(), at=s.tin, vol=.5, kind='sfx'); tl.wait(1.0)
+        s.tarr = tl.clip(V(f"{s.k}_arr"), .7)
+        s.tself = tl.clip(V(f"{s.k}_self"), .5); tl.clip(real('blink_squeak', .35), at=s.tself - .1, kind='sfx')
+        s.tcnt = tl.clip(V(f"{s.k}_cnt"), .6)
+        s.tnums = []
+        for j in range(s.n):
+            t = tl.clip(V(f"n{j + 1}"), .55 if j == 0 else .42); s.tnums.append(t); tl.clip(sfx_pop(), at=t, vol=.6, kind='sfx')
+        s.ttot = tl.clip(V(f"{s.k}_tot"), .7); tl.clip(real('correct_flourish', .4), at=s.ttot, kind='sfx')
+        s.tword = tl.clip(V(f"{s.k}_w"), 1.1); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
+        s.tsay = tl.clip(V(f"{s.k}_say"), 1.3)
+        s.tdeco = tl.clip(V(f"{s.k}_deco"), 1.2); s.tfly = s.tdeco + len(R.VOICE[f"{s.k}_deco"]) / SR * .6
+        for j in range(0, s.n, 3): tl.clip(sfx_whoosh(seed=j), at=s.tfly + j * .07, vol=.4, kind='sfx')
+        tl.clip(real('magic_dust', .4), at=s.tfly + .5, kind='sfx')
+        s.tact = tl.clip(V(f"{s.k}_act"), 1.4)
+        s.tgood = tl.clip(V(f'good{i % 4}'), 1.2)
+        tl.clip(real(['cheer_applause', 'high_cheer', 'applause_small', 'clap_rhythm'][i % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
+        tl.clip(real('p_horn', .35), at=s.tgood + .2, kind='sfx')
+        tl.wait(.8); s.t1 = tl.t
+        s.callpose = 'I_' + r['animal'] + '_call' in SPR
+
+    def item_at(s, j, T):
+        """position/scale of item j (grid -> decor slot)"""
+        gx, gy = grid_pos(j, s.n); dx, dy, dh = deco_slots(s.k, s.n)[j]
+        tf = s.tfly + j * .07
+        if T < tf: return gx, gy, 150, pop(T, s.tnums[j], .3)
+        u = ease((T - tf) / .7); x = gx + (dx - gx) * u; y = gy + (dy - gy) * u - 160 * math.sin(math.pi * u); h = 150 + (dh - 150) * u
+        return x, y, h, 1.0
+
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = s.bg
+        draw_deco(fr, T, s.done)
+        # items
+        for j in range(s.n):
+            if T < s.tnums[j]: continue
+            x, y, h, sc = s.item_at(j, T)
+            spr = item(item_key(s.k, j), h)
+            if T < s.tfly and s.ttot <= T: spr = scl(spr, 1 + .06 * math.sin(T * 8 + j))
+            if s.k == 'balloon' and T >= s.tfly + 1: y += 10 * math.sin(T * 1.7 + j * 1.3)
+            blend(fr, scl(spr, sc) if sc < .999 else spr, x, y)
+            if s.tnums[j] <= T < s.tfly and T < s.ttot:      # little number under each item
+                blend(fr, R.circle_spr(26, NUMCOL[j], str(j + 1)), x, y + 95)
+        # animal friend
+        k = s.r['animal']
+        if T >= s.tin:
+            u = back((T - s.tin) / .8); ax = 2250 + (s.AX - 2250) * min(u, 1.08)
+            call = (s.tself <= T < s.tself + 1.8) or (s.tact <= T < s.tact + 2.2)
+            key = k + '_call' if call and s.callpose else k
+            hop = abs(math.sin((T - s.tin) * 7)) * 40 * max(0, 1 - (T - s.tin) / .9)
+            if s.tact <= T < s.tact + 2.2: hop = abs(math.sin(T * 6)) * 35
+            spr, off = alive(item(key, 470), T, amp=.03); blend(fr, spr, ax, s.AY + off - hop)
+            if s.tself <= T < min(s.tself + 2.0, s.tcnt):
+                blend(fr, bubble(s.r['self'].replace(' for the party', '').replace(' for everyone', ''), 66), ax - 280, 330 + 6 * math.sin(T * 7))
+        # big number while counting
+        cur = max([j for j, x in enumerate(s.tnums) if T >= x], default=-1)
+        if cur >= 0 and T < s.ttot:
+            sc = pop(T, s.tnums[cur], .3); blend(fr, scl(R.circle_spr(80, NUMCOL[cur], str(cur + 1)), sc), 960, 290)
+        if s.ttot <= T < s.tword:
+            sc = pop(T, s.ttot, .35); blend(fr, scl(word_spr(f"{s.n} {s.r['word']}!", 150, s.i + 1), sc), 960, 280)
+        # word in a frame, then it shrinks to a corner tag
+        if T >= s.tword:
+            ts = pop(T, s.tword); cx, cy, fw = 960, 270, 640
+            if T >= s.tdeco: u = ease((T - s.tdeco) / .6); cx, cy, fw = 960 + (1650 - 960) * u, 270 + (95 - 270) * u, 640 + (330 - 640) * u
+            if s.tsay <= T < s.tdeco: ts *= 1 + .05 * math.sin(T * 9)
+            framed_word(fr, FRAME_ORDER[(s.i + 2) % len(FRAME_ORDER)], s.r['word'], s.i, cx, cy - 15 * (T < s.tdeco), fw, ts)
+        # pills
+        if s.tcnt <= T < s.tnums[0] + .3: blend(fr, pillc("Let's count!", (46, 125, 50), 66), 960, 330)
+        if s.tsay <= T < s.tdeco: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 960, 990)
+        if s.tact <= T < s.tgood: blend(fr, pillc(s.r['act_pill'], (46, 125, 50), 62), 960, 990)
+        if s.tgood <= T: blend(fr, pillc(['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.i % 4], (200, 40, 40), 64), 960, 990)
+        # act visuals
+        if s.tact <= T < s.tgood:
+            e = T - s.tact
+            if s.k == 'balloon':
+                g = min(1, e / 1.6); blend(fr, item('balloon_c3', 120 + 300 * g), 640, 560 - 60 * g + 8 * math.sin(T * 5))
+            elif s.k == 'star':
+                for j in range(6):
+                    ph = (e * .8 + j / 6) % 1; blend(fr, scl(item('star', 70), .5 + ph), 520 + j * 170, 600 - 120 * math.sin(j + e * 2), 1 - ph)
+        # Lulo
+        if T < s.tarr: lk = 'peek'
+        elif T < s.tself: lk = 'wow'
+        elif T < s.tcnt: lk = 'laugh'
+        elif T < s.ttot: lk = 'excited'
+        elif T < s.tword: lk = 'wow'
+        elif T < s.tdeco: lk = 'cheer'
+        elif T < s.tact: lk = 'party'
+        elif T < s.tgood: lk = 'excited'
+        else: lk = 'thumbs_up'
+        lx = 260 + (22 * math.sin(T * 12) if s.tact <= T < s.tgood else 0)
+        lulo_draw(fr, t, lk, lx, 700, 440)
+        confetti(fr, T - s.ttot, 30 + s.i, 960, 50); confetti(fr, T - s.tgood, 60 + s.i, 960, 70)
+        sunburst(fr, T - s.ttot, 960, 280)
+        blend(fr, pill_spr(f'Countdown: {s.n}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)), 190, 62)
+
+class ColdOpen(R.Scene):
+    """frame 1 = thumbnail-like: night city, fireworks, Happy New Year 2027 banner"""
+    def __init__(s, tl):
+        super().__init__(tl.t); s.bg = farm_bg('night_city')
+        booms(tl, tl.t, 6, .7, seed=3, vol=.45); tl.clip(real('p_horn', .4), at=tl.t + .3, kind='sfx')
+        s.l0 = tl.clip(V('cold0'), .5); s.l1 = tl.clip(V('cold1'), .6); tl.wait(.5); s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = s.bg
+        burst(fr, t + .7, 360, 230, FW_COLS[1], 1, 240); burst(fr, t + .4, 1600, 260, FW_COLS[4], 2, 250)
+        sky_show(fr, T, s.t0 + .1, seed=3, every=.7, n=12)
+        blend(fr, rot(sprite('I_banner2027', 560), 3 * math.sin(T * 2), pivot_top=False), 960, 380 + 8 * math.sin(T * 2.4))
+        blend(fr, pillc('Countdown 10 to 1!', (200, 40, 40), 70), 900, 985)
+        for j, k in enumerate(('monkey', 'owl')):
+            spr, off = alive(item(k, 300), T + j, amp=.04, speed=3); blend(fr, spr, 1480 + j * 260, 820 + off - abs(math.sin(T * 4 + j)) * 25)
+        lulo_draw(fr, t, 'party', 300, 720, 470)
+        confetti(fr, t - .6, 5, 960, 60)
+
+class Midnight(R.Scene):
+    """the decorated room, then outside: count down 10 -> 1 and Happy New Year"""
+    def __init__(s, tl, done, friends):
+        super().__init__(tl.t); s.room = farm_bg('party_room'); s.city = farm_bg('night_city'); s.done = done; s.friends = friends
+        tl.clip(real('magic_dust', .4), at=tl.t, kind='sfx')
+        s.m0 = tl.clip(V('mid0'), .4); tl.wait(.6)
+        s.tout = tl.t; tl.clip(sfx_whoosh(), at=s.tout, vol=.6, kind='sfx')
+        s.m1 = tl.clip(V('mid1'), .5); tl.clip(real('p_clock', .45, 4.0), at=s.m1, kind='sfx')
+        s.tc = []
+        for j in range(10, 0, -1):
+            t = tl.clip(V(f'n{j}'), .7 if j == 10 else .55); s.tc.append(t); tl.clip(sfx_tick(), at=t, vol=.7, kind='sfx')
+        s.thny = tl.clip(V('hny'), .5)
+        tl.clip(real('p_horn', .6), at=s.thny, kind='sfx'); tl.clip(real('cheer_applause', .55, 4.0, .8), at=s.thny + .1, kind='sfx')
+        booms(tl, s.thny - .05, 10, .5, seed=9, vol=.55)
+        tl.wait(3.0); s.tend = tl.clip(V('end0'), 0); tl.clip(real('kids_woah', .35, 1.5, .4), at=s.tend + 2.4, kind='sfx'); tl.wait(1.8); s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0
+        if T < s.tout:
+            fr[:] = s.room; draw_deco(fr, T, s.done)
+            lulo_draw(fr, t, 'wow', 960, 700, 480)
+            for j in range(6):
+                ph = (T * .5 + j / 6) % 1; blend(fr, R.circle_spr(10, (255, 241, 118)), 300 + j * 260, 200 + 300 * ph, 1 - ph)
+            return
+        fr[:] = s.city
+        if T < s.thny:
+            # clock + giant countdown number
+            sh = 4 * math.sin(T * 40) if s.tc and T >= s.tc[-3] else 0
+            blend(fr, rot(sprite('I_clock', 520), sh, pivot_top=False), 680, 450)
+            cur = max([j for j, x in enumerate(s.tc) if T >= x], default=-1)
+            if cur >= 0:
+                num = 10 - cur; sc = pop(T, s.tc[cur], .3) * (1.15 if num <= 3 else 1.0)
+                blend(fr, scl(R.circle_spr(190, NUMCOL[num - 1], str(num)), sc), 1340, 470)
+                for j in range(cur + 1): blend(fr, R.circle_spr(22, NUMCOL[9 - j], str(10 - j)), 610 + j * 70, 990)
+            else: blend(fr, pillc("Let's count down!", (200, 40, 40), 70), 1340, 470)
+            lulo_draw(fr, t, 'excited' if cur >= 0 else 'cheer', 200, 760, 380)
+        else:
+            e = T - s.thny
+            sky_show(fr, T, s.thny - .05, seed=9, every=.5, n=14)
+            sc = back(e / .45); blend(fr, scl(rot(sprite('I_banner2027', 520), 3 * math.sin(T * 3), pivot_top=False), sc), 960, 290)
+            for j, k in enumerate(s.friends):
+                x = 960 + (j - (len(s.friends) - 1) / 2) * 380 + (380 if j >= len(s.friends) / 2 else -380) * .0
+                x = [380, 1540, 160, 1760][j % 4]
+                spr, off = alive(item(k, 300), T + j, amp=.04, speed=3); blend(fr, spr, x, 840 + off - abs(math.sin(T * 5 + j)) * 50)
+            lulo_draw(fr, t, 'party', 960, 850, 380)
+            confetti(fr, e - .1, 91, 960, 90); confetti(fr, e - 1.6, 92, 500, 60); confetti(fr, e - 2.4, 93, 1400, 60)
+            zoom_punch(fr, e, .05)
+            if T >= s.tend: blend(fr, pillc('See you next time!', (46, 125, 50), 64), 960, 990)
+
+def build(T):
+    rounds = T.ROUNDS
+    if os.environ.get('PARTY_DEMO'): rounds = rounds[:int(os.environ['PARTY_DEMO'])]
+    for vd in ('voice_party', 'voice_peek'):
+        for f in os.listdir(vd):
+            if f.endswith('.wav') and f[:-4] not in R.VOICE: R.VOICE[f[:-4]] = sf.read(f'{vd}/{f}')[0].astype(np.float32)
+    for f in os.listdir(f'{ROOT}/assets/wild_hd'): SPR['I_' + f[:-4]] = load_rgba(f'{ROOT}/assets/wild_hd/{f}')
+    SPR['I_monkey'] = SPR['I_monkey_call']
+    for f in os.listdir(f'{ROOT}/assets/party_hd'): SPR['I_' + f[:-4]] = load_rgba(f'{ROOT}/assets/party_hd/{f}')
+    for j, dh in enumerate(BALLOON_HUES): SPR[f'I_balloon_c{j}'] = hue_shift(SPR['I_balloon'], dh)
+    for kf in FRAME_ORDER: SPR['FR_' + kf] = load_rgba(f'{ROOT}/assets/frames/{kf}.png')
+    for d_ in ('lulo', 'lulo2'):
+        for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
+    tl = TL(); tl.chapters = [(0, "Lulo's New Year Party!")]
+    tl.scenes.append(ColdOpen(tl)); done = []
+    for i, r in enumerate(rounds):
+        tl.chapters.append((tl.t, f"{r['n']} {r['word']}")); tl.scenes.append(Round(tl, r, i, len(rounds), done)); done.append(r)
+    tl.chapters.append((tl.t, 'Countdown 10 to 1!')); tl.scenes.append(Midnight(tl, done, [r['animal'] for r in rounds][:4]))
+    return tl
+
+class _M: DAY = 30; MUSIC = 'jingle'; MUSIC_VOL = 0.07
+if __name__ == '__main__':
+    T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T); R.CUR_T = _M
+    print('duration', round(tl.t, 1)); [print(f'{int(c)//60}:{int(c)%60:02d} {nm}') for c, nm in tl.chapters]
+    if len(sys.argv) > 3 and sys.argv[3] == '--preview':
+        R.render(tl, out, [float(x) for x in sys.argv[4].split(',')])
+    else:
+        R.mix(tl, out + '.wav', 30); R.render(tl, out)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + '_1080p.mp4'], check=True)
+        print('done')
