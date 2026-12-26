@@ -1,0 +1,216 @@
+"""Peekaboo Jungle – animals hide behind a bush / rock / bamboo and pop out. LULO_FPS=60 python3 peek.py topics.peek_story out/name [--preview t,t]"""
+import sys, os, math, subprocess, importlib
+import numpy as np, cv2, soundfile as sf
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import render as R
+from render import sprite, blend, pop, word_spr, pill_spr, text_spr, lulo_draw, TL, V, SPR, load_rgba, ROOT, W, H
+from lib_audio import *
+from story2 import rot, alive, real, silhouette, heart_spr
+from farm import animal, bubble, farm_bg, item
+from farm2 import confetti, sunburst, zoom_punch, pillc
+
+def ease(u): u = max(0., min(1., u)); return u * u * (3 - 2 * u)
+def back(u):  # overshoot ease-out
+    u = max(0., min(1., u)); c = 1.70158; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
+
+def rock_spr(w=680, h=440):
+    """cartoon boulder: grey blob, dark outline, highlight, moss"""
+    S = 2; img = np.zeros((h * S, w * S, 4), np.uint8)
+    pts = []
+    for i in range(36):
+        a = 2 * math.pi * i / 36; r = 1 + .06 * math.sin(3 * a) + .04 * math.sin(5 * a + 1)
+        x = w * S / 2 + math.cos(a) * w * S * .46 * r; y = h * S * .58 - math.sin(a) * h * S * .52 * r
+        pts.append((x, min(y, h * S * .97)))
+    pts = np.array(pts, np.int32)
+    cv2.fillPoly(img, [pts], (128, 132, 138, 255), cv2.LINE_AA)
+    sh = img.copy(); cv2.fillPoly(sh, [(pts * [1, 1] + [0, int(h * S * .18)]).astype(np.int32)], (98, 102, 108, 255), cv2.LINE_AA)
+    m = img[..., 3:] > 0; img[..., :3] = np.where(m & (sh[..., 3:] > 0), (img[..., :3] * .55 + sh[..., :3] * .45).astype(np.uint8), img[..., :3])
+    cv2.ellipse(img, (int(w * S * .36), int(h * S * .32)), (int(w * S * .14), int(h * S * .07)), -15, 0, 360, (190, 194, 200, 255), -1, cv2.LINE_AA)
+    for cx, cy, r in [(.28, .18, .09), (.4, .13, .1), (.52, .16, .08), (.62, .2, .07)]:
+        cv2.circle(img, (int(w * S * cx), int(h * S * cy)), int(w * S * r * .6), (60, 160, 80, 255), -1, cv2.LINE_AA)
+    g = np.linspace(1.12, .72, h * S)[:, None, None]; img[..., :3] = np.clip(img[..., :3] * g, 0, 255).astype(np.uint8)
+    cv2.polylines(img, [pts], True, (40, 45, 55, 255), 9, cv2.LINE_AA)
+    return cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
+
+PROP_H = {'bush': 430, 'rock': 430, 'bamboo': 560}
+def prop(kind, h=None):
+    h = h or PROP_H[kind]
+    if kind == 'rock': return sprite('P_rock', h)
+    return sprite('F_grass' if kind == 'bush' else 'F_bamboo', h)
+
+def shake_rot(spr, T, t0, dur=.6, amp=6):
+    e = T - t0
+    if 0 <= e < dur: return rot(spr, amp * math.sin(e * 45) * (1 - e / dur), pivot_top=False)
+    return spr
+
+class Round(R.Scene):
+    PX, PY = 1180, 800      # prop centre
+    def __init__(s, tl, r, n, tot, first=False):
+        super().__init__(tl.t); s.r, s.k, s.n, s.tot = r, r['key'], n, tot; s.bg = farm_bg(r['bg'])
+        s.ah = 560 if s.k != 'giraffe' else 640
+        tl.clip(real('rustle', .7), at=tl.t + .1, kind='sfx'); s.trust = tl.t + .1
+        if first: tl.clip(V('hide'), .3)
+        else: tl.wait(.6)
+        s.tpeek = tl.t; tl.clip(real('rustle', .6), at=tl.t, kind='sfx'); tl.clip(real('blink_squeak', .5), at=tl.t + .25, kind='sfx')
+        tl.wait(.5); tl.clip(V(f"{s.k}_clue"), 0)
+        s.tready = tl.clip(V('ready'), .3); rd = len(R.VOICE['ready']) / SR
+        s.tnums = [s.tready + rd * f for f in (.35, .58, .8)]
+        for x in s.tnums: tl.clip(sfx_tick(), at=x, vol=.5, kind='sfx')
+        tl.wait(.15)
+        s.tboo = tl.clip(V('boo'), 0) - 0.0
+        tl.clip(real('pop_cork', .6) if 'pop_cork' in os.listdir(f'{ROOT}/assets/sfx_real') else sfx_pop(), at=s.tboo, kind='sfx')
+        tl.clip(real('kids_woah', .5, 1.5, .4), at=s.tboo + .25, kind='sfx')
+        if r['sound']: tl.clip(animal(r['sound'], .9, 1.6), at=s.tboo + .45, kind='sfx'); s.tcall = s.tboo + .45
+        else: tl.clip(real('giggle_duo', .5), at=s.tboo + .45, kind='sfx'); s.tcall = s.tboo + .45
+        tl.wait(1.0)
+        s.trev = tl.clip(V(f"{s.k}_rev"), .2)
+        s.textra = tl.clip(V(f"{s.k}_extra"), .4) if r.get('extra') else None
+        if s.textra: tl.clip(real('giggle_duo', .4), at=tl.t - .2, kind='sfx')
+        s.tword = tl.clip(V(f"{s.k}_w"), .5); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
+        s.tsay = tl.clip(V(f"{s.k}_say"), .9)
+        s.tchant = tl.clip(V(f"{s.k}_chant"), .5)
+        s.tturn = tl.clip(V('turn'), .4); tl.wait(1.2)
+        s.tboo2 = tl.clip(V('turn_boo'), 0); tl.clip(sfx_pop(), at=s.tboo2, vol=.6, kind='sfx')
+        s.tgood = tl.clip(V(f'good{n % 4}'), .5)
+        tl.clip(real(['cheer_applause', 'applause_small', 'high_cheer', 'clap_rhythm'][n % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
+        tl.wait(.5); s.t1 = tl.t
+
+    def animal_pos(s, T):
+        """returns (sprite key, x, y, in_front, scale) for the animal at time T"""
+        k, pk = s.k, s.r['peek']
+        if T < s.tpeek: return None
+        if T < s.tboo:   # peeking from behind the prop
+            u = ease((T - s.tpeek) / .5); wig = 6 * math.sin(T * 6)
+            if pk == 'top': d = s.r.get('depth', 150); return (k, s.PX, s.PY + d - 150 * u + wig, False, 1.0)
+            if pk == 'side': return (k, s.PX + 190 + 70 * u + wig, s.PY - 40, False, 1.0)
+            return (k, s.PX + wig, s.PY - 90 - 40 * u, False, 1.0)       # tall: head over the bamboo
+        e = T - s.tboo; u = back(e / .45)
+        call = s.tcall <= T < s.tcall + 1.5
+        key = k + '_call' if call and ('I_' + k + '_call') in SPR else k
+        x = s.PX + 40 * u; y = s.PY - 100 - 120 * math.sin(math.pi * min(1, e / .45)) + 30 * u
+        if T >= s.tword: x = s.PX - 250 * ease((T - s.tword) / .5)
+        return (key, x, y, True, 1.0 + .06 * (call and e < .6))
+
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = s.bg
+        learn = T >= s.tword; pk = s.r['peek']
+        ps = pop(T - s.t0, 0, .4)
+        pr = prop(s.r['spot']); pr = cv2.resize(pr, None, fx=max(ps, .01), fy=max(ps, .01))
+        for t0 in (s.trust, s.tpeek, s.tboo): pr = shake_rot(pr, T, t0)
+        ap = s.animal_pos(T)
+        prop_alpha = 1.0 if T < s.tboo else max(.0, 1 - (T - s.tboo) / .35)
+        prop_y = s.PY + (0 if T < s.tboo else 260 * ease((T - s.tboo) / .35))
+        if ap and not ap[3]:
+            spr, off = alive(item(ap[0], s.ah * ap[4]), T, amp=.02)
+            cut = int(prop_y + PROP_H[s.r['spot']] * .40 - (ap[2] + off - spr.shape[0] / 2))   # hide everything below the prop's base
+            if 0 < cut < spr.shape[0]: spr = spr.copy(); spr[cut:, :, 3] = 0
+            blend(fr, spr, ap[1], ap[2] + off)
+        if prop_alpha > 0: blend(fr, pr, s.PX, prop_y, prop_alpha)
+        if ap and ap[3]:
+            spr, off = alive(item(ap[0], s.ah * ap[4]), T, amp=.03, speed=3 if T < s.tword else 2)
+            blend(fr, spr, ap[1], ap[2] + off)
+            if s.tcall <= T < s.tcall + 1.4: blend(fr, bubble(s.r['bubble'], 100), ap[1] + 330, 230 + 6 * math.sin(T * 9))
+        # Peekaboo burst
+        if s.tboo <= T < s.tboo + 1.2:
+            sc = back((T - s.tboo) / .3); a = 1 - max(0, (T - s.tboo - .8) / .4)
+            blend(fr, cv2.resize(word_spr('Peekaboo!', 150, s.n + 2), None, fx=max(sc, .01), fy=max(sc, .01)), 960, 170, a)
+        if s.tready <= T < s.tboo:
+            for j, x in enumerate(s.tnums):
+                if T >= x:
+                    sc = pop(T - x, 0, .25); blend(fr, cv2.resize(R.circle_spr(70, [(239, 83, 80), (255, 167, 38), (102, 187, 106)][j], str(j + 1)), None, fx=max(sc, .01), fy=max(sc, .01)), 720 + j * 240, 180)
+        if T < s.tready:
+            q = 'Who is hiding?' if T < s.tpeek + .5 else 'Who is it?'
+            blend(fr, pillc(q), 960, 80)
+            blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), s.PX + 360, 330 + 10 * math.sin(T * 3))
+        if learn:
+            ts = pop(T - s.tword, 0); blend(fr, cv2.resize(word_spr(s.r['word'], 180, s.n), None, fx=max(ts, .01), fy=max(ts, .01)), 1450, 170)
+            if s.tsay <= T < s.tchant: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 1450, 330)
+            if s.tchant <= T < s.tturn:
+                w = s.r['word']; blend(fr, pillc(f'{w}, {w.lower()}, where are you?', (70, 45, 25), 58), 1180, 930)
+                if T > s.tchant + len(R.VOICE[f'{s.k}_chant']) / SR * .55: blend(fr, pillc('Peekaboo! I see you!', (200, 40, 40), 64), 1180, 1020)
+            if s.tturn <= T < s.tgood: blend(fr, pillc('Your turn! Cover your eyes...' if T < s.tboo2 else 'Peekaboo!', (46, 125, 50), 64), 1180, 980)
+            if s.tgood <= T: blend(fr, pillc(['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.n % 4], (200, 40, 40), 64), 1180, 980)
+            if s.tboo2 <= T < s.tboo2 + 1.5:
+                for j in range(5):
+                    ph = (T - s.tboo2) * .9 + j / 5; blend(fr, heart_spr(44 + 30 * (ph % 1)), 1050 + j * 120, 700 - (ph % 1) * 200, 1 - ph % 1)
+        # Lulo
+        if T < s.tpeek: lk = 'peek'
+        elif T < s.tready: lk = 'think2'
+        elif T < s.tboo: lk = 'excited'
+        elif T < s.trev: lk = 'shock2'
+        elif s.textra and T < s.tword: lk = 'laugh'
+        elif T < s.tchant: lk = 'cheer'
+        elif T < s.tturn: lk = 'hi'
+        elif T < s.tboo2: lk = 'shy'
+        elif T < s.tgood: lk = 'wow'
+        else: lk = 'thumbs_up'
+        lx = 300 + (16 * math.sin(T * 10) if s.tchant <= T < s.tturn else 0)
+        lulo_draw(fr, t, lk, lx, 680, 480)
+        confetti(fr, T - s.tboo - .5, 40 + s.n, s.PX); confetti(fr, T - s.tgood, 60 + s.n, 400, 50)
+        sunburst(fr, T - s.tboo, s.PX, s.PY - 150)
+        zoom_punch(fr, T - s.tboo, .05)
+        gs = pill_spr(f'Found {s.n + (1 if T >= s.tboo + .5 else 0)}/{s.tot}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)); blend(fr, gs, 1720, 62)
+
+class ColdOpen(R.Scene):
+    """frame 1 = thumbnail: lion peeking over the bush, big title"""
+    def __init__(s, tl, r):
+        super().__init__(tl.t); s.bg = farm_bg('jungle'); s.r = r
+        tl.clip(real('rustle', .8), at=tl.t, kind='sfx'); tl.clip(animal('lion', .8, 1.6), at=tl.t + .4, kind='sfx')
+        s.l0 = tl.clip(V('cold0'), .9); tl.wait(.3); s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = s.bg
+        up = 30 * math.sin(T * 2.2)
+        spr, off = alive(item('lion_call' if .4 <= T < 1.8 else 'lion', 560), T, amp=.02); blend(fr, spr, 1180, 690 + up)
+        pr = shake_rot(prop('bush', 470), T, 0, .9); blend(fr, pr, 1180, 860)
+        sc = 1.0; blend(fr, cv2.resize(word_spr('Peekaboo!', 160, 3), None, fx=max(sc, .01), fy=max(sc, .01)), 960, 120)
+        blend(fr, text_spr('?', 200, color=(255, 152, 0), sw=14), 1600, 420 + 10 * math.sin(T * 3))
+        lulo_draw(fr, t, 'peek' if T < s.l0 else 'excited', 360, 680, 500)
+
+class Teaser(R.Scene):
+    def __init__(s, tl, r, n, tot):
+        super().__init__(tl.t); s.r, s.n, s.tot = r, n, tot; s.bg = farm_bg(r['bg'])
+        tl.clip(real('rustle', .7), at=tl.t + .1, kind='sfx'); s.tt = tl.clip(V('next'), .4); tl.wait(.2); s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = s.bg
+        pr = shake_rot(prop(s.r['spot']), T, s.t0 + .1, 1.2, 8); blend(fr, pr, Round.PX, Round.PY, min(1, t / .3))
+        blend(fr, pillc('Who is hiding next?'), 960, 80)
+        blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), Round.PX + 360, 330 + 10 * math.sin(T * 3))
+        lulo_draw(fr, t, 'peek', 300, 680, 480)
+
+class EndS(R.Scene):
+    def __init__(s, tl, T):
+        super().__init__(tl.t); s.bg = farm_bg('jungle2'); s.T = T
+        tl.clip(real('applause_small', .4), at=tl.t, kind='sfx'); s.e0 = tl.clip(V('end0'), .3); s.e1 = tl.clip(V('end1'), .8); tl.wait(.3); s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = s.bg
+        for j, r in enumerate(s.T.ROUNDS):
+            sc = pop(t, .1 + j * .12); spr, off = alive(item(r['key'], 380 * max(sc, .01)), T + j, amp=.04, speed=3)
+            blend(fr, spr, 760 + j * 380, 640 + off - abs(math.sin(T * 4 + j)) * 25)
+        blend(fr, pillc('Who else is hiding?' if T < s.e1 else 'Bye bye!', (200, 40, 40), 80), 1150, 120)
+        lulo_draw(fr, t, 'party' if T >= s.e1 else 'peek', 280, 680, 480)
+
+def build(T):
+    for f in os.listdir('voice_peek'): R.VOICE[f[:-4]] = sf.read(f'voice_peek/{f}')[0].astype(np.float32)
+    for f in os.listdir(f'{ROOT}/assets/wild_hd'): SPR['I_' + f[:-4]] = load_rgba(f'{ROOT}/assets/wild_hd/{f}')
+    for f in ('grass', 'bamboo'): SPR['F_' + f] = load_rgba(f'{ROOT}/assets/food_hd/{f}.png')
+    SPR['P_rock'] = rock_spr()
+    for d_ in ('lulo', 'lulo2'):
+        for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
+    tl = TL(); tl.chapters = [(0, 'Peekaboo!')]; n = len(T.ROUNDS)
+    tl.scenes.append(ColdOpen(tl, T.ROUNDS[0]))
+    for i, r in enumerate(T.ROUNDS):
+        if i > 0: tl.scenes.append(Teaser(tl, r, i, n))
+        tl.chapters.append((tl.t, r['word'])); tl.scenes.append(Round(tl, r, i, n, first=(i == 0)))
+    tl.chapters.append((tl.t, 'Bye bye!')); tl.scenes.append(EndS(tl, T))
+    return tl
+
+class _M: DAY = 29; MUSIC = 'none'; MUSIC_VOL = 0.12
+if __name__ == '__main__':
+    T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T); R.CUR_T = _M
+    print('duration', round(tl.t, 1)); [print(f'{int(c)//60}:{int(c)%60:02d} {nm}') for c, nm in tl.chapters]
+    if len(sys.argv) > 3 and sys.argv[3] == '--preview':
+        R.render(tl, out, [float(x) for x in sys.argv[4].split(',')])
+    else:
+        R.mix(tl, out + '.wav', 29); R.render(tl, out)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + '_1080p.mp4'], check=True)
+        print('done')
