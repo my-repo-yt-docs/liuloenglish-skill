@@ -32,6 +32,32 @@ def rock_spr(w=680, h=440):
     cv2.polylines(img, [pts], True, (40, 45, 55, 255), 9, cv2.LINE_AA)
     return cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
 
+from frames import IMG_FRAMES
+FRAME_ORDER = ['notebook_pencil', 'book_open', 'sticky_pink', 'tv_red', 'cloud_sky', 'wood_sign', 'chalkboard']
+def framed_word(fr, kind, word, ci, cx, cy, fw=660, sc=1.0):
+    """one of the user's frame images, small, with the word fitted in its safe box"""
+    if sc <= .01: return
+    f = SPR['FR_' + kind]; k = fw * sc / f.shape[1]; fs = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    blend(fr, fs, cx, cy)
+    x0, y0, x1, y1 = IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k, (y1 - y0) * k
+    bx = cx - fs.shape[1] / 2 + (x0 + x1) / 2 * k; byy = cy - fs.shape[0] / 2 + (y0 + y1) / 2 * k
+    ws = word_spr(word, 170, ci); z = min(bw * .88 / ws.shape[1], bh * .8 / ws.shape[0]); ws = cv2.resize(ws, None, fx=z, fy=z, interpolation=cv2.INTER_AREA)
+    blend(fr, ws, bx, byy)
+
+DECO = {'jungle': ['D_butterfly', 'D_dragonfly', 'D_toucan', 'D_bee'], 'jungle2': ['D_butterfly', 'D_hummingbird', 'D_ladybug', 'D_toucan'],
+        'meadow': ['D_butterfly', 'D_ladybug', 'D_sparrow', 'D_bee'], 'lotus': ['D_dragonfly', 'D_kingfisher', 'D_butterfly'],
+        'night': ['D_firefly', 'D_moth', 'D_firefly']}
+def ambient(fr, bgname, T, seed=0):
+    """little icons from the earlier topic sheets fluttering across the scene"""
+    for j, key in enumerate(DECO.get(bgname, DECO['jungle'])[:3]):
+        rng = np.random.default_rng(seed * 7 + j); per = rng.uniform(9, 14); ph = ((T + rng.uniform(0, per)) % per) / per
+        d = 1 if j % 2 == 0 else -1; x = (-150 + ph * (W + 300)) if d > 0 else (W + 150 - ph * (W + 300))
+        y = rng.uniform(120, 520) + 45 * math.sin(T * rng.uniform(2, 3.5) + j) + 18 * math.sin(T * 9 + j)
+        h = rng.uniform(85, 115) * (1 + .08 * math.sin(T * 14 + j))     # wing flap
+        spr = sprite(key, h)
+        if d < 0: spr = spr[:, ::-1]
+        blend(fr, rot(spr, 10 * math.sin(T * 3 + j), pivot_top=False), x, y)
+
 PROP_H = {'bush': 430, 'rock': 430, 'bamboo': 560, 'hay': 400, 'log': 300, 'water': 300}
 def prop(kind, h=None):
     h = h or PROP_H[kind]
@@ -134,7 +160,7 @@ class Round(R.Scene):
         return (key, x, y, True, 1.0 + .06 * (call and e < .6))
 
     def draw(s, fr, t):
-        T = t + s.t0; fr[:] = s.bg
+        T = t + s.t0; fr[:] = s.bg; ambient(fr, s.r['bg'], T, s.n)
         learn = T >= s.tword; pk = s.r['peek']
         ps = pop(T - s.t0, 0, .4)
         pr = prop(s.r['spot']); pr = cv2.resize(pr, None, fx=max(ps, .01), fy=max(ps, .01))
@@ -151,7 +177,7 @@ class Round(R.Scene):
         if ap and ap[3]:
             spr, off = alive(item(ap[0], s.ah * ap[4]), T, amp=.03, speed=3 if T < s.tword else 2)
             blend(fr, spr, ap[1], ap[2] + off)
-            by = 230 if T < s.tword else 470          # below the word card once it is on screen
+            by = 230 if T < s.tword else 560          # below the word card once it is on screen
             if s.tcall <= T < s.tcall + 1.4 or s.tact_call <= T < s.tact_call + 1.3: blend(fr, bubble(s.r['bubble'], 90), ap[1] + 330, by + 6 * math.sin(T * 9))
             if s.tself and s.tself <= T < s.tself + 1.8: blend(fr, bubble(f"I'm {'an' if s.r['word'][0] in 'AEIOU' else 'a'} {s.r['word'].lower()}!", 76), ap[1] + 340, by + 6 * math.sin(T * 7))
         # Peekaboo burst
@@ -168,10 +194,10 @@ class Round(R.Scene):
             blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), s.PX + 360, 330 + 10 * math.sin(T * 3))
         if learn:
             ts = pop(T - s.tword, 0)
-            if s.tl1 and s.tl1 <= T < s.tml2: ts *= 1.45 + .05 * math.sin(T * 30)
-            elif s.tl2 and s.tml2 <= T < s.tchant: ts *= .55
-            blend(fr, cv2.resize(word_spr(s.r['word'], 180, s.n), None, fx=max(ts, .01), fy=max(ts, .01)), 1450, 190)
-            if s.tsay <= T < s.ttriple: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 1450, 330)
+            if s.tl1 and s.tl1 <= T < s.tml2: ts *= 1.13 + .03 * math.sin(T * 30)
+            elif s.tl2 and s.tml2 <= T < s.tchant: ts *= .72
+            framed_word(fr, FRAME_ORDER[s.n % len(FRAME_ORDER)], s.r['word'], s.n, 1470, 250, 680, ts)
+            if s.tsay <= T < (s.ttriple or s.tchant): blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 1180, 980)
             w = s.r['word']
             if s.tl1 and s.tml1 <= T < s.tml2: blend(fr, pillc('Say it LOUD!', (200, 40, 40), 70), 1180, 980)
             if s.tl2 and s.tml2 <= T < s.tchant: blend(fr, pillc('Shh... whisper...', (90, 70, 160), 54), 1180, 980)
@@ -201,7 +227,7 @@ class Round(R.Scene):
         confetti(fr, T - s.tboo - .5, 40 + s.n, s.PX); confetti(fr, T - s.tgood, 60 + s.n, 400, 50)
         sunburst(fr, T - s.tboo, s.PX, s.PY - 150)
         zoom_punch(fr, T - s.tboo, .05)
-        gs = pill_spr(f'Found {s.n + (1 if T >= s.tboo + .5 else 0)}/{s.tot}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)); blend(fr, gs, 1720, 62)
+        gs = pill_spr(f'Found {s.n + (1 if T >= s.tboo + .5 else 0)}/{s.tot}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)); blend(fr, gs, 170 if learn else 1720, 62)
 
 class ColdOpen(R.Scene):
     """frame 1 = thumbnail: lion peeking over the bush, big title"""
@@ -223,7 +249,7 @@ class Teaser(R.Scene):
         super().__init__(tl.t); s.r, s.n, s.tot = r, n, tot; s.bg = farm_bg(r['bg'])
         tl.clip(real('rustle', .7), at=tl.t + .1, kind='sfx'); s.tt = tl.clip(V('next'), .4); tl.wait(.2); s.t1 = tl.t
     def draw(s, fr, t):
-        T = t + s.t0; fr[:] = s.bg
+        T = t + s.t0; fr[:] = s.bg; ambient(fr, s.r['bg'], T, s.n + 50)
         pr = shake_rot(prop(s.r['spot']), T, s.t0 + .1, 1.2, 8); blend(fr, pr, Round.PX, Round.PY, min(1, t / .3))
         blend(fr, pillc('Shh! Someone is hiding!'), 960, 80)
         blend(fr, text_spr('?', 170, color=(255, 152, 0), sw=12), Round.PX + 360, 330 + 10 * math.sin(T * 3))
@@ -265,6 +291,10 @@ def build(T):
         if f.endswith('.wav'): R.VOICE[f[:-4]] = sf.read(f'voice_peek/{f}')[0].astype(np.float32)
     for f in os.listdir(f'{ROOT}/assets/wild_hd'): SPR['I_' + f[:-4]] = load_rgba(f'{ROOT}/assets/wild_hd/{f}')
     for f in ('grass', 'bamboo'): SPR['F_' + f] = load_rgba(f'{ROOT}/assets/food_hd/{f}.png')
+    for kf in FRAME_ORDER: SPR['FR_' + kf] = load_rgba(f'{ROOT}/assets/frames/{kf}.png')
+    for grp in ('insects', 'birds'):
+        for f in os.listdir(f'{ROOT}/assets/review/{grp}'):
+            if f.endswith('.png'): SPR['D_' + f[:-4]] = load_rgba(f'{ROOT}/assets/review/{grp}/{f}')
     SPR['P_rock'] = rock_spr(); SPR['P_log'] = log_spr(); SPR['P_water'] = water_spr()
     SPR['F_hay'] = load_rgba(f'{ROOT}/assets/food_hd/hay.png')
     if 'I_monkey' not in SPR: SPR['I_monkey'] = load_rgba(f'{ROOT}/assets/food_hd/monkey_eat.png')
