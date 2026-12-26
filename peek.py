@@ -94,13 +94,15 @@ class Round(R.Scene):
         if r['sound']: tl.clip(animal(r['sound'], .9, 1.6), at=s.tboo + .45, kind='sfx'); s.tcall = s.tboo + .45
         else: tl.clip(real('giggle_duo', .5), at=s.tboo + .45, kind='sfx'); s.tcall = s.tboo + .45
         tl.wait(1.0)
-        s.trev = tl.clip(V(f"{s.k}_rev"), .2)
+        s.trev = tl.clip(V(f"{s.k}_rev"), .3)
         s.textra = tl.clip(V(f"{s.k}_extra"), .4) if r.get('extra') else None
         if s.textra: tl.clip(real('giggle_duo', .4), at=tl.t - .2, kind='sfx')
-        s.tword = tl.clip(V(f"{s.k}_w"), .5); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
-        s.tsay = tl.clip(V(f"{s.k}_say"), .9)
-        s.ttriple = tl.clip(V(f"{s.k}_triple"), .5)
-        s.tchant = tl.clip(V(f"{s.k}_chant"), .6)
+        s.tword = tl.clip(V(f"{s.k}_w"), 1.1); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
+        s.tsay = tl.clip(V(f"{s.k}_say"), 1.3)
+        s.ttriple = tl.clip(V(f"{s.k}_triple"), 1.3)
+        s.trip = [s.ttriple + o for o in TRIPLE_OFFS[s.k]]
+        for x in s.trip[1:]: tl.clip(sfx_pop(), at=x - .05, vol=.25, kind='sfx')
+        s.tchant = tl.clip(V(f"{s.k}_chant"), 1.2)
         s.tturn = tl.clip(V('turn'), .4); tl.wait(1.2)
         s.tboo2 = tl.clip(V(f"{s.k}_boo"), 0); tl.clip(sfx_pop(), at=s.tboo2, vol=.6, kind='sfx')
         s.tgood = tl.clip(V(f'good{n % 4}'), .5)
@@ -158,7 +160,8 @@ class Round(R.Scene):
             ts = pop(T - s.tword, 0); blend(fr, cv2.resize(word_spr(s.r['word'], 180, s.n), None, fx=max(ts, .01), fy=max(ts, .01)), 1450, 170)
             if s.tsay <= T < s.ttriple: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 1450, 330)
             w = s.r['word']
-            if s.ttriple <= T < s.tchant: blend(fr, pillc(f'{w}! {w}! {w}!', (70, 45, 25), 66), 1180, 980)
+            if s.ttriple <= T < s.tchant:
+                nrep = sum(1 for x in s.trip if T >= x); blend(fr, pillc('  '.join([f'{w}!'] * nrep), (70, 45, 25), 66), 1180, 980)
             if s.tchant <= T < s.tturn:
                 blend(fr, pillc(f'Peekaboo, {w.lower()}!', (200, 40, 40), 62), 1180, 930)
                 if T > s.tchant + len(R.VOICE[f'{s.k}_chant']) / SR * .5: blend(fr, pillc(f'I see you, {w.lower()}!', (70, 45, 25), 62), 1180, 1020)
@@ -242,8 +245,12 @@ class Outro(R.Scene):
         lulo_draw(fr, t, 'party', 960, 260, 300)
         blend(fr, pillc('Thank you!' if T < s.e1 else 'Bye bye!', (200, 40, 40), 84), 960, 70)
 
+TRIPLE_OFFS = {}
 def build(T):
-    for f in os.listdir('voice_peek'): R.VOICE[f[:-4]] = sf.read(f'voice_peek/{f}')[0].astype(np.float32)
+    import json; TRIPLE_OFFS.update(json.load(open('voice_peek/triple_offsets.json')))
+    if os.environ.get('PEEK_DEMO'): T.ROUNDS = T.ROUNDS[:int(os.environ['PEEK_DEMO'])]
+    for f in os.listdir('voice_peek'):
+        if f.endswith('.wav'): R.VOICE[f[:-4]] = sf.read(f'voice_peek/{f}')[0].astype(np.float32)
     for f in os.listdir(f'{ROOT}/assets/wild_hd'): SPR['I_' + f[:-4]] = load_rgba(f'{ROOT}/assets/wild_hd/{f}')
     for f in ('grass', 'bamboo'): SPR['F_' + f] = load_rgba(f'{ROOT}/assets/food_hd/{f}.png')
     SPR['P_rock'] = rock_spr(); SPR['P_log'] = log_spr(); SPR['P_water'] = water_spr()
