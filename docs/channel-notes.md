@@ -68,3 +68,16 @@
   - What Does It Eat?: farm / farm as uploaded. A rainbow thumbnail exists if the user wants to swap it.
   - Next video: not farm.
 - Don't re-render a delivered video just for this. Apply it from the next video on.
+
+## Rule: every thumbnail must look different (user, 2026-12-26)
+- Thumbnails of consecutive videos must not share a layout. Change at least 3 of these from the previous thumbnail:
+  - layout: hero position, close-up vs full body, number of characters;
+  - title: style (rainbow letters vs single color), position (top-left / bottom / side) and tilt;
+  - color scheme;
+  - background;
+  - Lulo: position and pose.
+- Log:
+  - Farm (A/B/C): rainbow title top-left, sticker animal centre, Lulo bottom-left, farm background.
+  - What Does It Eat?: same template, rainbow background. Too similar to Farm.
+  - Peekaboo Jungle: close-up lion face between big leaves; yellow one-color tilted title at the bottom; "Who is hiding?" pill top-left; small Lulo peeking top-right; blurred jungle2 background.
+  - Next video: avoid both templates. Try split screen, a single giant character with no title box, or a dark/night palette.
