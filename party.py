@@ -118,14 +118,24 @@ def booms(tl, t0, n, every=.55, seed=0, vol=.5):
 
 # ---------- room decorations that build up across rounds ----------
 def deco_slots(k, n):
+    """where each round's things end up in the room (they stay for the rest of the party)"""
     if k == 'balloon': return [(600 + j * 82, 150 + (j % 2) * 55, 150) for j in range(n)]
     if k == 'star': return [(640 + (j % 5) * 165, 330 + (j // 5) * 150 + (j % 2) * 30, 95) for j in range(n)]
-    if k == 'candle': return [(1500 + j * 50, 560, 90) for j in range(n)]
+    if k == 'candle': return [(640 + j * 90, 540, 72) for j in range(n)]                       # window sill
+    if k == 'cupcake': return [(x, 985, 88) for x in (470, 555, 640, 725, 1195, 1280, 1365)][:n]  # front floor
+    if k == 'party_hat': return [(x, y, 72) for x, y in ((70, 135), (150, 135), (230, 135), (1765, 150), (1835, 150), (1905, 150))][:n]
+    if k == 'gift': return [(x, y, 95) for x, y in ((830, 955), (915, 955), (1000, 955), (1085, 955), (957, 885))][:n]
+    if k == 'confetti': return [(x, 990, 80) for x in (300, 385, 760, 1150)][:n]
+    if k == 'fireworks': return [(760 + j * 200, 250, 120) for j in range(n)]                   # burst in the window
+    if k == 'clock': return [(1490, 300, 110), (470, 330, 110)][:n]
+    if k == 'cake2027': return [(1668, 418, 240)]
     return [(1480 + (j % 4) * 70, 600 - (j // 4) * 60, 90) for j in range(n)]
 
+GRID_H = {'cake2027': 300, 'clock': 210, 'fireworks': 220, 'gift': 170, 'confetti': 170, 'party_hat': 160}
 def draw_deco(fr, T, done):
     """done: list of round dicts already decorated"""
     for r in done:
+        if r['key'] == 'fireworks': continue
         for j, (x, y, h) in enumerate(deco_slots(r['key'], r['n'])):
             spr = item(item_key(r['key'], j), h)
             if r['key'] == 'balloon': blend(fr, spr, x + 6 * math.sin(T * 1.3 + j), y + 10 * math.sin(T * 1.7 + j * 1.3))
@@ -135,7 +145,8 @@ def draw_deco(fr, T, done):
 def grid_pos(j, n):
     cols = 5 if n > 5 else n; rows = (n + cols - 1) // cols; row, col = j // cols, j % cols
     ncol = cols if row < rows - 1 else n - cols * (rows - 1)
-    return 960 + (col - (ncol - 1) / 2) * 170, 715 + (row - (rows - 1) / 2) * 175
+    sp = 170 if n > 3 else 260
+    return 960 + (col - (ncol - 1) / 2) * sp, 760 + (row - (rows - 1) / 2) * 175
 
 class Round(R.Scene):
     AX, AY = 1640, 720
@@ -159,6 +170,8 @@ class Round(R.Scene):
         s.tdeco = tl.clip(V(f"{s.k}_deco"), 1.1); s.tfly = s.tdeco + len(R.VOICE[f"{s.k}_deco"]) / SR * .6
         for j in range(0, s.n, 3): tl.clip(sfx_whoosh(seed=j), at=s.tfly + j * .07, vol=.4, kind='sfx')
         tl.clip(real('magic_dust', .4), at=s.tfly + .5, kind='sfx')
+        if s.k == 'fireworks': booms(tl, s.tfly + .6, s.n, .07, seed=20, vol=.45)
+        if s.k == 'confetti': tl.clip(real('p_horn', .4), at=tl.t + 1.0, kind='sfx')
         s.tact = tl.clip(V(f"{s.k}_act"), .9)
         s.tgood = tl.clip(V(f'good{i % 4}'), .2)
         tl.clip(real(['cheer_applause', 'high_cheer', 'applause_small', 'clap_rhythm'][i % 4], .4, 1.6, .5), at=s.tgood, kind='sfx')
@@ -171,8 +184,9 @@ class Round(R.Scene):
         """position/scale of item j (grid -> decor slot)"""
         gx, gy = grid_pos(j, s.n); dx, dy, dh = deco_slots(s.k, s.n)[j]
         tf = s.tfly + j * .07
-        if T < tf: return gx, gy, 150, pop(T, s.tnums[j], .3)
-        u = ease((T - tf) / .7); x = gx + (dx - gx) * u; y = gy + (dy - gy) * u - 160 * math.sin(math.pi * u); h = 150 + (dh - 150) * u
+        gh = GRID_H.get(s.k, 150)
+        if T < tf: return gx, gy, gh, pop(T, s.tnums[j], .3)
+        u = ease((T - tf) / .7); x = gx + (dx - gx) * u; y = gy + (dy - gy) * u - 160 * math.sin(math.pi * u); h = gh + (dh - gh) * u
         return x, y, h, 1.0
 
     def draw(s, fr, t):
@@ -181,6 +195,8 @@ class Round(R.Scene):
         # items
         for j in range(s.n):
             if T < s.tnums[j]: continue
+            if s.k == 'fireworks' and T >= s.tfly + j * .07 + .7:
+                dx, dy, _ = deco_slots(s.k, s.n)[j]; burst(fr, T - (s.tfly + j * .07 + .7), dx, dy, FW_COLS[j * 2], 40 + j, 200); continue
             x, y, h, sc = s.item_at(j, T)
             spr = item(item_key(s.k, j), h)
             if T < s.tfly and s.ttot <= T: spr = scl(spr, 1 + .06 * math.sin(T * 8 + j))
@@ -212,10 +228,10 @@ class Round(R.Scene):
             if T >= s.tfly: u = ease((T - s.tfly) / .6); cy -= 260 * u; al = 1 - u
             party_frame(fr, PFRAMES[s.i % len(PFRAMES)], s.r['word'], item_key(s.k, 3), s.i, 960, cy, 820, ts, al)
         # pills
-        if s.tcnt <= T < s.tnums[0] + .3: blend(fr, pillc("Let's count!", (46, 125, 50), 66), 960, 330)
-        if s.tsay <= T < s.tdeco: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 960, 990)
-        if s.tact <= T < s.tgood: blend(fr, pillc(s.r['act_pill'], (46, 125, 50), 62), 960, 990)
-        if s.tgood <= T: blend(fr, pillc(['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.i % 4], (200, 40, 40), 64), 960, 990)
+        if s.tcnt <= T < s.tnums[0] - .05: blend(fr, pillc("Let's count!", (46, 125, 50), 66), 960, 330)
+        if s.tsay <= T < s.tdeco: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 960, 1042)
+        if s.tact <= T < s.tgood: blend(fr, pillc(s.r['act_pill'], (46, 125, 50), 56), 960, 1042)
+        if s.tgood <= T: blend(fr, pillc(['Great job!', 'Awesome!', 'Well done!', 'Super!'][s.i % 4], (200, 40, 40), 56), 960, 1042)
         # act visuals
         if s.tact <= T < s.tgood:
             e = T - s.tact
@@ -224,6 +240,13 @@ class Round(R.Scene):
             elif s.k == 'star':
                 for j in range(6):
                     ph = (e * .8 + j / 6) % 1; blend(fr, scl(item('star', 70), .5 + ph), 520 + j * 170, 600 - 120 * math.sin(j + e * 2), 1 - ph)
+            elif s.k == 'confetti':
+                confetti(fr, e, 300 + s.i, 960, 90)
+            elif s.k == 'fireworks':
+                for j in range(3): burst(fr, (e - j * .6) % 1.8, 700 + j * 260, 260 + 40 * (j % 2), FW_COLS[(j + 2) % 6], 70 + j, 190)
+            else:     # the thing itself does the action in the middle of the room
+                sp = item(item_key(s.k, 0), 230); amp = {'gift': 14, 'clock': 10, 'party_hat': 8}.get(s.k, 5)
+                blend(fr, rot(sp, amp * math.sin(T * (14 if s.k == 'gift' else 6)), pivot_top=False), 960, 640 - abs(math.sin(T * 5)) * 30)
         # Lulo
         if T < s.tarr: lk = 'peek'
         elif T < s.tself: lk = 'wow'
@@ -306,9 +329,9 @@ class Midnight(R.Scene):
             sky_show(fr, T, s.thny - .05, seed=9, every=.5, n=14)
             sc = back(e / .45); blend(fr, scl(rot(sprite('I_banner2027', 520), 3 * math.sin(T * 3), pivot_top=False), sc), 960, 290)
             for j, k in enumerate(s.friends):
-                x = 960 + (j - (len(s.friends) - 1) / 2) * 380 + (380 if j >= len(s.friends) / 2 else -380) * .0
-                x = [380, 1540, 160, 1760][j % 4]
-                spr, off = alive(item(k, 300), T + j, amp=.04, speed=3); blend(fr, spr, x, 840 + off - abs(math.sin(T * 5 + j)) * 50)
+                xs = [380, 1540, 160, 1760] if len(s.friends) <= 4 else [150, 400, 640, 1280, 1520, 1770]
+                hh = 300 if len(s.friends) <= 4 else 260
+                spr, off = alive(item(k, hh), T + j, amp=.04, speed=3); blend(fr, spr, xs[j % len(xs)], 860 + off - abs(math.sin(T * 5 + j)) * 50)
             lulo_draw(fr, t, 'party', 960, 850, 380)
             confetti(fr, e - .1, 91, 960, 90); confetti(fr, e - 1.6, 92, 500, 60); confetti(fr, e - 2.4, 93, 1400, 60)
             zoom_punch(fr, e, .05)
@@ -332,7 +355,7 @@ def build(T):
     for i, r in enumerate(rounds):
         nxt = rounds[i + 1]['animal'] if i + 1 < len(rounds) else None
         tl.chapters.append((tl.t, f"{r['n']} {r['word']}")); tl.scenes.append(Round(tl, r, i, len(rounds), done, nxt)); done.append(r)
-    tl.chapters.append((tl.t, 'Countdown 10 to 1!')); tl.scenes.append(Midnight(tl, done, [r['animal'] for r in rounds][:4]))
+    tl.chapters.append((tl.t, 'Countdown 10 to 1!')); tl.scenes.append(Midnight(tl, done, [r['animal'] for r in rounds][:6]))
     return tl
 
 class _M: DAY = 30; MUSIC = 'jingle'; MUSIC_VOL = 0.07
