@@ -10,6 +10,63 @@ from farm import bubble, farm_bg, item
 from farm2 import confetti, sunburst, zoom_punch, pillc
 from peek import framed_word, FRAME_ORDER, ease, back
 
+
+import functools
+from PIL import Image, ImageDraw, ImageFilter
+from render import font, RAINBOW, pil2rgba
+from frames import IMG_FRAMES
+@functools.lru_cache(maxsize=None)
+def fword_spr(txt, size=200, seed=0):
+    """bold rainbow letters with a dark outline and soft shadow, cropped tight (reads well on light frames)"""
+    f = font(size); sw = max(6, size // 18); trk = int(size * .01)
+    widths = [f.getlength(c) + trk for c in txt]; tw = int(sum(widths)) + 4 * sw + 20
+    b = f.getbbox('Hg', stroke_width=sw); hh = b[3] - b[1] + 4 * sw + 20
+    im = Image.new('RGBA', (tw, hh), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    sh = Image.new('RGBA', (tw, hh), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
+    cols = [c for c in RAINBOW if c != (255, 202, 40)]; x = 2 * sw + 6
+    for i, c in enumerate(txt):
+        y = 2 * sw - b[1] + 4
+        ds.text((x + sw * .6, y + sw * .9), c, font=f, fill=(60, 30, 20, 110), stroke_width=sw, stroke_fill=(60, 30, 20, 110))
+        d.text((x, y), c, font=f, fill=cols[(i + seed) % len(cols)], stroke_width=sw, stroke_fill=(78, 42, 28)); x += widths[i]
+    out = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(sw * .6)), im)
+    a = np.array(out)[..., 3]; ys, xs = np.where(a > 10)
+    return pil2rgba(out.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)))
+
+@functools.lru_cache(maxsize=None)
+def speech_bubble(txt, col=(255, 112, 67), size=62, tail='right'):
+    """rounded bubble, thick colour border, soft shadow, tail pointing down toward the speaker (drawn at 2x)"""
+    S = 2; f = font(size * S); b = f.getbbox(txt); tw, th = b[2] - b[0], b[3] - b[1]
+    px, py, bw_, r = 46 * S, 30 * S, 10 * S, 52 * S
+    w, h = tw + 2 * px, th + 2 * py; th_ = 46 * S; W2, H2 = w + 40 * S, h + th_ + 40 * S
+    im = Image.new('RGBA', (W2, H2), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    x0, y0 = 14 * S, 10 * S; x1, y1 = x0 + w, y0 + h
+    tx = x1 - w * .28 if tail == 'right' else x0 + w * .28
+    tail_pts = [(tx - 34 * S, y1 - 6 * S), (tx + 30 * S, y1 - 6 * S), (tx + (34 if tail == 'right' else -34) * S, y1 + th_)]
+    sh = Image.new('RGBA', (W2, H2), (0, 0, 0, 0)); dsh = ImageDraw.Draw(sh)
+    dsh.rounded_rectangle([x0 + 8 * S, y0 + 12 * S, x1 + 8 * S, y1 + 12 * S], r, fill=(60, 30, 20, 90))
+    dsh.polygon([(x + 8 * S, y + 12 * S) for x, y in tail_pts], fill=(60, 30, 20, 90))
+    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(7 * S))); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([x0, y0, x1, y1], r, fill=col); d.polygon(tail_pts, fill=col)
+    inner = [(tx - 34 * S + bw_ * 1.6, y1 - 6 * S - bw_), (tx + 30 * S - bw_ * 1.6, y1 - 6 * S - bw_), (tail_pts[2][0] + (-bw_ if tail == 'right' else bw_) * .9, tail_pts[2][1] - bw_ * 2.6)]
+    d.rounded_rectangle([x0 + bw_, y0 + bw_, x1 - bw_, y1 - bw_], r - bw_, fill=(255, 253, 246)); d.polygon(inner, fill=(255, 253, 246))
+    d.text(((x0 + x1) / 2, (y0 + y1) / 2), txt, font=f, fill=(78, 42, 28), anchor='mm')
+    im = im.resize((W2 // S, H2 // S), Image.LANCZOS)
+    return pil2rgba(im)
+
+PFRAMES = ['wood_sign', 'notebook_pencil', 'tv_red', 'cloud_sky', 'chalkboard']
+def party_frame(fr, kind, word, ikey, ci, cx, cy, fw=700, sc=1.0, alpha=1.0):
+    """user's frame image; inside: the item picture on the left and the word filling the rest"""
+    if sc <= .01 or alpha <= .01: return
+    f = SPR['FR_' + kind]; k = fw * sc / f.shape[1]; fs = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    blend(fr, fs, cx, cy, alpha)
+    x0, y0, x1, y1 = IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k, (y1 - y0) * k
+    bx0 = cx - fs.shape[1] / 2 + x0 * k; byc = cy - fs.shape[0] / 2 + (y0 + y1) / 2 * k
+    ic = item(ikey, max(bh * .42, 4)); iw = ic.shape[1]; gap = bw * .03
+    ws = fword_spr(word, 200, ci); z = min((bw * .94 - iw - gap) / ws.shape[1], bh * .6 / ws.shape[0])
+    ws = cv2.resize(ws, None, fx=z, fy=z, interpolation=cv2.INTER_AREA)
+    gw = iw + gap + ws.shape[1]; gx = bx0 + bw / 2 - gw / 2          # icon + word centred as one group
+    blend(fr, ic, gx + iw / 2, byc, alpha); blend(fr, ws, gx + iw + gap + ws.shape[1] / 2, byc, alpha)
+
 NUMS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 NUMCOL = [(239, 83, 80), (255, 167, 38), (255, 202, 40), (102, 187, 106), (38, 166, 154),
           (66, 165, 245), (92, 107, 192), (171, 71, 188), (236, 64, 122), (255, 112, 67)]
@@ -78,7 +135,7 @@ def draw_deco(fr, T, done):
 def grid_pos(j, n):
     cols = 5 if n > 5 else n; rows = (n + cols - 1) // cols; row, col = j // cols, j % cols
     ncol = cols if row < rows - 1 else n - cols * (rows - 1)
-    return 960 + (col - (ncol - 1) / 2) * 170, 670 + (row - (rows - 1) / 2) * 175
+    return 960 + (col - (ncol - 1) / 2) * 170, 715 + (row - (rows - 1) / 2) * 175
 
 class Round(R.Scene):
     AX, AY = 1640, 720
@@ -92,10 +149,11 @@ class Round(R.Scene):
         s.tarr = tl.clip(V(f"{s.k}_arr"), .3)
         s.tself = s.tarr + .6; tl.clip(real('blink_squeak', .35), at=s.tself, kind='sfx')   # bubble only, no voice
         s.tcnt = tl.clip(V(f"{s.k}_cnt"), .45)
-        s.tnums = []
+        s.tnums = []; c0 = tl.t
         for j in range(s.n):
-            t = tl.clip(V(f"n{j + 1}"), .12); s.tnums.append(t); tl.clip(sfx_pop(), at=t, vol=.6, kind='sfx')
-        tl.wait(.25); s.ttot = tl.clip(V(f"{s.k}_tot"), .6); tl.clip(real('correct_flourish', .4), at=s.ttot, kind='sfx')
+            t = c0 + j * 1.0; tl.clip(V(f"n{j + 1}"), at=t); s.tnums.append(t); tl.clip(sfx_pop(), at=t, vol=.6, kind='sfx')
+        tl.t = c0 + (s.n - 1) * 1.0 + len(R.VOICE[f"n{s.n}"]) / SR
+        tl.wait(.6); s.ttot = tl.clip(V(f"{s.k}_tot"), .6); tl.clip(real('correct_flourish', .4), at=s.ttot, kind='sfx')
         s.tword = tl.clip(V(f"{s.k}_w"), 1.1); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
         s.tsay = tl.clip(V(f"{s.k}_say"), 1.3)
         s.tdeco = tl.clip(V(f"{s.k}_deco"), 1.1); s.tfly = s.tdeco + len(R.VOICE[f"{s.k}_deco"]) / SR * .6
@@ -128,8 +186,6 @@ class Round(R.Scene):
             if T < s.tfly and s.ttot <= T: spr = scl(spr, 1 + .06 * math.sin(T * 8 + j))
             if s.k == 'balloon' and T >= s.tfly + 1: y += 10 * math.sin(T * 1.7 + j * 1.3)
             blend(fr, scl(spr, sc) if sc < .999 else spr, x, y)
-            if s.tnums[j] <= T < s.tfly and T < s.ttot:      # little number under each item
-                blend(fr, R.circle_spr(26, NUMCOL[j], str(j + 1)), x, y + 95)
         # animal friend
         k = s.r['animal']
         if T >= s.tin:
@@ -140,20 +196,21 @@ class Round(R.Scene):
             hop = abs(math.sin((T - s.tin) * 7)) * 40 * max(0, 1 - (T - s.tin) / .9)
             if s.tact <= T < s.tact + 2.2: hop = abs(math.sin(T * 6)) * 35
             spr, off = alive(item(key, 470), T, amp=.03); blend(fr, spr, ax, s.AY + off - hop)
-            if s.tself <= T < s.tnums[0]:
-                blend(fr, bubble(s.r['self'].replace(' for the party', '').replace(' for everyone', ''), 66), ax - 280, 330 + 6 * math.sin(T * 7))
+            if s.tself <= T < s.tcnt - .1:
+                bs = speech_bubble(s.r['self'].replace(' for the party', '').replace(' for everyone', ''), NUMCOL[(s.i * 3 + 9) % 10])
+                blend(fr, scl(bs, pop(T, s.tself, .3)), ax - bs.shape[1] * .3, 335 + 6 * math.sin(T * 5))
         # big number while counting
         cur = max([j for j, x in enumerate(s.tnums) if T >= x], default=-1)
         if cur >= 0 and T < s.ttot:
             sc = pop(T, s.tnums[cur], .3); blend(fr, scl(R.circle_spr(80, NUMCOL[cur], str(cur + 1)), sc), 960, 290)
         if s.ttot <= T < s.tword:
-            sc = pop(T, s.ttot, .35); blend(fr, scl(word_spr(f"{s.n} {s.r['word']}!", 150, s.i + 1), sc), 960, 280)
+            sc = pop(T, s.ttot, .35); blend(fr, scl(fword_spr(f"{s.n} {s.r['word']}!", 130, s.i + 1), sc), 960, 300)
         # word in a frame, then it shrinks to a corner tag
-        if T >= s.tword:
-            ts = pop(T, s.tword); cx, cy, fw = 960, 270, 640
-            if T >= s.tdeco: u = ease((T - s.tdeco) / .6); cx, cy, fw = 960 + (1650 - 960) * u, 270 + (95 - 270) * u, 640 + (330 - 640) * u
-            if s.tsay <= T < s.tdeco: ts *= 1 + .05 * math.sin(T * 9)
-            framed_word(fr, FRAME_ORDER[(s.i + 2) % len(FRAME_ORDER)], s.r['word'], s.i, cx, cy - 15 * (T < s.tdeco), fw, ts)
+        if s.tword <= T < s.tfly + .6:     # word in one of the user's frames; flies up and fades when decorating
+            ts = pop(T, s.tword); cy = 272; al = 1.0
+            if s.tsay <= T < s.tdeco: ts *= 1 + .04 * math.sin(T * 9)
+            if T >= s.tfly: u = ease((T - s.tfly) / .6); cy -= 260 * u; al = 1 - u
+            party_frame(fr, PFRAMES[s.i % len(PFRAMES)], s.r['word'], item_key(s.k, 3), s.i, 960, cy, 820, ts, al)
         # pills
         if s.tcnt <= T < s.tnums[0] + .3: blend(fr, pillc("Let's count!", (46, 125, 50), 66), 960, 330)
         if s.tsay <= T < s.tdeco: blend(fr, pill_spr('Say it with me!', 52, bg=(102, 187, 106, 245), fg=(255, 255, 255), pad=(30, 14)), 960, 990)
@@ -184,7 +241,7 @@ class Round(R.Scene):
         if T >= s.tknock:      # who's next?
             u = ease((T - s.tknock) / .5); wig = 8 * math.sin(T * 7)
             if s.nxt: blend(fr, silhouette(item(s.nxt, 420)), 2000 - 240 * u, 700 + wig)
-            else: blend(fr, silhouette(sprite('I_clock', 300)), 2000 - 230 * u, 560 + wig)
+            else: blend(fr, rot(sprite('I_clock', 280), 6 * math.sin(T * 8), pivot_top=False), 2080 - 380 * u, 560)
             blend(fr, text_spr('?', 150, color=(255, 152, 0), sw=12), 1640, 330 + 10 * math.sin(T * 3), u)
         blend(fr, pill_spr(f'Countdown: {s.n}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)), 190, 62)
 
@@ -199,7 +256,6 @@ class ColdOpen(R.Scene):
         burst(fr, t + .7, 360, 230, FW_COLS[1], 1, 240); burst(fr, t + .4, 1600, 260, FW_COLS[4], 2, 250)
         sky_show(fr, T, s.t0 + .1, seed=3, every=.7, n=12)
         blend(fr, rot(sprite('I_banner2027', 560), 3 * math.sin(T * 2), pivot_top=False), 960, 380 + 8 * math.sin(T * 2.4))
-        blend(fr, pillc('Countdown 10 to 1!', (200, 40, 40), 70), 900, 985)
         if T >= s.l1:      # sneak peek of the midnight countdown
             u = back((T - s.l1) / .4); blend(fr, scl(sprite('I_clock', 260), u), 1720, 230)
             blend(fr, scl(R.circle_spr(60, NUMCOL[9], '10'), u), 1820, 340)
@@ -207,6 +263,7 @@ class ColdOpen(R.Scene):
             spr, off = alive(item(k, 300), T + j, amp=.04, speed=3); blend(fr, spr, 1480 + j * 260, 820 + off - abs(math.sin(T * 4 + j)) * 25)
         lulo_draw(fr, t, 'party', 300, 720, 470)
         confetti(fr, t - .6, 5, 960, 60)
+        blend(fr, pillc('Countdown 10 to 1!', (200, 40, 40), 70), 900, 985)
 
 class Midnight(R.Scene):
     """the decorated room, then outside: count down 10 -> 1 and Happy New Year"""
@@ -216,9 +273,10 @@ class Midnight(R.Scene):
         s.m0 = tl.clip(V('mid0'), .4); tl.wait(.6)
         s.tout = tl.t; tl.clip(sfx_whoosh(), at=s.tout, vol=.6, kind='sfx')
         s.m1 = tl.clip(V('mid1'), .5); tl.clip(real('p_clock', .45, 4.0), at=s.m1, kind='sfx')
-        s.tc = []
+        s.tc = []; c0 = tl.t + .3
         for j in range(10, 0, -1):
-            t = tl.clip(V(f'n{j}'), .7 if j == 10 else .42); s.tc.append(t); tl.clip(sfx_tick(), at=t, vol=.7, kind='sfx')
+            t = c0 + (10 - j) * 1.0; tl.clip(V(f'n{j}'), at=t); s.tc.append(t); tl.clip(sfx_tick(), at=t, vol=.7, kind='sfx')
+        tl.t = c0 + 10.0
         s.thny = tl.clip(V('hny'), .5)
         tl.clip(real('p_horn', .6), at=s.thny, kind='sfx'); tl.clip(real('cheer_applause', .55, 4.0, .8), at=s.thny + .1, kind='sfx')
         booms(tl, s.thny - .05, 10, .5, seed=9, vol=.55)
