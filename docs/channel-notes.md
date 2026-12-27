@@ -66,7 +66,8 @@
 - Background log (thumbnail / cold open):
   - Farm Animals: farm / farm.
   - What Does It Eat?: farm / farm as uploaded. A rainbow thumbnail exists if the user wants to swap it.
-  - Next video: not farm.
+  - Peekaboo Jungle: radial sky-blue gradient / jungle.
+  - New Year Countdown: night_city / night_city (rounds in party_room).
 - Don't re-render a delivered video just for this. Apply it from the next video on.
 
 ## Rule: every thumbnail must look different (user, 2026-12-26)
@@ -84,6 +85,8 @@
   - Lessons: plain, saturated backdrops beat busy scene backgrounds; one big hero with a sticker outline; the hero's colour should contrast the backdrop (orange on blue); big short words.
   - Title score: "Peekaboo Animals! 🦁 Who Is Hiding in the Jungle? | Wild Animal Names for Toddlers" = 99, the earlier one = 96.
   - Next video: keep the plain vivid backdrop but change colour, layout and title placement (e.g. split screen, title on the right).
+  - New Year Countdown (thumb_party.py): night_city background, giant clock left, yellow "10 → 1 / NEW YEAR 2027" badge right, rainbow COUNTDOWN! across the top, Lulo party + monkey + owl bottom-right, fireworks bursts. vidIQ score 75. A plain purple-gradient version scored only 62 ("too busy", "low energy"), so the plain-backdrop lesson doesn't always hold: test both.
+  - Title score: "New Year Countdown 10 to 1! 🎉 Count Down with Lulo | Happy New Year 2027 Party for Toddlers" = 89.
 
 ## Rule: say the word often, ask fewer questions (user, 2026-12-26)
 - Feedback on Peekaboo Jungle: the animal name was said too few times and there were too many questions.
@@ -103,3 +106,10 @@
   - Add one movement line per animal, different for each, e.g. "Let's roar like a lion! Roar!", "Hop like a frog!".
   - Rotate a mini game: loud/whisper (word card grows / shrinks) or the animal introducing itself in a cartoon voice ("Hi! I'm a monkey!").
 - Also reinstated, because the user noticed they were missing: the word goes inside one of the user's frame images (rotating notebook / book / sticky note / TV / cloud / wood sign / chalkboard), and icons from earlier sheets (insects, birds) flutter across every scene. Always include frames and icons in new formats.
+
+## Feedback on the New Year demo (user, 2026-12-27)
+- Counting must follow real seconds: one number exactly every 1.0 s, steady rhythm (also the 10 → 1 countdown). Not chained to clip length.
+- No text may overlap other text: a speech bubble must disappear before a pill appears; no small labels under counted items.
+- Speech bubbles: rounded, thick coloured border, dark brown bold text, soft shadow, tail toward the speaker (party.py speech_bubble). The old farm.bubble looked ugly.
+- Word frames: use the user's frames, big; inside put the item icon + the word as one centred group; word in bold rainbow letters with a dark-brown outline and shadow (fword_spr), not white-outlined letters (too pale on cream frames). Prefer frames with a wide writing area (wood_sign, notebook_pencil, tv_red, cloud_sky, chalkboard).
+- Retention (Peekaboo): keep rounds short (~25 s), end each round with an open loop (doorbell + next friend's shadow), tease the payoff in the cold open ("Stay for the big countdown at the end!").
