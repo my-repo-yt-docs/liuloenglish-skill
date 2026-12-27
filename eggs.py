@@ -246,7 +246,7 @@ class ColdOpen(R.Scene):
     def __init__(s, tl, cols):
         super().__init__(tl.t); s.cols = cols
         tl.clip(real('p_horn', .35), at=tl.t + .1, kind='sfx')
-        s.l0 = tl.clip(V('cold0'), .4); s.l1 = tl.clip(V('cold1'), .4); s.t1 = tl.t
+        s.l0 = tl.clip(V('cold0'), .4); s.l1 = tl.clip(V('cold1'), .4); s.l2 = tl.clip(V('tease'), .4); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = STAGE
         for j, c in enumerate(s.cols[:3]):
@@ -270,12 +270,13 @@ class Finale(R.Scene):
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = STAGE; n = len(s.keys)
         for j, k in enumerate(s.keys):
-            x = 960 + (j - (n - 1) / 2) * min(380, 1400 / max(1, n - 1) if n > 1 else 0)
+            if n <= 3: x = 960 + (j - (n - 1) / 2) * 380; y = 600; hh = 300
+            else: x = 640 + (j % 3) * 480 + (240 if j >= 3 else 0) * 0; y = 430 if j < 3 else 690; hh = 230   # two rows of three
             bob = abs(math.sin(T * 6 + j)) * 30
-            blend(fr, rot(item(k, 300 if n <= 3 else 230), 5 * math.sin(T * 5 + j), pivot_top=False), x, 600 - bob)
-        notes(fr, T, s.tband, 4, 960, 500, 77, n=14, spread=1300)
+            blend(fr, rot(item(k, hh), 5 * math.sin(T * 5 + j), pivot_top=False), x, y - bob)
+        notes(fr, T, s.tband, 4, 1120, 520, 77, n=16, spread=1200)
         lulo_draw(fr, t, 'party', 260, 730, 400)
-        if T >= s.tend: blend(fr, pillc('See you next time!', (46, 125, 50), 60), 960, 200)
+        if T >= s.tend: blend(fr, pillc('See you next time!', (46, 125, 50), 60), 1120, 1010)
         confetti(fr, T - s.tend, 9, 960, 80)
 
 def build(T):

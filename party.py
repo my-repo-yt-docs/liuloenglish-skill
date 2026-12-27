@@ -62,6 +62,8 @@ def party_frame(fr, kind, word, ikey, ci, cx, cy, fw=700, sc=1.0, alpha=1.0):
     x0, y0, x1, y1 = IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k, (y1 - y0) * k
     bx0 = cx - fs.shape[1] / 2 + x0 * k; byc = cy - fs.shape[0] / 2 + (y0 + y1) / 2 * k
     ic = item(ikey, max(bh * .42, 4)); iw = ic.shape[1]; gap = bw * .03
+    if iw > bw * .26:                       # wide icons (xylophone, piano) must not squeeze the word
+        k2 = bw * .26 / iw; ic = cv2.resize(ic, None, fx=k2, fy=k2, interpolation=cv2.INTER_AREA); iw = ic.shape[1]
     ws = fword_spr(word, 200, ci); z = min((bw * .94 - iw - gap) / ws.shape[1], bh * .6 / ws.shape[0])
     ws = cv2.resize(ws, None, fx=z, fy=z, interpolation=cv2.INTER_AREA)
     gw = iw + gap + ws.shape[1]; gx = bx0 + bw / 2 - gw / 2          # icon + word centred as one group

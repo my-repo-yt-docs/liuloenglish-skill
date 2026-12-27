@@ -82,6 +82,8 @@ def muffled(x, rms=.24, times=2):
     """heard from inside a shell: a light low-pass, played twice, levelled by loudness (RMS) so drums are as loud as the rest"""
     k = 6; y = np.convolve(x, np.ones(k) / k, 'same')
     nz = np.nonzero(np.abs(y) > .01 * np.max(np.abs(y)))[0]; y = y[:nz[-1] + 1] if len(nz) else y
+    if len(y) > int(2.4 * SR):                                  # keep each hint short: max 2.4 s, faded
+        y = y[:int(2.4 * SR)].copy(); y[-int(.3 * SR):] *= np.linspace(1, 0, int(.3 * SR))
     y = np.concatenate([np.concatenate([y, np.zeros(int(.35 * SR), np.float32)]) for _ in range(times)])
     act = y[np.abs(y) > .02 * np.max(np.abs(y))]; cur = np.sqrt((act ** 2).mean()) + 1e-9
     y = np.tanh(y * (rms / cur) * 1.2) / 1.2                   # loudness match + soft limit

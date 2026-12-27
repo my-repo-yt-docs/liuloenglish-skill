@@ -8,6 +8,7 @@ L = {'cold0': "Surprise eggs! There is a fun surprise in every egg!",
      'cold1': "Listen to the sounds and crack them open with me!",
      'listen0': "Listen! Something is inside!", 'listen1': "Shh! I hear a sound!", 'listen2': "Listen! Something is making music!",
      'tap': "Let's tap the egg!", 'crack': "Crack!",
+     'tease': "At the end, all the instruments play together!",
      'end0': "Yay! What a fun music show! See you next time!"}
 for k, t in L.items():
     if want(k): gen(k, t)
