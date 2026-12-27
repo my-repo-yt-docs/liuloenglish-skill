@@ -47,8 +47,8 @@ def strum(chord, t0, down=True):
     return [(t0 + k * .018, pluck(s, 1.6, .5, seed=k)) for k, s in enumerate(chord if down else chord[::-1])]
 
 def tune(name):
-    if name == 'drum':
-        return _place([(0, tom(110)), (.25, tom(110, amp=.8)), (.5, tom(90)), (.75, snare(.8)), (1.0, tom(80, .7))])
+    if name == 'drum':      # boom, boom, boom – ba-da-boom (longer, fuller)
+        return _place([(0, tom(105, .6)), (.4, tom(105, .6)), (.8, tom(90, .6)), (1.2, snare(.9)), (1.32, snare(.8)), (1.44, snare(.9)), (1.6, tom(80, .9, 1.2))], extra=.3)
     if name == 'piano':
         return _place([(i * .22, piano(s, 1.3)) for i, s in enumerate((0, 4, 7, 12, 16))] + [(1.15, piano(12, 1.4, .7)), (1.15, piano(16, 1.4, .6)), (1.15, piano(19, 1.4, .6))])
     if name == 'guitar':
@@ -78,13 +78,22 @@ def play(name):
         return _place([(i * .18, xylo(s)) for i, s in enumerate((12, 14, 16, 17, 19, 21, 19, 17, 16, 14, 12))])
     raise KeyError(name)
 
-def muffled(x, vol=.8):
-    """heard from inside a shell: a light low-pass, still clear enough to guess"""
+def muffled(x, rms=.24, times=2):
+    """heard from inside a shell: a light low-pass, played twice, levelled by loudness (RMS) so drums are as loud as the rest"""
     k = 6; y = np.convolve(x, np.ones(k) / k, 'same')
-    return (y / (np.max(np.abs(y)) + 1e-9) * vol).astype(np.float32)
+    nz = np.nonzero(np.abs(y) > .01 * np.max(np.abs(y)))[0]; y = y[:nz[-1] + 1] if len(nz) else y
+    y = np.concatenate([np.concatenate([y, np.zeros(int(.35 * SR), np.float32)]) for _ in range(times)])
+    act = y[np.abs(y) > .02 * np.max(np.abs(y))]; cur = np.sqrt((act ** 2).mean()) + 1e-9
+    y = np.tanh(y * (rms / cur) * 1.2) / 1.2                   # loudness match + soft limit
+    return y.astype(np.float32)
 
 if __name__ == '__main__':
     os.makedirs(f'{ROOT}/scratch/instr', exist_ok=True)
     for nm in ('drum', 'piano', 'guitar', 'violin', 'xylophone', 'trumpet'):
         sf.write(f'{ROOT}/scratch/instr/{nm}_tune.wav', tune(nm), SR); sf.write(f'{ROOT}/scratch/instr/{nm}_play.wav', play(nm), SR)
         print(nm, round(len(tune(nm)) / SR, 2), round(len(play(nm)) / SR, 2))
+
+def level(x, rms=.24):
+    """match loudness (RMS of the sounding part) + soft limit, so a drum is as loud as a violin"""
+    act = x[np.abs(x) > .02 * np.max(np.abs(x))]; cur = np.sqrt((act ** 2).mean()) + 1e-9
+    return (np.tanh(x * (rms / cur) * 1.2) / 1.2).astype(np.float32)

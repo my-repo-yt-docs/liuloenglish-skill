@@ -144,12 +144,12 @@ EX, EY = 960, 590          # egg centre on stage
 class Round(R.Scene):
     def __init__(s, tl, r, i, nxt=None):
         super().__init__(tl.t); s.r, s.k, s.i, s.nxt = r, r['key'], i, nxt; s.col = r['egg']
-        s.tune = LI.tune(s.k); s.playsnd = LI.play(s.k)
+        s.tune = LI.level(LI.tune(s.k)); s.playsnd = LI.level(LI.play(s.k))
         s.tin = tl.t + .1; tl.clip(sfx_whoosh(), at=s.tin, vol=.5, kind='sfx')
         for b in range(3): tl.clip(real('e_boing1', .45 - b * .1), at=s.tin + .55 + b * .32, kind='sfx')
         tl.wait(.6); s.tsay_in = tl.clip(V(f'{s.k}_in'), .3)
         s.tlisten = tl.clip(V(f'listen{i % 3}'), .2)
-        tl.wait(.3); s.tmuf = tl.clip(LI.muffled(s.tune), .5, kind='inst')           # the sound from inside the egg (music stops)
+        tl.wait(.3); s.hint = LI.muffled(LI.tune(s.k)); s.tmuf = tl.clip(s.hint, .5, kind='inst')     # the sound from inside the egg, twice (music stops)
         if i == 0: tl.clip(V('tap'), .5)
         s.tnums = []; c0 = tl.t
         for j in range(3):
@@ -157,14 +157,14 @@ class Round(R.Scene):
             tl.clip(real('e_crack2', .35 + .1 * j, .5), at=t + .45, kind='sfx')
         tl.t = c0 + 3.0
         s.tcrack = tl.clip(V('crack'), .1); tl.clip(real('e_crack1', .6, 1.2), at=s.tcrack, kind='sfx'); tl.clip(sfx_pop(), at=s.tcrack + .25, vol=.6, kind='sfx')
-        s.ttune = s.tcrack + .45; tl.clip(s.tune, at=s.ttune, kind='inst', vol=.85)
+        s.ttune = s.tcrack + .45; tl.clip(s.tune, at=s.ttune, kind='inst')
         tl.clip(real('sparkle', .3), at=s.ttune, kind='sfx')
         tl.t = s.ttune + len(s.tune) / SR * .75
         s.trev = tl.clip(V(f'{s.k}_rev'), .6)
         s.tword = tl.clip(V(f'{s.k}_w'), 1.1); tl.clip(real('sparkle', .3), at=s.tword, kind='sfx')
         s.tsay = tl.clip(V(f'{s.k}_say'), 1.2)
         s.tact = tl.clip(V(f'{s.k}_act'), .25)
-        s.tplay = tl.t; tl.clip(s.playsnd, at=s.tplay, kind='inst', vol=.9); tl.t = s.tplay + len(s.playsnd) / SR * .85
+        s.tplay = tl.t; tl.clip(s.playsnd, at=s.tplay, kind='inst'); tl.t = s.tplay + len(s.playsnd) / SR * .85
         s.tgood = tl.clip(V(f'good{i % 4}'), .2)
         tl.clip(real(['cheer_applause', 'high_cheer', 'applause_small', 'clap_rhythm'][i % 4], .4, 1.6, .5), at=s.tgood, kind='sfx')
         s.tnext = tl.t
@@ -185,7 +185,7 @@ class Round(R.Scene):
                     if 0 <= T - tn < .3: ang = 10 * math.sin((T - tn) * 40) * (1 - (T - tn) / .3)
             frac = sum(1 for tn in s.tnums if T >= tn + .45) / 3
             e = egg_cracked(s.col, frac); blend(fr, rot(e, ang, pivot_top=False), x, y)
-            if s.tmuf <= T < s.tnums[0]: notes(fr, T, s.tmuf, len(s.tune) / SR, EX, EY - 120, s.i, n=5, size=44)
+            if s.tmuf <= T < s.tnums[0]: notes(fr, T, s.tmuf, len(s.hint) / SR, EX, EY - 120, s.i, n=8, size=48)
         else:
             e = T - s.tcrack; top, bot = egg_halves(s.col); hh = top.shape[0]
             # instrument rises out of the egg
