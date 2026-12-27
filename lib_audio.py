@@ -139,3 +139,60 @@ def farm_music(dur, bpm=116):
     out /= np.max(np.abs(out)) + 1e-9
     fa = int(1.5 * SR); out[-fa:] *= np.linspace(1, 0, fa); out[:int(.3 * SR)] *= np.linspace(0, 1, int(.3 * SR))
     return out
+
+def party_music(dur, bpm=126):
+    """Original bouncy kids-party track: xylophone hook + ukulele strums + bass + kick/clap/shaker, C G Am F, looped."""
+    n = int(dur * SR); out = np.zeros(n, np.float32); beat = 60 / bpm; rng = np.random.default_rng(11)
+    def nf(semi): return 261.63 * 2 ** (semi / 12)            # semitones from C4
+    C4, D4, E4, F4, G4, A4, B4 = 0, 2, 4, 5, 7, 9, 11
+    C5, D5, E5, F5, G5, A5, B3 = 12, 14, 16, 17, 19, 21, -1
+    h1 = [(E5,.5),(G5,.5),(G5,.5),(E5,.5),(G5,1),(A5,.5),(G5,.5)]
+    h2 = [(F5,.5),(D5,.5),(D5,.5),(B4,.5),(D5,1),(G5,1)]
+    h3 = [(E5,.5),(C5,.5),(C5,.5),(E5,.5),(A5,1),(G5,.5),(E5,.5)]
+    h4 = [(F5,.5),(A5,.5),(G5,.5),(F5,.5),(E5,1),(D5,1)]
+    h8 = [(F5,.5),(E5,.5),(D5,.5),(B4,.5),(C5,2)]
+    mel = h1 + h2 + h3 + h4 + h1 + h2 + h3 + h8
+    chords = [(0, 4, 7), (7, 11, 14), (9, 12, 16), (5, 9, 12)] * 2          # C G Am F
+    def xylo(f, d, amp):
+        m = int(min(d, .6) * SR) + int(.25 * SR); t = np.arange(m) / SR
+        s_ = np.sin(2*np.pi*f*t) + .5*np.sin(2*np.pi*3.93*f*t)*np.exp(-t*40) + .2*np.sin(2*np.pi*2*f*t)*np.exp(-t*12)
+        return (s_ * np.exp(-t*7) * np.minimum(1, t/.0015) * amp).astype(np.float32)
+    def uke(f, amp):
+        m = int(.45 * SR); t = np.arange(m) / SR
+        s_ = sum(a * np.sin(2*np.pi*f*k*t) * np.exp(-t*(6 + 3*k)) for k, a in ((1, 1), (2, .5), (3, .25), (4, .12)))
+        return (s_ * np.minimum(1, t/.002) * amp).astype(np.float32)
+    def bass(f, d, amp):
+        m = int(d * SR); t = np.arange(m) / SR
+        return ((np.sin(2*np.pi*f*t) + .35*np.sin(2*np.pi*2*f*t)) * np.exp(-t*3.5) * np.minimum(1, t/.004) * amp).astype(np.float32)
+    def kick():
+        m = int(.22 * SR); t = np.arange(m) / SR; f = 50 + 110*np.exp(-t*30)
+        return (np.sin(2*np.pi*np.cumsum(f)/SR) * np.exp(-t*14) * .9).astype(np.float32)
+    def clap():
+        m = int(.12 * SR); z = rng.standard_normal(m); e = np.exp(-np.arange(m) / (.02 * SR))
+        for o in (0, int(.008*SR), int(.016*SR)): e[o:] += .6 * np.exp(-np.arange(m - o) / (.004 * SR))
+        z = np.diff(z, prepend=0); return (z * e * .22).astype(np.float32)
+    def shk(a):
+        m = int(.04 * SR); z = np.diff(rng.standard_normal(m), prepend=0) * np.exp(-np.arange(m) / (.007 * SR)); return (z * a).astype(np.float32)
+    def add(s_, t0):
+        i = int(t0 * SR); j = min(n, i + len(s_))
+        if 0 <= i < n: out[i:j] += s_[:j - i]
+    loop = 32 * beat; t0 = 0.0; rep = 0
+    while t0 < dur:
+        t = t0
+        if rep % 4 != 3:                                   # every 4th loop: groove only (rest for the ears)
+            for semi, d in mel: add(xylo(nf(semi + 12), d * beat, .20), t); t += d * beat
+        for b in range(32):
+            tb = t0 + b * beat; ch = chords[(b // 4) % 8]; root = nf(ch[0] - 24)
+            if b % 2 == 0: add(kick(), tb)
+            else: add(clap(), tb)
+            add(bass(root if b % 2 == 0 else root * 1.5, beat * .9, .30), tb); add(bass(root * 2, beat * .4, .14), tb + beat / 2)
+            for k, semi in enumerate(ch):                    # ukulele strum on the off-beat
+                add(uke(nf(semi), .05), tb + beat / 2 + k * .012)
+            if b % 2 == 1:
+                for k, semi in enumerate(ch): add(uke(nf(semi), .035), tb + k * .012)
+            for s in range(4): add(shk(.05 if s % 2 else .025), tb + s * beat / 4)
+        t0 += loop; rep += 1
+    out /= np.max(np.abs(out)) + 1e-9
+    out = (np.tanh(out * 2.4) / np.tanh(2.4)).astype(np.float32)        # gentle compression: fuller, louder groove
+    fa = int(1.5 * SR); out[-fa:] *= np.linspace(1, 0, fa); out[:int(.2 * SR)] *= np.linspace(0, 1, int(.2 * SR))
+    return out

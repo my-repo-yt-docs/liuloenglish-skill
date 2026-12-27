@@ -113,3 +113,7 @@
 - Speech bubbles: rounded, thick coloured border, dark brown bold text, soft shadow, tail toward the speaker (party.py speech_bubble). The old farm.bubble looked ugly.
 - Word frames: use the user's frames, big; inside put the item icon + the word as one centred group; word in bold rainbow letters with a dark-brown outline and shadow (fword_spr), not white-outlined letters (too pale on cream frames). Prefer frames with a wide writing area (wood_sign, notebook_pencil, tv_red, cloud_sky, chalkboard).
 - Retention (Peekaboo): keep rounds short (~25 s), end each round with an open loop (doorbell + next friend's shadow), tease the payoff in the cold open ("Stay for the big countdown at the end!").
+
+## Background music (user, 2026-12-27)
+- The user wants louder, more kid-catching background music. New Year video uses lib_audio.party_music (original bouncy track: xylophone hook, ukulele off-beat strums, bass, kick/clap/shaker, C–G–Am–F, 126 BPM, compressed), MUSIC_VOL 0.38 (was 0.07 jingle). Music is ducked to 60% under the voice; Whisper still hears every line clearly.
+- Use this level (music clearly audible between lines) for the next videos too. The user chose code-made music over a 25-credit vidIQ track.

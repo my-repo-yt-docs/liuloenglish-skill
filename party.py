@@ -358,7 +358,7 @@ def build(T):
     tl.chapters.append((tl.t, 'Countdown 10 to 1!')); tl.scenes.append(Midnight(tl, done, [r['animal'] for r in rounds][:6]))
     return tl
 
-class _M: DAY = 30; MUSIC = 'jingle'; MUSIC_VOL = 0.07
+class _M: DAY = 30; MUSIC = 'party'; MUSIC_VOL = 0.38
 if __name__ == '__main__':
     T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T); R.CUR_T = _M
     print('duration', round(tl.t, 1)); [print(f'{int(c)//60}:{int(c)%60:02d} {nm}') for c, nm in tl.chapters]
