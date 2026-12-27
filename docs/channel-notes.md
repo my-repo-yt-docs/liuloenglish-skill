@@ -120,3 +120,9 @@
 
 ## Instrument / hint sounds (user, 2026-12-27)
 - The sound inside the egg was buried under the background music, so it couldn't be guessed. Rule: whenever an instrument or a guessing sound plays (render.mix kind='inst'), the music drops to ~6% (not the 60% voice duck), and the hint sound is only lightly filtered and loud (lib_instr.muffled vol .8).
+
+## Audience & posting time (Studio, 28 days to 2026-12-26)
+- Viewers watch YouTube most 19:00–23:00 Vietnam time (peak 20–22h, strongest Fri–Sun), smaller peak 06–10h; 13–18h is dead. Publish ~17:30–18:30 VN time (not 00:00).
+- Geography: India 29.1%, USA 18.0%, Philippines 9.4%. Device: TV 59.7% (co-viewing 1.47), mobile 21.2%, tablet 13.6%. Age 25–44 = 82.7% (parents). New viewers 99.8%, returning <0.1%.
+- Upcoming regional hooks: Makar Sankranti kite festival (India, 14 Jan 2027), Sinulog (Philippines, 17 Jan 2027), Lunar New Year – Year of the Goat (6 Feb 2027), US winter/snow, Valentine's Day.
+- Surprise Eggs thumbnail (thumb_eggs.py): warm yellow/orange sunburst, cracked red egg + drum centre, instruments around, title at the bottom, Lulo wow top-left. Title score: "Surprise Eggs! 🥚🥁 Guess the Musical Instrument Sound | Drum, Trumpet, Piano & More for Toddlers" = 96.
