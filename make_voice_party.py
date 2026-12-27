@@ -47,7 +47,7 @@ for r in ROUNDS:
     k, n, w = r['key'], r['n'], r['word']; nw = NUMS[n - 1].capitalize()
     if want(f'{k}_arr'): gen(f'{k}_arr', f"Ding dong! Here comes {r['name']}!")
     if want(f'{k}_self'): gen(f'{k}_self', r['self'], voice='am_puck', speed=.95, shift=1.18)
-    if want(f'{k}_cnt'): gen(f'{k}_cnt', f"{r['name']} has {nw.lower()} {w.lower()}. Let's count them!")
+    if want(f"{k}_cnt"): gen(f"{k}_cnt", f"Let's count the {w.lower()}!")
     if want(f'{k}_tot'): gen(f'{k}_tot', f"{nw} {w.lower()}!")
     if want(f'{k}_w'): word(f'{k}_w', w)
     if want(f'{k}_say'): gen(f'{k}_say', f"Say it with me... {w.lower()}!")

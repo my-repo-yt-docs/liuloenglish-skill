@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
 from render import sprite, blend, pop, word_spr, pill_spr, text_spr, lulo_draw, TL, V, SPR, load_rgba, ROOT, W, H
 from lib_audio import *
-from story2 import rot, alive, real, heart_spr
+from story2 import rot, alive, real, heart_spr, silhouette
 from farm import bubble, farm_bg, item
 from farm2 import confetti, sunburst, zoom_punch, pillc
 from peek import framed_word, FRAME_ORDER, ease, back
@@ -82,28 +82,31 @@ def grid_pos(j, n):
 
 class Round(R.Scene):
     AX, AY = 1640, 720
-    def __init__(s, tl, r, i, tot, done):
-        super().__init__(tl.t); s.r, s.k, s.i, s.tot, s.done = r, r['key'], i, tot, list(done); s.bg = farm_bg('party_room')
+    def __init__(s, tl, r, i, tot, done, nxt=None):
+        super().__init__(tl.t); s.r, s.k, s.i, s.tot, s.done, s.nxt = r, r['key'], i, tot, list(done), nxt; s.bg = farm_bg('party_room')
         s.n = r['n']
-        tl.clip(real('p_ding', .8), at=tl.t + .1, kind='sfx'); tl.clip(real('p_ding', .7), at=tl.t + .45, kind='sfx')
-        s.tin = tl.t + .5; tl.clip(sfx_whoosh(), at=s.tin, vol=.5, kind='sfx'); tl.wait(1.0)
-        s.tarr = tl.clip(V(f"{s.k}_arr"), .7)
-        s.tself = tl.clip(V(f"{s.k}_self"), .5); tl.clip(real('blink_squeak', .35), at=s.tself - .1, kind='sfx')
-        s.tcnt = tl.clip(V(f"{s.k}_cnt"), .6)
+        if i == 0:
+            tl.clip(real('p_ding', .8), at=tl.t + .1, kind='sfx'); tl.clip(real('p_ding', .7), at=tl.t + .45, kind='sfx'); s.tin = tl.t + .5; tl.wait(.9)
+        else: s.tin = tl.t + .05; tl.wait(.3)
+        tl.clip(sfx_whoosh(), at=s.tin, vol=.5, kind='sfx')
+        s.tarr = tl.clip(V(f"{s.k}_arr"), .3)
+        s.tself = s.tarr + .6; tl.clip(real('blink_squeak', .35), at=s.tself, kind='sfx')   # bubble only, no voice
+        s.tcnt = tl.clip(V(f"{s.k}_cnt"), .45)
         s.tnums = []
         for j in range(s.n):
-            t = tl.clip(V(f"n{j + 1}"), .55 if j == 0 else .42); s.tnums.append(t); tl.clip(sfx_pop(), at=t, vol=.6, kind='sfx')
-        s.ttot = tl.clip(V(f"{s.k}_tot"), .7); tl.clip(real('correct_flourish', .4), at=s.ttot, kind='sfx')
+            t = tl.clip(V(f"n{j + 1}"), .12); s.tnums.append(t); tl.clip(sfx_pop(), at=t, vol=.6, kind='sfx')
+        tl.wait(.25); s.ttot = tl.clip(V(f"{s.k}_tot"), .6); tl.clip(real('correct_flourish', .4), at=s.ttot, kind='sfx')
         s.tword = tl.clip(V(f"{s.k}_w"), 1.1); tl.clip(real('sparkle', .35), at=s.tword, kind='sfx')
         s.tsay = tl.clip(V(f"{s.k}_say"), 1.3)
-        s.tdeco = tl.clip(V(f"{s.k}_deco"), 1.2); s.tfly = s.tdeco + len(R.VOICE[f"{s.k}_deco"]) / SR * .6
+        s.tdeco = tl.clip(V(f"{s.k}_deco"), 1.1); s.tfly = s.tdeco + len(R.VOICE[f"{s.k}_deco"]) / SR * .6
         for j in range(0, s.n, 3): tl.clip(sfx_whoosh(seed=j), at=s.tfly + j * .07, vol=.4, kind='sfx')
         tl.clip(real('magic_dust', .4), at=s.tfly + .5, kind='sfx')
-        s.tact = tl.clip(V(f"{s.k}_act"), 1.4)
-        s.tgood = tl.clip(V(f'good{i % 4}'), 1.2)
-        tl.clip(real(['cheer_applause', 'high_cheer', 'applause_small', 'clap_rhythm'][i % 4], .45, 2.0, .5), at=s.tgood, kind='sfx')
-        tl.clip(real('p_horn', .35), at=s.tgood + .2, kind='sfx')
-        tl.wait(.8); s.t1 = tl.t
+        s.tact = tl.clip(V(f"{s.k}_act"), .9)
+        s.tgood = tl.clip(V(f'good{i % 4}'), .2)
+        tl.clip(real(['cheer_applause', 'high_cheer', 'applause_small', 'clap_rhythm'][i % 4], .4, 1.6, .5), at=s.tgood, kind='sfx')
+        # open loop: doorbell + the next friend's shadow peeking in (or the clock before midnight)
+        s.tknock = tl.t; tl.clip(real('p_ding', .8), at=s.tknock, kind='sfx'); tl.clip(real('p_ding', .7), at=s.tknock + .35, kind='sfx')
+        tl.wait(1.5); s.t1 = tl.t
         s.callpose = 'I_' + r['animal'] + '_call' in SPR
 
     def item_at(s, j, T):
@@ -131,12 +134,13 @@ class Round(R.Scene):
         k = s.r['animal']
         if T >= s.tin:
             u = back((T - s.tin) / .8); ax = 2250 + (s.AX - 2250) * min(u, 1.08)
+            if T >= s.tknock - .2: ax = s.AX - 480 * ease((T - s.tknock + .2) / .5)
             call = (s.tself <= T < s.tself + 1.8) or (s.tact <= T < s.tact + 2.2)
             key = k + '_call' if call and s.callpose else k
             hop = abs(math.sin((T - s.tin) * 7)) * 40 * max(0, 1 - (T - s.tin) / .9)
             if s.tact <= T < s.tact + 2.2: hop = abs(math.sin(T * 6)) * 35
             spr, off = alive(item(key, 470), T, amp=.03); blend(fr, spr, ax, s.AY + off - hop)
-            if s.tself <= T < min(s.tself + 2.0, s.tcnt):
+            if s.tself <= T < s.tnums[0]:
                 blend(fr, bubble(s.r['self'].replace(' for the party', '').replace(' for everyone', ''), 66), ax - 280, 330 + 6 * math.sin(T * 7))
         # big number while counting
         cur = max([j for j, x in enumerate(s.tnums) if T >= x], default=-1)
@@ -177,6 +181,11 @@ class Round(R.Scene):
         lulo_draw(fr, t, lk, lx, 700, 440)
         confetti(fr, T - s.ttot, 30 + s.i, 960, 50); confetti(fr, T - s.tgood, 60 + s.i, 960, 70)
         sunburst(fr, T - s.ttot, 960, 280)
+        if T >= s.tknock:      # who's next?
+            u = ease((T - s.tknock) / .5); wig = 8 * math.sin(T * 7)
+            if s.nxt: blend(fr, silhouette(item(s.nxt, 420)), 2000 - 240 * u, 700 + wig)
+            else: blend(fr, silhouette(sprite('I_clock', 300)), 2000 - 230 * u, 560 + wig)
+            blend(fr, text_spr('?', 150, color=(255, 152, 0), sw=12), 1640, 330 + 10 * math.sin(T * 3), u)
         blend(fr, pill_spr(f'Countdown: {s.n}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)), 190, 62)
 
 class ColdOpen(R.Scene):
@@ -184,13 +193,16 @@ class ColdOpen(R.Scene):
     def __init__(s, tl):
         super().__init__(tl.t); s.bg = farm_bg('night_city')
         booms(tl, tl.t, 6, .7, seed=3, vol=.45); tl.clip(real('p_horn', .4), at=tl.t + .3, kind='sfx')
-        s.l0 = tl.clip(V('cold0'), .5); s.l1 = tl.clip(V('cold1'), .6); tl.wait(.5); s.t1 = tl.t
+        s.l0 = tl.clip(V('cold0'), .4); s.l1 = tl.clip(V('tease'), .5); tl.clip(sfx_tick(), at=s.l1, vol=.6, kind='sfx'); tl.wait(.3); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg
         burst(fr, t + .7, 360, 230, FW_COLS[1], 1, 240); burst(fr, t + .4, 1600, 260, FW_COLS[4], 2, 250)
         sky_show(fr, T, s.t0 + .1, seed=3, every=.7, n=12)
         blend(fr, rot(sprite('I_banner2027', 560), 3 * math.sin(T * 2), pivot_top=False), 960, 380 + 8 * math.sin(T * 2.4))
         blend(fr, pillc('Countdown 10 to 1!', (200, 40, 40), 70), 900, 985)
+        if T >= s.l1:      # sneak peek of the midnight countdown
+            u = back((T - s.l1) / .4); blend(fr, scl(sprite('I_clock', 260), u), 1720, 230)
+            blend(fr, scl(R.circle_spr(60, NUMCOL[9], '10'), u), 1820, 340)
         for j, k in enumerate(('monkey', 'owl')):
             spr, off = alive(item(k, 300), T + j, amp=.04, speed=3); blend(fr, spr, 1480 + j * 260, 820 + off - abs(math.sin(T * 4 + j)) * 25)
         lulo_draw(fr, t, 'party', 300, 720, 470)
@@ -206,7 +218,7 @@ class Midnight(R.Scene):
         s.m1 = tl.clip(V('mid1'), .5); tl.clip(real('p_clock', .45, 4.0), at=s.m1, kind='sfx')
         s.tc = []
         for j in range(10, 0, -1):
-            t = tl.clip(V(f'n{j}'), .7 if j == 10 else .55); s.tc.append(t); tl.clip(sfx_tick(), at=t, vol=.7, kind='sfx')
+            t = tl.clip(V(f'n{j}'), .7 if j == 10 else .42); s.tc.append(t); tl.clip(sfx_tick(), at=t, vol=.7, kind='sfx')
         s.thny = tl.clip(V('hny'), .5)
         tl.clip(real('p_horn', .6), at=s.thny, kind='sfx'); tl.clip(real('cheer_applause', .55, 4.0, .8), at=s.thny + .1, kind='sfx')
         booms(tl, s.thny - .05, 10, .5, seed=9, vol=.55)
@@ -260,7 +272,8 @@ def build(T):
     tl = TL(); tl.chapters = [(0, "Lulo's New Year Party!")]
     tl.scenes.append(ColdOpen(tl)); done = []
     for i, r in enumerate(rounds):
-        tl.chapters.append((tl.t, f"{r['n']} {r['word']}")); tl.scenes.append(Round(tl, r, i, len(rounds), done)); done.append(r)
+        nxt = rounds[i + 1]['animal'] if i + 1 < len(rounds) else None
+        tl.chapters.append((tl.t, f"{r['n']} {r['word']}")); tl.scenes.append(Round(tl, r, i, len(rounds), done, nxt)); done.append(r)
     tl.chapters.append((tl.t, 'Countdown 10 to 1!')); tl.scenes.append(Midnight(tl, done, [r['animal'] for r in rounds][:4]))
     return tl
 
