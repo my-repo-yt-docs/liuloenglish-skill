@@ -59,7 +59,7 @@ STAGE = None
 EH = 440; EW = int(EH * .74)
 def egg_mask(h=EH):
     w = int(h * .74); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    y = (yy - h * .55) / (h * .47); x = (xx - w / 2) / (w / 2)
+    y = (yy - h * .5) / (h * .485); x = (xx - w / 2) / (w / 2)
     half = np.sqrt(np.clip(1 - y * y, 0, 1)) * (1 + .16 * y) / 1.16 * 1.05
     return (np.abs(x) <= half).astype(np.uint8) * 255
 
@@ -99,6 +99,8 @@ def egg_halves(col):
         for a_, b_ in zip(path, path[1:]): cv2.line(hv, a_, b_, (60, 30, 40, 255), 6, cv2.LINE_AA)
         hv[..., 3] = np.where(hv[..., 3] > 0, hv[..., 3], 0)
     top[..., 3][mt == 0] = 0; bot[..., 3][mt > 0] = 0
+    inside = cv2.dilate(e[..., 3], np.ones((3, 3), np.uint8))          # keep the jagged edge inside the egg outline
+    for hv in (top, bot): hv[..., 3] = np.minimum(hv[..., 3], inside)
     return top, bot
 
 def egg_cracked(col, frac):
