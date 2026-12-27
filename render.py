@@ -522,16 +522,17 @@ def build(T, voice_dir):
 CUR_T = None
 def mix(tl, path, seed):
     dur = tl.t + 0.5; n = int(dur * SR); v = np.zeros(n, np.float32); fx = np.zeros(n, np.float32)
+    ins = np.zeros(n, np.float32)       # 'inst': instrument sounds, loud and they also duck the music
     for t0, a, vol, kind in tl.audio:
-        i = int(t0 * SR); j = min(n, i + len(a)); (v if kind == 'voice' else fx)[i:j] += a[:j - i] * vol
+        i = int(t0 * SR); j = min(n, i + len(a)); (v if kind == 'voice' else ins if kind == 'inst' else fx)[i:j] += a[:j - i] * vol
     v /= max(1e-6, np.max(np.abs(v))) / 0.92
     mk = getattr(CUR_T, 'MUSIC', '')
     m = jingle_music(dur) if mk == 'jingle' else (farm_music(dur) if mk == 'farm' else (party_music(dur) if mk == 'party' else music(dur, seed=seed)))
     # duck music under voice
-    env = np.convolve(np.abs(v), np.ones(int(0.15 * SR)) / (0.15 * SR), 'same'); duck = np.where(env > 0.02, 0.6, 1.0)
+    env = np.convolve(np.abs(v) + np.abs(ins), np.ones(int(0.15 * SR)) / (0.15 * SR), 'same'); duck = np.where(env > 0.02, 0.6, 1.0)
     duck = np.convolve(duck, np.ones(int(0.2 * SR)) / (0.2 * SR), 'same')
     mv = getattr(CUR_T, 'MUSIC_VOL', 0.085)
-    out = v + fx * 0.7 + m * mv * duck
+    out = v + fx * 0.7 + ins + m * mv * duck
     out = np.tanh(out * 1.05) * 0.95
     sf.write(path, out, SR)
 
