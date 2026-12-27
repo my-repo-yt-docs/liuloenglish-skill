@@ -56,7 +56,7 @@ def speech_bubble(txt, col=(255, 112, 67), size=62, tail='right'):
 PFRAMES = ['wood_sign', 'notebook_pencil', 'tv_red', 'cloud_sky', 'chalkboard']
 def party_frame(fr, kind, word, ikey, ci, cx, cy, fw=700, sc=1.0, alpha=1.0):
     """user's frame image; inside: the item picture on the left and the word filling the rest"""
-    if sc <= .01 or alpha <= .01: return
+    if fw * sc < 80 or alpha <= .01: return
     f = SPR['FR_' + kind]; k = fw * sc / f.shape[1]; fs = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     blend(fr, fs, cx, cy, alpha)
     x0, y0, x1, y1 = IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k, (y1 - y0) * k
