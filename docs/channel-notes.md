@@ -117,3 +117,6 @@
 ## Background music (user, 2026-12-27)
 - The user wants louder, more kid-catching background music. New Year video uses lib_audio.party_music (original bouncy track: xylophone hook, ukulele off-beat strums, bass, kick/clap/shaker, C–G–Am–F, 126 BPM, compressed), MUSIC_VOL 0.38 (was 0.07 jingle). Music is ducked to 60% under the voice; Whisper still hears every line clearly.
 - Use this level (music clearly audible between lines) for the next videos too. The user chose code-made music over a 25-credit vidIQ track.
+
+## Instrument / hint sounds (user, 2026-12-27)
+- The sound inside the egg was buried under the background music, so it couldn't be guessed. Rule: whenever an instrument or a guessing sound plays (render.mix kind='inst'), the music drops to ~6% (not the 60% voice duck), and the hint sound is only lightly filtered and loud (lib_instr.muffled vol .8).

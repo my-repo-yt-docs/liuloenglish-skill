@@ -78,9 +78,9 @@ def play(name):
         return _place([(i * .18, xylo(s)) for i, s in enumerate((12, 14, 16, 17, 19, 21, 19, 17, 16, 14, 12))])
     raise KeyError(name)
 
-def muffled(x, vol=.35):
-    """heard from inside a shell: low-pass + quieter"""
-    k = 40; y = np.convolve(x, np.ones(k) / k, 'same'); y = np.convolve(y, np.ones(k) / k, 'same')
+def muffled(x, vol=.8):
+    """heard from inside a shell: a light low-pass, still clear enough to guess"""
+    k = 6; y = np.convolve(x, np.ones(k) / k, 'same')
     return (y / (np.max(np.abs(y)) + 1e-9) * vol).astype(np.float32)
 
 if __name__ == '__main__':

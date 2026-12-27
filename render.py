@@ -529,7 +529,9 @@ def mix(tl, path, seed):
     mk = getattr(CUR_T, 'MUSIC', '')
     m = jingle_music(dur) if mk == 'jingle' else (farm_music(dur) if mk == 'farm' else (party_music(dur) if mk == 'party' else music(dur, seed=seed)))
     # duck music under voice
-    env = np.convolve(np.abs(v) + np.abs(ins), np.ones(int(0.15 * SR)) / (0.15 * SR), 'same'); duck = np.where(env > 0.02, 0.6, 1.0)
+    env = np.convolve(np.abs(v), np.ones(int(0.15 * SR)) / (0.15 * SR), 'same'); duck = np.where(env > 0.02, 0.6, 1.0)
+    # instruments: the music drops out almost completely so the instrument is heard clearly
+    envi = np.convolve(np.abs(ins), np.ones(int(0.3 * SR)) / (0.3 * SR), 'same'); duck = np.where(envi > 0.01, 0.06, duck)
     duck = np.convolve(duck, np.ones(int(0.2 * SR)) / (0.2 * SR), 'same')
     mv = getattr(CUR_T, 'MUSIC_VOL', 0.085)
     out = v + fx * 0.7 + ins + m * mv * duck

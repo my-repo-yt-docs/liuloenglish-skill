@@ -149,7 +149,7 @@ class Round(R.Scene):
         for b in range(3): tl.clip(real('e_boing1', .45 - b * .1), at=s.tin + .55 + b * .32, kind='sfx')
         tl.wait(.6); s.tsay_in = tl.clip(V(f'{s.k}_in'), .3)
         s.tlisten = tl.clip(V(f'listen{i % 3}'), .2)
-        s.tmuf = tl.clip(LI.muffled(s.tune), .3, kind='inst')           # the sound from inside the egg
+        tl.wait(.3); s.tmuf = tl.clip(LI.muffled(s.tune), .5, kind='inst')           # the sound from inside the egg (music stops)
         if i == 0: tl.clip(V('tap'), .5)
         s.tnums = []; c0 = tl.t
         for j in range(3):
