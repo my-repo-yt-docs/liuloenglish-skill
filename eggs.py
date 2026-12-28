@@ -64,24 +64,13 @@ def egg_mask(h=EH):
     return (np.abs(x) <= half).astype(np.uint8) * 255
 
 @functools.lru_cache(maxsize=None)
-def egg_spr(col):
-    m = egg_mask(); h, w = m.shape; base = np.array(EGG_COL[col][::-1], np.float32)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    shade = 1.15 - .45 * np.sqrt(((xx - w * .38) / w) ** 2 + ((yy - h * .35) / h) ** 2) * 1.6
-    img = np.clip(base * shade[..., None], 0, 255).astype(np.uint8)
-    dc = DOT_COL[col][::-1]
-    cv2.rectangle(img, (0, int(h * .5)), (w, int(h * .58)), dc, -1)                         # band
-    pts = [(int(x), int(h * .5 + (20 if (x // 30) % 2 else 0))) for x in range(0, w + 30, 30)]
-    for a_, b_ in zip(pts, pts[1:]): cv2.line(img, a_, b_, tuple(int(c * .75) for c in dc), 6, cv2.LINE_AA)
-    rng = np.random.default_rng(len(col))
-    for _ in range(16):
-        cx, cy = rng.uniform(0, w), rng.uniform(0, h); r = rng.uniform(12, 24)
-        if abs(cy - h * .54) > 40: cv2.circle(img, (int(cx), int(cy)), int(r), dc, -1, cv2.LINE_AA)
-    cv2.ellipse(img, (int(w * .32), int(h * .25)), (int(w * .09), int(h * .06)), -30, 0, 360, (255, 255, 255), -1, cv2.LINE_AA)  # shine
-    a = m.copy(); out = np.dstack([img, a])
-    edge = cv2.morphologyEx(m, cv2.MORPH_GRADIENT, np.ones((9, 9), np.uint8))
-    out[edge > 0, :3] = (60, 30, 40); out[..., 3] = np.maximum(out[..., 3], edge)
-    pad = np.zeros((h + 20, w + 20, 4), np.uint8); pad[10:-10, 10:-10] = out
+def egg_spr(hue):
+    """the user's musical egg (assets/sfx_egg/egg_music.png), hue-shifted so every round looks different"""
+    from party import hue_shift
+    e = load_rgba(f'{ROOT}/assets/sfx_egg/egg_music.png'); k = EH / e.shape[0]
+    e = cv2.resize(e, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    if hue: e = hue_shift(e, hue)
+    pad = np.zeros((e.shape[0] + 20, e.shape[1] + 20, 4), np.uint8); pad[10:-10, 10:-10] = e
     return pad
 
 def crack_path(w, h, seed=0):
@@ -143,11 +132,11 @@ def notes(fr, T, t0, dur, cx, cy, seed=0, n=8, spread=420, size=64):
 EX, EY = 960, 590          # egg centre on stage
 class Round(R.Scene):
     def __init__(s, tl, r, i, nxt=None):
-        super().__init__(tl.t); s.r, s.k, s.i, s.nxt = r, r['key'], i, nxt; s.col = r['egg']
+        super().__init__(tl.t); s.r, s.k, s.i, s.nxt = r, r['key'], i, nxt; s.col = r['hue']
         s.tune = LI.level(LI.tune(s.k)); s.playsnd = LI.level(LI.play(s.k))
         s.tin = tl.t + .1; tl.clip(sfx_whoosh(), at=s.tin, vol=.5, kind='sfx')
         for b in range(3): tl.clip(real('e_boing1', .45 - b * .1), at=s.tin + .55 + b * .32, kind='sfx')
-        tl.wait(.6); s.tsay_in = tl.clip(V(f'{s.k}_in'), .3)
+        tl.wait(.6); s.tsay_in = tl.clip(V(f'in{i % 3}'), .3)
         s.tlisten = tl.clip(V(f'listen{i % 3}'), .2)
         tl.wait(.3); s.hint = LI.muffled(LI.tune(s.k)); s.tmuf = tl.clip(s.hint, .5, kind='inst')     # the sound from inside the egg, twice (music stops)
         if i == 0: tl.clip(V('tap'), .5)
@@ -238,7 +227,7 @@ class Round(R.Scene):
         lulo_draw(fr, t, lk, lx, 720, 430)
         if s.tlisten <= T < s.tnums[0] - .1:
             bs = speech_bubble('Listen!', (66, 165, 245), 60, tail='left'); blend(fr, bs, 520, 360 + 5 * math.sin(T * 5))
-        blend(fr, pill_spr(f'Egg {s.i + 1}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)), 160, 120)
+        blend(fr, pill_spr(f'Egg {s.i + 1}/15', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)), 160, 120)
         zoom_punch(fr, T - s.tcrack, .05)
 
 class ColdOpen(R.Scene):
@@ -257,6 +246,45 @@ class ColdOpen(R.Scene):
         lulo_draw(fr, t, 'excited', 260, 730, 420)
         blend(fr, pillc('Musical Instruments', (142, 36, 170), 60), 1500, 1015)
 
+class QuizIntro(R.Scene):
+    def __init__(s, tl):
+        super().__init__(tl.t); tl.clip(sfx_whoosh(), at=tl.t, vol=.5, kind='sfx'); s.l = tl.clip(V('quiz0'), .5); s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = STAGE
+        blend(fr, scl(fword_spr('GUESS THE SOUND!', 130, 3), back(min(1, t / .4))), 960, 250)
+        blend(fr, rot(egg_spr(0), 8 * math.sin(T * 7), pivot_top=False), 960, 620)
+        lulo_draw(fr, t, 'think', 290, 720, 430)
+
+class QuizRound(R.Scene):
+    """the egg plays a sound (music off) -> count 1, 2, 3 -> pop! the instrument -> its name"""
+    def __init__(s, tl, key, word, i, hue):
+        super().__init__(tl.t); s.k, s.word, s.i, s.hue = key, word, i, hue
+        s.hint = LI.muffled(LI.tune(key), times=1); s.tune = LI.level(LI.tune(key))
+        tl.clip(real('e_boing1', .4), at=tl.t + .1, kind='sfx'); tl.wait(.5)
+        s.th = tl.clip(s.hint, .3, kind='inst')
+        s.tnums = []; c0 = tl.t
+        for j in range(3):
+            t = c0 + j * 1.0; tl.clip(V(f'n{j + 1}'), at=t); s.tnums.append(t)
+        tl.t = c0 + 3.0; s.tpop = tl.t; tl.clip(sfx_pop(), at=s.tpop, vol=.7, kind='sfx'); tl.clip(real('sparkle', .3), at=s.tpop, kind='sfx')
+        s.tw = tl.clip(V(f'{key}_w'), .4); s.ttune = tl.t; tl.clip(s.tune, at=s.ttune, kind='inst'); tl.t += len(s.tune) / SR * .6
+        tl.wait(.3); s.t1 = tl.t
+    def draw(s, fr, t):
+        T = t + s.t0; fr[:] = STAGE
+        if T < s.tpop:
+            ang = 8 * math.sin(T * 14) if T >= s.th else 0
+            blend(fr, rot(egg_spr(s.hue), ang, pivot_top=False), EX, EY)
+            notes(fr, T, s.th, len(s.hint) / SR, EX, EY - 120, 30 + s.i, n=6, size=46)
+            cur = max([j for j, x in enumerate(s.tnums) if T >= x], default=-1)
+            if cur >= 0: blend(fr, scl(R.circle_spr(70, NUMCOL[cur * 3], str(cur + 1)), pop(T, s.tnums[cur], .3)), EX + 340, 330)
+        else:
+            e = T - s.tpop; u = back(min(1, e / .4))
+            sunburst(fr, e, EX, EY - 40); confetti(fr, e, 80 + s.i, EX, 50)
+            blend(fr, scl(item(s.k, 340), max(u, .02)), EX, EY + 10)
+            if T >= s.tw: blend(fr, scl(fword_spr(s.word, 140, s.i), back(min(1, (T - s.tw) / .3))), EX, 180)
+            notes(fr, T, s.ttune, len(s.tune) / SR, EX, EY - 60, 50 + s.i, n=6)
+        lulo_draw(fr, t, 'think' if T < s.tpop else 'wow', 290, 720, 430)
+        blend(fr, pill_spr(f'Guess {s.i + 1}/15', 44, bg=(129, 212, 250, 245), fg=(20, 60, 120)), 190, 120)
+
 class Finale(R.Scene):
     """all the instruments found play together"""
     def __init__(s, tl, rounds):
@@ -265,13 +293,15 @@ class Finale(R.Scene):
         for k in s.keys:
             p = LI.play(k); mix = p if mix is None else (np.pad(mix, (0, max(0, len(p) - len(mix)))) + np.pad(p, (0, max(0, len(mix) - len(p)))))
         mix = mix / (np.max(np.abs(mix)) + 1e-9) * .9
-        s.tband = tl.t + .3; tl.clip(mix, at=s.tband, kind='inst'); tl.wait(.3 + len(mix) / SR * .7)
+        s.tintro = tl.clip(V('band0'), .3)
+        s.tband = tl.t + .2; tl.clip(mix, at=s.tband, kind='inst'); tl.wait(.2 + len(mix) / SR * .85)
         s.tend = tl.clip(V('end0'), .3); tl.clip(real('cheer_applause', .45, 2.5, .6), at=s.tend, kind='sfx'); tl.wait(1.2); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = STAGE; n = len(s.keys)
         for j, k in enumerate(s.keys):
             if n <= 3: x = 960 + (j - (n - 1) / 2) * 380; y = 600; hh = 300
-            else: x = 640 + (j % 3) * 480 + (240 if j >= 3 else 0) * 0; y = 430 if j < 3 else 690; hh = 230   # two rows of three
+            elif n <= 6: x = 640 + (j % 3) * 480; y = 430 if j < 3 else 690; hh = 230   # two rows of three
+            else: x = 640 + (j % 5) * 265; y = 300 + (j // 5) * 235; hh = 175            # three rows of five
             bob = abs(math.sin(T * 6 + j)) * 30
             blend(fr, rot(item(k, hh), 5 * math.sin(T * 5 + j), pivot_top=False), x, y - bob)
         notes(fr, T, s.tband, 4, 1120, 520, 77, n=16, spread=1200)
@@ -292,10 +322,14 @@ def build(T):
     for d_ in ('lulo', 'lulo2'):
         for f in os.listdir(f'{ROOT}/assets/{d_}'): SPR['L_' + f[:-4]] = load_rgba(f'{ROOT}/assets/{d_}/{f}')
     tl = TL(); tl.chapters = [(0, 'Surprise Eggs!')]
-    tl.scenes.append(ColdOpen(tl, [r['egg'] for r in T.ROUNDS]))
+    tl.scenes.append(ColdOpen(tl, [r['hue'] for r in T.ROUNDS]))
     for i, r in enumerate(rounds):
-        nxt = rounds[i + 1]['egg'] if i + 1 < len(rounds) else None
+        nxt = rounds[i + 1]['hue'] if i + 1 < len(rounds) else None
         tl.chapters.append((tl.t, r['word'])); tl.scenes.append(Round(tl, r, i, nxt))
+    if not os.environ.get('EGG_DEMO'):
+        words = {r['key']: r['word'] for r in T.ROUNDS}; hues = {r['key']: r['hue'] for r in T.ROUNDS}
+        tl.chapters.append((tl.t, 'Guess the sound!')); tl.scenes.append(QuizIntro(tl))
+        for i, k in enumerate(T.QUIZ): tl.scenes.append(QuizRound(tl, k, words[k], i, (hues[k] + 30) % 180))
     tl.chapters.append((tl.t, 'Music show!')); tl.scenes.append(Finale(tl, rounds))
     return tl
 

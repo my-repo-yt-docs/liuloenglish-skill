@@ -43,6 +43,38 @@ def xylo(semi, d=.7, amp=1.):
 def sample(name):
     a, sr = sf.read(f'{ROOT}/assets/sfx_real/{name}.wav'); return a.astype(np.float32)
 
+
+def crash(amp=1., d=2.2):
+    t = np.arange(int(d * SR)) / SR; rng = np.random.default_rng(5); z = rng.standard_normal(len(t))
+    hi = np.diff(z, prepend=0); hi = np.diff(hi, prepend=0) * .5
+    s = hi * (np.exp(-t * 2.2) * .7 + np.exp(-t * 25) * .5) + sum(.12 * np.sin(2 * np.pi * f * t) * np.exp(-t * 3) for f in (3150, 4210, 5320, 6870))
+    return (s * np.minimum(1, t / .002) * amp).astype(np.float32)
+def bellhit(semi, d=2.5, amp=1.):
+    f = hz(semi); t = np.arange(int(d * SR)) / SR
+    s = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * dk) for r, a, dk in ((.5, .5, 1.2), (1, 1, 1.6), (1.19, .45, 2.5), (1.5, .35, 3), (2, .4, 3.5), (2.74, .25, 5), (3.76, .15, 7)))
+    return (s * np.minimum(1, t / .002) * amp).astype(np.float32)
+def shake(d=.18, amp=1., seed=0):
+    t = np.arange(int(d * SR)) / SR; z = np.random.default_rng(seed).standard_normal(len(t)); z = np.diff(z, prepend=0)
+    env = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5
+    return (z * env * .6 * amp).astype(np.float32)
+def harp_pl(semi, amp=1., seed=0):
+    f = hz(semi); n = int(2.2 * SR); p = int(SR / f); rng = np.random.default_rng(seed)
+    buf = rng.uniform(-1, 1, p) * np.hanning(p); out = np.zeros(n)
+    for i in range(n):
+        out[i] = buf[i % p]; buf[i % p] = .998 * .5 * (buf[i % p] + buf[(i + 1) % p])
+    return (out * amp).astype(np.float32)
+def sax(semi, d=.5, amp=1.):
+    f = hz(semi); t = np.arange(int(d * SR)) / SR; vib = 1 + .008 * np.sin(2 * np.pi * 5 * t) * np.minimum(1, t / .25)
+    ph = 2 * np.pi * np.cumsum(f * vib) / SR
+    s = sum(np.sin(k * ph) * (1 / k) * (1.4 if k in (3, 4, 5) else 1) for k in range(1, 12))
+    br = np.random.default_rng(3).standard_normal(len(t)) * .05
+    env = np.minimum(1, t / .05) * np.minimum(1, (d - t) / .05)
+    return ((s * .5 + br) * env * amp).astype(np.float32)
+def cat(*xs, gap=.08):
+    out = []
+    for x in xs: out += [x, np.zeros(int(gap * SR), np.float32)]
+    return np.concatenate(out)
+
 def strum(chord, t0, down=True):
     return [(t0 + k * .018, pluck(s, 1.6, .5, seed=k)) for k, s in enumerate(chord if down else chord[::-1])]
 
@@ -59,6 +91,15 @@ def tune(name):
         return _place([(i * .18, xylo(s)) for i, s in enumerate((12, 14, 16, 17, 19, 21))] + [(1.15, xylo(24, 1.0))])
     if name == 'trumpet':
         return sample('e_trumpet2')
+    if name == 'cymbals': return _place([(0, crash()), (1.0, crash(.6, 1.2))], extra=.1)
+    if name == 'bell': return _place([(0, bellhit(12)), (.7, bellhit(7)), (1.4, bellhit(12, 2.2))], extra=.1)
+    if name == 'maracas': return _place([(i * .25, shake(.16 if i % 3 != 2 else .3, 1, i)) for i in range(8)], extra=.2)
+    if name == 'harp': return _place([(i * .09, harp_pl(s, .6, i)) for i, s in enumerate((0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19))], extra=.1)
+    if name == 'saxophone': return _place([(0, sax(-5, .45)), (.45, sax(-2, .45)), (.9, sax(0, .45)), (1.35, sax(3, .9))], extra=.1)
+    if name == 'tambourine': return sample('e_tamb2')
+    if name == 'flute': return sample('e_flute1')
+    if name == 'accordion': return sample('e_accord1')
+    if name == 'harmonica': return sample('e_harm1')
     raise KeyError(name)
 
 def play(name):
@@ -67,6 +108,15 @@ def play(name):
         return _place([(i * .4, tom(100 if i % 2 == 0 else 85)) for i in range(4)] + [(1.6 + i * .1, snare(.5 + .1 * i)) for i in range(5)] + [(2.15, tom(80, .8))])
     if name == 'trumpet':
         return sample('e_trumpet1')
+    if name == 'cymbals': return _place([(0, crash(.8, 1.0)), (.6, crash(.8, 1.0)), (1.2, crash(1., 2.0))], extra=.1)
+    if name == 'bell': return _place([(i * .45, bellhit(s, 1.6)) for i, s in enumerate((12, 7, 12, 7, 12))], extra=.2)
+    if name == 'maracas': return _place([(i * .2, shake(.14, 1, i)) for i in range(12)], extra=.2)
+    if name == 'harp': return _place([(i * .07, harp_pl(s, .6, i)) for i, s in enumerate((0, 4, 7, 12, 16, 19, 24, 19, 16, 12, 7, 4, 0))], extra=.1)
+    if name == 'saxophone': return _place([(i * .38, sax(s, .42)) for i, s in enumerate((0, 3, 5, 7, 10, 7, 5, 3))] , extra=.1)
+    if name == 'tambourine': return cat(sample('e_tamb1'), sample('e_tamb2'))
+    if name == 'flute': return cat(sample('e_flute2'), sample('e_flute1'), gap=.15)
+    if name == 'accordion': return cat(sample('e_accord1'), sample('e_accord2'))
+    if name == 'harmonica': return sample('e_harm2')
     if name == 'piano':
         mel = (0, 0, 7, 7, 9, 9, 7)
         return _place([(i * .3, piano(12 + s, 1.0)) for i, s in enumerate(mel)])
@@ -91,7 +141,7 @@ def muffled(x, rms=.24, times=2):
 
 if __name__ == '__main__':
     os.makedirs(f'{ROOT}/scratch/instr', exist_ok=True)
-    for nm in ('drum', 'piano', 'guitar', 'violin', 'xylophone', 'trumpet'):
+    for nm in ('drum', 'piano', 'guitar', 'violin', 'xylophone', 'trumpet', 'cymbals', 'bell', 'maracas', 'harp', 'saxophone', 'tambourine', 'flute', 'accordion', 'harmonica'):
         sf.write(f'{ROOT}/scratch/instr/{nm}_tune.wav', tune(nm), SR); sf.write(f'{ROOT}/scratch/instr/{nm}_play.wav', play(nm), SR)
         print(nm, round(len(tune(nm)) / SR, 2), round(len(play(nm)) / SR, 2))
 

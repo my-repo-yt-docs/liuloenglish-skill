@@ -27,11 +27,13 @@ def put(im, cx, cy, sh=True):
         s = Image.new('RGBA', im.size, (0, 0, 0, 0)); s.putalpha(im.split()[3].filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * .4)))
         can.alpha_composite(s, (int(cx - im.width / 2) + 14, int(cy - im.height / 2) + 22))
     can.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
-top, bot = eggs.egg_halves('red')
+top, bot = eggs.egg_halves(0)
 # instruments peeking behind
 put(outline(load('assets/instr_hd/trumpet.png', 260, 18), 10), 1480, 300)
-put(outline(load('assets/instr_hd/guitar.png', 300, -20), 10), 430, 760)
+put(outline(load('assets/instr_hd/guitar.png', 300, -20), 10), 470, 800)
 put(outline(load('assets/instr_hd/xylophone.png', 210, -8), 10), 1530, 780)
+put(outline(load('assets/instr_hd/maracas.png', 230, 10), 10), 1640, 520)
+put(outline(load('assets/instr_hd/saxophone.png', 300, -12), 10), 360, 560)
 # glow + drum bursting out of the egg
 glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse([700, 200, 1220, 640], fill=(255, 255, 230, 200))
 can.alpha_composite(glow.filter(ImageFilter.GaussianBlur(60)))
