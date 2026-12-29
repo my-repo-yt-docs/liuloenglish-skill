@@ -155,3 +155,9 @@
 - Already used: love (Day 2x, twice), wow, cool (Day 23), gift (Day 24), excited (Christmas Adventure, Farm v1).
 - Farm options made: A = shock2, B = laugh, C = think2.
 - Unused so far: shock2, laugh, think2, peek, cheer, thumbs_up, hi, idea2, determined, party, wink, read, dizzy.
+
+## Monkey's Trip to the Moon – full (30/12/2026)
+- 8:38, 15 vehicles, 1440p HEVC (313 MiB, crf 22). Build: `python3 vehicle_tex.py && python3 rocket_fix.py`, then `H3=1080 JOBS=three/moon_full_jobs.json python3 moon.py topics.moon_full out/Moon jobs`, then `./build_moon_full.sh` (resumable, ~2 h: 3D 75 min, compositing 15, encode 25).
+- 3D scenes in three/party3d.js: egg2 (static background drawn once = 3x faster), rideRoad themes (park, town, autumn, coast, farm, pink, night, sunset, rail), rideWater, rideSky, parade.
+- Voice files are cached by key: when a line's text changes, delete the wav first (4 lines were wrong because of the demo's cache). Always run the final check: Whisper on every spoken line of the finished mp4.
+- No cloud_sky frame on 3D scenes (it has a solid rectangle). Word frame stays >= 10 px from the top edge; ride bubbles avoid Lulo.
