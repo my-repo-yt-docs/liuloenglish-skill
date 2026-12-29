@@ -57,7 +57,7 @@
 - Pairs: dog–bone, cat–milk, rabbit–carrot, monkey–banana, cow–grass, horse–hay, mouse–cheese, hen–worm, squirrel–nuts, chick–seeds, goat–lettuce, panda–bamboo, pig–apple, bear–honey, rooster–corn. Fish is only used as a distractor.
 - Engine: eat.py + topics/eat_story.py. Cutouts in assets/food_hd. The user's PNGs already have alpha; for glow-edged ones use the original alpha remapped from 110–230 to 0–1.
 - Kokoro reads "peck" as "pack", so avoid that word in voice lines.
-- Titles and descriptions: the user asked to drop "for kids".
+- Titles and descriptions: aimed at children (final decision 2026-12-29).
 
 ## Rule: avoid repeating backgrounds (user, 2026-12-24)
 - Farm Animals and What Does It Eat? (posted back to back) both used farm.jpg in the thumbnail and the cold open. Don't repeat this.
@@ -176,8 +176,7 @@
 - Main video "Monkey's Party" must include 3D scenes; the all-2D render was cancelled.
 - APPROVED 3D style (2026-12-29). party3d.js scenes: train, balloon, boat, cold (3D title + bushes), carousel (all friends around a cake). animal_party.py uses them through Clip3D / Walk3 / PCold3 / BigEnd3; bub3() puts the 2D speech bubble on the speaker's head (positions saved by cap3d.mjs). Order: python writes party_jobs.json, node cap3d.mjs party_jobs.json, then render_chunks.py.
 
-## Metadata wording (user, 2026-12-29)
-- Titles, descriptions, tags and hashtags must avoid every child-related word: kids, for kids, children, child, toddler(s), preschool, kindergarten, nursery, baby, little learners. Write "you", "English beginners", "learn English", topic words. Video CONTENT stays the same. Proposed new titles for old videos: docs/Tieu_de_moi_cho_video_cu.md (not applied; needs the user's yes).
+## Metadata wording (user, FINAL on 2026-12-29 22:12)
+- KEEP titles, descriptions and tags aimed at children (for kids, toddlers, preschool...). This replaces every earlier note that asked to leave such words out.
 - The "Made for kids" audience setting is separate from the wording. Claude never switches it on or off; the user decides (told on 2026-12-29 that YouTube requires it for content directed at children).
 - Monkey's Party final: 19:34, 1440p30, 12 chunks joined with loudnorm -15 LUFS.
-- (user, 2026-12-29) Confirmed: ALL later videos follow this wording rule. The user edited the old videos on YouTube themself.
