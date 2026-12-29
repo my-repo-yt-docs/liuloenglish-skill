@@ -150,3 +150,7 @@
 - User found the v0.1 child voice "a bit slow and raspy"; v0.8 is about twice as fast and cleaner. Single words: check with heard(); if an extra "s" is heard, use speed .9.
 - Demo: duo_demo.py (Lulo + little Monkey).
 - APPROVED by the user 2026-12-29 as the standard for all future videos: Lulo/adults = say() (no. 1), child characters = kid() (no. 17, v0.8). Dialogue format of duo_demo.py approved too.
+
+## Surprise Eggs - Vehicles (demo 2026-12-29, waiting for approval)
+- User sent 10 pictures (assets/vehicle_hd): car, bus, fire_truck, police_car, ambulance, train, helicopter, airplane, boat, motorcycle. Still missing: bicycle, tractor, ice cream truck, submarine (rocket exists in review/space).
+- vehicles.py + topics/vehicles_story.py: drawn city street, drawn vehicle egg, story = little Monkey wants a fire truck and finds it in the last egg; Monkey rides each vehicle across the screen. Sounds in lib_vehicle.py (siren/train synthesised, jet from the vidIQ library).
