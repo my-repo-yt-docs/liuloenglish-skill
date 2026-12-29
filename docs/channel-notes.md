@@ -154,3 +154,7 @@
 ## Surprise Eggs - Vehicles (demo 2026-12-29, waiting for approval)
 - User sent 10 pictures (assets/vehicle_hd): car, bus, fire_truck, police_car, ambulance, train, helicopter, airplane, boat, motorcycle. Still missing: bicycle, tractor, ice cream truck, submarine (rocket exists in review/space).
 - vehicles.py + topics/vehicles_story.py: drawn city street, drawn vehicle egg, story = little Monkey wants a fire truck and finds it in the last egg; Monkey rides each vehicle across the screen. Sounds in lib_vehicle.py (siren/train synthesised, jet from the vidIQ library).
+
+## Monkey's Party - story version of the compilation (demo 2026-12-29, waiting for approval)
+- User asked to remake the compilation as ONE story instead of joining 3 videos. animal_party.py + topics/animal_party.py: Monkey's friends are hiding; each friend = listen -> count 1-2-3 -> peekaboo -> say the word -> wrong food, right food -> balloon, joins the parade (Walk scene grows); biggest friend is last; ends with the party.
+- "Cow!" alone in the child voice is heard as "Ciao": use "A cow!".
