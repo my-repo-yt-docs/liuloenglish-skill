@@ -129,3 +129,11 @@
 
 ## Long videos (user, 2026-12-28)
 - The user wants ~20-minute videos (videos were getting shorter). First step: Animal Fun compilation (Peekaboo + What Does It Eat + Farm, 22:31, loudness-normalised -16 LUFS, video stream-copied; Farm upscaled to 1440p). New videos should also be planned for ~20 min.
+
+## Data findings via Windsor.ai (2026-12-29, 28 days)
+- Ads ran only on older videos (Jobs 1,244 of 1,382 views from ads; Toys 728/824). The 4 newest videos have no ads.
+- Organic leaders: Action Words, Sea Animals, Body Parts, 238 Words, Vegetables. Longest watch: Story Time 6:04 avg, 238 Words 3:15, Fruits 2:41. Game formats (Peekaboo 41 s, Christmas Adventure 58 s, Farm 69 s) don't hold better than simple vocab.
+- Peekaboo: 71% at 10 s, 34% at 25 s, 18% at 49 s; relative retention 0.05–0.10 (bottom 10%).
+- Suggested from: Boppy Blocks (Good Bloo vs Bad Bloo stories), Mania Zone, Visualopedia (200 First Words), Monkey Junior. 0 views from YouTube Kids app.
+- Tool split: Windsor = analytics (free), Metricool = posting time/scheduling (YouTube not connected yet), vidIQ = keywords + title/thumbnail scores only.
+- Animal Fun compilation v2 (make_comp2.py): 8 s highlight montage, Farm first, Peekaboo last, no mid-video outros, 'Game 2/3' cards.
