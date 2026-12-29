@@ -180,3 +180,4 @@
 - Titles, descriptions, tags and hashtags must avoid every child-related word: kids, for kids, children, child, toddler(s), preschool, kindergarten, nursery, baby, little learners. Write "you", "English beginners", "learn English", topic words. Video CONTENT stays the same. Proposed new titles for old videos: docs/Tieu_de_moi_cho_video_cu.md (not applied; needs the user's yes).
 - The "Made for kids" audience setting is separate from the wording and stays on.
 - Monkey's Party final: 19:34, 1440p30, 12 chunks joined with loudnorm -15 LUFS.
+- (user, 2026-12-29) Confirmed: ALL later videos follow this wording rule. The user edited the old videos on YouTube themself.
