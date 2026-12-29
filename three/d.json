@@ -1,0 +1,1 @@
+{"jobs": [{"kind": "train", "args": [["monkey_call", "cow", "lion", "elephant"]], "dur": 8.4, "out": "demo_train.mp4"}]}

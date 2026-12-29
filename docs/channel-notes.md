@@ -171,3 +171,6 @@
 
 ## Monkey's Party, full version (28 friends, 19:30)
 - topics/animal_party_full.py + party_full_tl.py; render with render_chunks.py (12 resumable chunks, 2 at a time). Mini games rotate: feed / act / loud-whisper; roll call after 7, 14, 21 friends. Child voice says "chick" as "check" (adult too): cat used instead.
+- (user, 2026-12-29) Do NOT model Lulo in 3D (looked ugly). Mascot and animals stay the user's 2D art inside the 3D world, with movement: bounce on the beat (126 BPM), sway, squash and stretch, pose changes (toon() in three/party3d.js).
+- party3d.js trainScene = approved direction pending; render with cap3d.mjs job.json (about 1.25 s per 720p frame).
+- Main video "Monkey's Party" must include 3D scenes; the all-2D render was cancelled.
