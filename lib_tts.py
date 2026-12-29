@@ -35,3 +35,25 @@ def norm(t): return re.sub(r'[^a-z0-9 ]','',t.lower().replace('-',' ')).split()
 def heard(a):
     b=librosa.resample(a.astype(np.float32),orig_sr=SR,target_sr=16000); b=np.concatenate([np.zeros(4000,np.float32),b,np.zeros(8000,np.float32)])
     s,_=W().transcribe(b,language='en',beam_size=5); return ''.join(x.text for x in s).strip()
+
+# ---------- the channel's two roles (user's choice, 2026-12-29) ----------
+# adult = Kokoro af_heart (say()); kid = KittenTTS mini v0.8 "Kiki" (kid()). Both Apache 2.0.
+# (v0.1 of the same voice was slow and raspy: do not go back to it.)
+class _Kitten:
+    def __init__(s):
+        import onnxruntime as ort, os
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tts_models/kitten08')
+        s.s = ort.InferenceSession(d + '/kitten_tts_mini_v0_8.onnx'); s.v = np.load(d + '/voices.npz')
+        s.t = {l[0]: int(l[1:].split()[0]) for l in open(d + '/tokens.txt', encoding='utf8').read().split('\n') if len(l) > 2}
+    def say(s, txt, voice, speed):
+        ids = [0] + [s.t[c] for c in K().tokenizer.phonemize(txt, 'en-us') if c in s.t] + [10, 0]; st = s.v[voice]; r = min(len(txt), len(st) - 1)
+        return s.s.run(None, {'input_ids': np.array([ids], np.int64), 'style': st[r:r + 1], 'speed': np.array([speed], np.float32)})[0].astype(np.float32).ravel()
+_KT = None
+def level_voice(a, rms=.11):
+    act = a[np.abs(a) > .02]
+    return np.clip(a * rms / np.sqrt((act ** 2).mean()), -.98, .98).astype(np.float32) if len(act) else a
+def kid(text, speed=1.0, voice='expr-voice-5-f'):
+    """child voice, trimmed and levelled like the adult voice"""
+    global _KT
+    if _KT is None: _KT = _Kitten()
+    return level_voice(trim(_KT.say(text, voice, speed)))

@@ -143,4 +143,9 @@
 
 ## Free voices (2026-12-29)
 - User wants free, locally installable voices only (no paid vidIQ voiceover). Kokoro (Apache 2.0): 54 voices, 12 tested for English. KittenTTS mini (Apache 2.0): model from github.com/k2-fsa/sherpa-onnx releases, tag tts-models, kitten-mini-en-v0_1-fp16; run with class Kitten in voice_samples.py (sid 1,3,5,7 = female). Supertonic drops short words: rejected.
-- Labelled comparison: voice_samples.py then voice_samples_video.py -> out/So_sanh_giong_doc.mp4. Waiting for the user to pick.
+- Labelled comparison: voice_samples.py then voice_samples_video.py -> out/So_sanh_giong_doc.mp4. User picked no. 1 (Heart) for adults and no. 17 (Kitten D) for children.
+
+## Two voice roles (user's choice, 2026-12-29)
+- ADULT = Kokoro af_heart, lib_tts.say(). CHILD = KittenTTS mini **v0.8** voice "Kiki" (expr-voice-5-f), lib_tts.kid(), speed 1.0. Model kept in tts_models/kitten08 (copy it back when restoring).
+- User found the v0.1 child voice "a bit slow and raspy"; v0.8 is about twice as fast and cleaner. Single words: check with heard(); if an extra "s" is heard, use speed .9.
+- Demo: duo_demo.py (Lulo + little Monkey).
