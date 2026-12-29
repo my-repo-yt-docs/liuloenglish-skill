@@ -175,3 +175,8 @@
 - party3d.js trainScene = approved direction pending; render with cap3d.mjs job.json (about 1.25 s per 720p frame).
 - Main video "Monkey's Party" must include 3D scenes; the all-2D render was cancelled.
 - APPROVED 3D style (2026-12-29). party3d.js scenes: train, balloon, boat, cold (3D title + bushes), carousel (all friends around a cake). animal_party.py uses them through Clip3D / Walk3 / PCold3 / BigEnd3; bub3() puts the 2D speech bubble on the speaker's head (positions saved by cap3d.mjs). Order: python writes party_jobs.json, node cap3d.mjs party_jobs.json, then render_chunks.py.
+
+## Metadata wording (user, 2026-12-29)
+- Titles, descriptions, tags and hashtags must avoid every child-related word: kids, for kids, children, child, toddler(s), preschool, kindergarten, nursery, baby, little learners. Write "you", "English beginners", "learn English", topic words. Video CONTENT stays the same. Proposed new titles for old videos: docs/Tieu_de_moi_cho_video_cu.md (not applied; needs the user's yes).
+- The "Made for kids" audience setting is separate from the wording and stays on.
+- Monkey's Party final: 19:34, 1440p30, 12 chunks joined with loudnorm -15 LUFS.
