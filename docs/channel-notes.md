@@ -140,3 +140,7 @@
 
 - Title cards: frames drawn in Python (smooth pop-in + Lulo bob); ffmpeg zoompan on a still image jitters, do not use it.
 - 3 Animal Games thumbnail (thumb_comp2.py): three numbered tiles (cow MOO? / dog + bone / lion in bush BOO!), title top, 20+ MIN badge.
+
+## Free voices (2026-12-29)
+- User wants free, locally installable voices only (no paid vidIQ voiceover). Kokoro (Apache 2.0): 54 voices, 12 tested for English. KittenTTS mini (Apache 2.0): model from github.com/k2-fsa/sherpa-onnx releases, tag tts-models, kitten-mini-en-v0_1-fp16; run with class Kitten in voice_samples.py (sid 1,3,5,7 = female). Supertonic drops short words: rejected.
+- Labelled comparison: voice_samples.py then voice_samples_video.py -> out/So_sanh_giong_doc.mp4. Waiting for the user to pick.
