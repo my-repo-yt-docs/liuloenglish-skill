@@ -11,7 +11,24 @@ def vsound(k, long=False):
         for i in range(n): a = int(i * 1.05 * SR); q = p[:len(x) - a]; x[a:a + len(q)] += q; b = a + int(.16 * SR); q = p[:max(0, len(x) - b)] * .35; x[b:b + len(q)] += q
     elif k == 'rocket':
         d = 5.0 if long else 2.3; t = np.arange(int(d * SR)) / SR; r = np.random.default_rng(4).normal(size=len(t)); lo = np.convolve(r, np.ones(60) / 60, 'same') * 7; hi = (r - np.convolve(r, np.ones(5) / 5, 'same')) * .5; sw = np.sin(np.pi * np.clip(t / d, 0, 1)) ** .5; x = (lo * .75 + hi * (.25 + .5 * t / d) + .5 * np.sin(2 * np.pi * (55 + 40 * t / d) * t)) * sw
-    return x.astype(np.float32)
+    elif k == 'bicycle':
+        t = np.arange(int(.7 * SR)) / SR; q = (np.sin(2 * np.pi * 2350 * t) + .6 * np.sin(2 * np.pi * 3130 * t) + .3 * np.sin(2 * np.pi * 4700 * t)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 17 * t))) * np.exp(-t * 3.2); x = np.tile(q, 3 if long else 2)
+    elif k == 'car': q = LVE.samp('car_horn', 0, 3.4); a = int(np.argmax(np.abs(q) > .15 * np.abs(q).max())); q = q[a:a + int(1.6 * SR)]; x = np.concatenate([q, np.zeros(int(.1 * SR))])
+    elif k == 'bus':
+        t = np.arange(int(.42 * SR)) / SR; q = sum(np.tanh(2.2 * np.sin(2 * np.pi * f * t)) for f in (294, 370, 440)) * np.minimum(1, t / .02) * np.minimum(1, (.42 - t) / .05); g = np.zeros(int(.13 * SR)); x = np.concatenate([q, g, q, g] + ([q] if long else []))
+    elif k in ('motorcycle', 'tractor'):
+        d = 3.4 if long else 2.0; t = np.arange(int(d * SR)) / SR; rn = np.random.default_rng(7).normal(size=len(t)); nz = np.convolve(rn, np.ones(9) / 9, 'same'); env = np.minimum(1, t / .05) * np.minimum(1, (d - t) / .2)
+        if k == 'motorcycle': u = (t % (d / 2)) / (d / 2); f = 42 + 95 * np.sin(np.pi * u) ** 1.4; ph = np.cumsum(f) / SR; x = np.tanh(2.5 * (2 * (ph % 1) - 1 + .5 * (2 * ((ph * 2) % 1) - 1) + nz * .8 * (ph % 1 < .3))) * env
+        else: ph = (t * 6.6) % 1; x = (np.sin(2 * np.pi * 78 * t) * 1.2 + nz * 2.2 + .5 * np.sin(2 * np.pi * 156 * t)) * np.exp(-ph * 6.5) * env
+    elif k == 'police_car': x = LVE.siren(3.6 if long else 2.3, 620, 1450, 1.7)
+    elif k == 'ambulance': d = 3.6 if long else 2.4; t = np.arange(int(d * SR)) / SR; ph = 2 * np.pi * np.cumsum(np.where((t % 1.2) < .6, 960, 760)) / SR; x = (np.sin(ph) + .35 * np.sin(2 * ph) + .2 * np.sin(3 * ph)) * np.minimum(1, t / .03) * np.minimum(1, (d - t) / .15)
+    elif k == 'fire_truck': x = LVE.siren(4.0 if long else 2.6)
+    elif k in ('train', 'airplane'): x = LVE.sound(k, long)
+    elif k == 'boat':
+        t = np.arange(int(.85 * SR)) / SR; q = sum(np.sin(2 * np.pi * f * h * t) / h ** 1.2 for f in (174, 220, 261) for h in (1, 2, 3, 4)) * np.minimum(1, t / .06) * np.minimum(1, (.85 - t) / .14); g = np.zeros(int(.2 * SR)); x = np.concatenate([q, g, q] + ([g, q] if long else []))
+    elif k == 'helicopter': d = 3.6 if long else 2.2; t = np.arange(int(d * SR)) / SR; rn = np.random.default_rng(9).normal(size=len(t)); ph = (t * 11.5) % 1; x = (np.convolve(rn, np.ones(25) / 25, 'same') * 4 + .8 * np.sin(2 * np.pi * 95 * t)) * (np.exp(-ph * 5) + .12) * np.minimum(1, t / .15) * np.minimum(1, (d - t) / .25)
+    return np.asarray(x).astype(np.float32)
+HKF = json.load(open('three/hk.json'))
 from frames import IMG_FRAMES
 def word_frame(fr, kind, word, ci, cx, cy, fw, sc=1., alpha=1.):
     """user's frame with the word as large as possible; long names go on two lines"""
@@ -41,7 +58,7 @@ class MEgg(S3):
         q('guess', 'k', .1); tl.wait(.4); c0 = tl.t; s.tn = [c0 + j for j in range(3)]; [tl.clip(V(f'vn{j+1}'), at=x) for j, x in enumerate(s.tn)]; [fx(real('e_crack2', .35 + .1 * j, .5), x + .42) for j, x in enumerate(s.tn)]
         s.tp = tl.t = c0 + 3; fx(real('e_crack1', .6, 1.2), s.tp); fx(sfx_pop(), s.tp + .15, .7); fx(real('kids_woah', .3, 1.5, .4), s.tp + .3); fx(real('sparkle', .3), s.tp + .4)
         q('rev', 'a', .7); s.tc = tl.clip(snd, .05, kind='inst'); s.sd = len(snd) / SR; q('wow', 'k', .05); s.ts = q('say', 'a', .6, False); q('rep', 'k', .8, False); q('rep2', 'k', .9, False); s.te = tl.t; tl.wait(.45)
-        s.go('egg', dict(key=k, place=r['place'], cols=r['cols'], h=r['h'], snd=s.rel(s.th, s.th + s.hd), n=s.rel(*s.tn), pop=s.rel(s.tp)[0], calls=[s.rel(s.tc, s.tc + s.sd)], say=s.says()), f'egg_{k}')
+        s.go('egg2' if 'theme' in r else 'egg', dict(key=k, lift=.12 if r['place'] == 'cloud' else 0, place=r['place'], cols=r['cols'], h=r['h'], snd=s.rel(s.th, s.th + s.hd), n=s.rel(*s.tn), pop=s.rel(s.tp)[0], calls=[s.rel(s.tc, s.tc + s.sd)], say=s.says()), f'egg_{k}')
     def over(s, fr, T):
         cur = max([j for j, x in enumerate(s.tn) if T >= x], default=-1)
         if cur >= 0 and T < s.tp: blend(fr, scl(R.circle_spr(88, NUMCOL[cur * 3], str(cur + 1)), pop(T, s.tn[cur], .3)), 960, 165)
@@ -53,22 +70,32 @@ class MEgg(S3):
 class MRide(S3):
     def __init__(s, tl, r, i):
         super().__init__(tl); s.r, s.i = r, i; k = r['key']; L = r['lines']; s.bdy = -105 if k == 'ice_cream_truck' else 0; q = lambda a, ro, gap, b=True: s.line(f'{k}_{a}', ro, L[a], gap, b); tl.clip(sfx_whoosh(), at=tl.t, vol=.4, kind='sfx'); E = dict(key=k)
+        if r.get('mx') is not None and r['ride'] not in ('rideRocket', 'rideSea'): s.bdy = 0; E.update(theme=r['theme'], mx=r['mx'], hk=HKF.get(k + '_m', 1), **r['opt'])
         if r['ride'] == 'rideRocket':
             c0 = tl.t + .5; s.tn = [c0 + j for j in range(3)]; [tl.clip(V(v), at=x) for v, x in zip(('vn3', 'vn2', 'vn1'), s.tn)]; [tl.clip(sfx_tick(), at=x, vol=.6, kind='sfx') for x in s.tn]; s.tb = tl.t = c0 + 3; tl.clip(LI.level(vsound(k, True), .15), at=s.tb - .5, kind='sfx'); q('go', 'k', 0, False); tl.t = s.tb + 2.6; q('nope', 'k', 0); tl.wait(1.5); E['blast'] = s.rel(s.tb)[0]
         else:
-            s.tn = []; tl.clip(LI.level(vsound(k, True), .12), at=tl.t + .1, kind='inst'); tl.wait(1.1); q('go', 'k', 0); tl.wait(.55); q('nope', 'k', 0); q('nxt', 'a', .3); tl.wait(.35)
+            s.tn = []; tl.clip(LI.level(vsound(k, True), .12), at=tl.t + .1, kind='inst'); tl.wait(1.1); q('go', 'k', 0); tl.wait(.45); q('nope', 'k', 0); q('nxt', 'a', .25); tl.wait(.3)
         s.go(r['ride'], E, f'ride_{k}')
     def over(s, fr, T):
         for j, x in enumerate(s.tn):
             if x <= T < x + .95: blend(fr, scl(R.circle_spr(105, NUMCOL[j * 3], str(3 - j)), pop(T, x, .3)), 960, 180)
         if s.tn and s.tb <= T < s.tb + 1.5: blend(fr, scl(fword_spr('BLAST OFF!', 160, 1), back(min(1, (T - s.tb) / .3))), 960, 170)
+class MParade(S3):
+    def __init__(s, tl, rs, p, pg):
+        super().__init__(tl); s.rs = rs; tl.clip(real('p_horn', .3), at=tl.t + .05, kind='sfx'); s.line(p[0], p[1], p[2], .3); tl.wait(.3); s.ts = []
+        for r in rs: x = tl.clip(V(r['key'] + '_rep'), .1); s.ts.append(x); tl.clip(sfx_pop(), at=x, vol=.5, kind='sfx'); tl.t = max(tl.t, x + 1.25)
+        s.tg = s.line(*pg, .1); tl.clip(real('cheer_applause', .4, 2, .5), at=s.tg, kind='sfx'); tl.wait(.6); s.go('parade', dict(place=p[3], ks=[r['key'] for r in rs], t=s.rel(*s.ts), end=s.rel(s.tg)[0]), p[0])
+    def over(s, fr, T):
+        _, p = s.c.at(T - s.t0); C6 = [(211, 47, 47), (46, 125, 50), (57, 73, 171), (230, 81, 0), (0, 121, 107)]
+        for j, r in enumerate(s.rs):
+            if T >= s.ts[j]: x, y = p[2 + j]; blend(fr, scl(badge(r['word'], C6[j], 46), pop(T, s.ts[j], .3)), x * W, y * H)
 class MEnd(S3):
     def __init__(s, tl, T):
-        super().__init__(tl); tl.wait(.9); tl.clip(real('sparkle', .4), at=tl.t, kind='sfx'); s.a = s.line(*T.END[0], .2); tl.clip(real('cheer_applause', .4, 2.5, .6), at=s.a + .3, kind='sfx'); s.line(*T.END[1], .8); tl.wait(1.5); s.go('moonEnd', dict(key='rocket'), 'end')
+        super().__init__(tl); tl.wait(.9); tl.clip(real('sparkle', .4), at=tl.t, kind='sfx'); s.a = s.line(*T.END[0], .2); tl.clip(real('cheer_applause', .4, 2.5, .6), at=s.a + .3, kind='sfx'); [s.line(*q, .7) for q in T.END[1:]]; tl.wait(1.5); s.go('moonEnd', dict(key='rocket'), 'end')
     def over(s, fr, T):
         if T >= s.a: blend(fr, scl(fword_spr('HELLO, MOON!', 135, 4), back(min(1, (T - s.a) / .35))), 960, 130)
 def voices(T, vd='voice_moon'):
-    os.makedirs(vd, exist_ok=True); A = [*T.COLD, *T.END]; ro = {k: 'k' for k in ('guess', 'wow', 'rep', 'rep2', 'go', 'nope')}; nm = lambda z: ''.join(c for c in z.lower() if c.isalpha())
+    os.makedirs(vd, exist_ok=True); A = [*T.COLD, *T.END, *getattr(T, 'PG', []), *[p[:3] for p in getattr(T, 'PARADE', {}).values()]]; ro = {k: 'k' for k in ('guess', 'wow', 'rep', 'rep2', 'go', 'nope')}; nm = lambda z: ''.join(c for c in z.lower() if c.isalpha())
     for r in T.R3: A += [(f"{r['key']}_{a}", ro.get(a, 'a'), x) for a, x in r['lines'].items() if x]
     for j in range(3): R.VOICE[f'vn{j+1}'] = sf.read(f'voice_veh/vn{j+1}.wav')[0].astype(np.float32)
     for k, r, x in A:
@@ -80,14 +107,17 @@ def voices(T, vd='voice_moon'):
                 if nm(h) == nm(x): best = (a, h); break
             sf.write(f, best[0], 24000); print('OK ' if nm(best[1]) == nm(x) else 'CHECK', k, x, '|', best[1], flush=True)
         R.VOICE[k] = sf.read(f)[0].astype(np.float32)
-def build(T, out):
-    os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8); AP.JOBS.clear(); AP.DIR3 = 'three/moon/'
-    tl = TL(); tl.scenes.append(MCold(tl, T)); n = len(T.R3)
-    for i, r in enumerate(T.R3): tl.scenes.append(MEgg(tl, r, i, n, n)); tl.scenes.append(MRide(tl, r, i))
-    tl.scenes.append(MEnd(tl, T)); return tl
+def build(T, out=''):
+    full = hasattr(T, 'PARADE')
+    os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8); AP.JOBS.clear(); AP.DIR3 = 'three/moon_full/' if full else 'three/moon/'
+    tl = TL(); tl.chapters = [(0, 'To the Moon!')]; tl.scenes.append(MCold(tl, T)); n = len(T.R3)
+    for i, r in enumerate(T.R3):
+        if full and i in T.PARADE: tl.chapters.append((tl.t, 'Say them all!')); tl.scenes.append(MParade(tl, T.R3[i - 5:i], T.PARADE[i], T.PG[i // 5 - 1]))
+        tl.chapters.append((tl.t, r['word'])); tl.scenes.append(MEgg(tl, r, i, n, n)); tl.scenes.append(MRide(tl, r, i))
+    tl.chapters.append((tl.t, 'On the moon!')); tl.scenes.append(MEnd(tl, T)); return tl
 if __name__ == '__main__':
     T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T, out); R.CUR_T = E._M; mode = sys.argv[3]; h = int(os.environ.get('H3', 720)); print('duration', round(tl.t, 1), [(type(x).__name__, round(x.t0, 1)) for x in tl.scenes])
-    for j in AP.JOBS: j['out'] = j['out'].replace('party/', 'moon/')
-    if mode == 'jobs': json.dump(dict(tex='tex_moon', w=h * 16 // 9, h=h, jobs=AP.JOBS), open('three/moon_jobs.json', 'w')); sys.exit()
+    for j in AP.JOBS: j['out'] = j['out'].replace('party/', AP.DIR3[6:])
+    if mode == 'jobs': json.dump(dict(tex='tex_moon', w=h * 16 // 9, h=h, jobs=AP.JOBS), open(os.environ.get('JOBS', 'three/moon_jobs.json'), 'w')); sys.exit()
     if mode == 'prev': R.render(tl, out, [float(x) for x in sys.argv[4].split(',')]); sys.exit()
     R.mix(tl, out + '.wav', 31); R.render(tl, out); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-vf', 'scale=-2:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + '_720p.mp4'], check=True); print('ALLDONE')
