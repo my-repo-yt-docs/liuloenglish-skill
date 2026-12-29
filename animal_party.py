@@ -4,6 +4,7 @@ import eggs as E, render as R, lib_instr as LI
 from vehicles import *            # Sc (line/who), helpers from eggs
 from farm import animal, farm_bg
 from eat import sfx_rumble, sfx_chomp, sfx_buzz
+import lib_vehicle as LVE
 from peek import rock_spr, log_spr, water_spr
 from story2 import heart_spr
 from farm import bubble
@@ -143,7 +144,7 @@ class BigEnd(AS):
     def __init__(s, tl, T):
         super().__init__(tl); s.ks = [r['key'] for r in T.ROUNDS]; s.bg = farm_bg('party_room'); s.L_ = T.END; tl.clip(real('p_horn', .35), at=tl.t + .1, kind='sfx'); s.t = [s.line(*T.END[0], .5)]; tl.clip(real('cheer_applause', .4, 2.5, .6), at=tl.t, kind='sfx'); tl.wait(.4); s.td = tl.t; s.sn = []
         for r in [T.ROUNDS[j] for j in (0, 1, 2, 6, 14, 27)]: s.sn.append((tl.t, r['key'])); tl.clip(asound(r, 1.0, .17), at=tl.t, kind='inst'); tl.t += .95
-        tl.wait(.3); s.t.append(s.line(*T.END[1], .2)); s.dance = tl.t; tl.wait(4.0); s.t += [s.line(k, r, x, .3) for k, r, x in T.END[2:]]; tl.clip(real('high_cheer', .4, 2.5, .6), at=s.t[-1], kind='sfx'); tl.wait(1.6); s.t1 = tl.t
+        tl.wait(.3); s.t.append(s.line(*T.END[1], .2)); s.dance = tl.t; s.dn = 8.0; tl.wait(s.dn); s.t += [s.line(k, r, x, .3) for k, r, x in T.END[2:]]; tl.clip(real('high_cheer', .4, 2.5, .6), at=s.t[-1], kind='sfx'); tl.wait(1.6); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg; on = next((k for a, k in s.sn if a <= T < a + .95), None)
         for j, k in enumerate(s.ks):
@@ -165,6 +166,46 @@ class PEnd(AS):
             on = s.td + j * 1.15 <= T < s.td + (j + 1) * 1.15; friend(fr, k, T, 960 + (j - (n - 1) / 2) * 380, 700, 380 if not on else 420, abs(math.sin(T * 7 + j)) * (40 if on else 20), 4 * math.sin(T * 6 + j), (j * 40) % 180, j)
         blend(fr, sprite('PT_cake', 270), 960, 965); s.people(fr, t, T, 'party', dance=True); s.talk(fr, T, 480, 500)
         blend(fr, fword_spr('PARTY TIME!' if T < s.t[-1] else 'BYE-BYE!', 125, 3), 960, 190); confetti(fr, T - s.t0 - .2, 5, 960, 80); confetti(fr, T - s.t[1], 9, 960, 80)
+class Clip3D:
+    """frames (30 fps) and character head positions of a three.js scene rendered by three/cap3d.mjs"""
+    def __init__(s, f): s.f = f; s.cap = None; s.i = -1; s.img = None; s.pos = None
+    def at(s, t):
+        import json
+        if s.cap is None: s.cap = cv2.VideoCapture(s.f); s.n = int(s.cap.get(7)); s.pos = json.load(open(s.f + '.json'))
+        i = min(max(0, int(t * 30 + 1e-6)), s.n - 1)
+        if i != s.i:
+            if i < s.i or i > s.i + 40: s.cap.set(cv2.CAP_PROP_POS_FRAMES, i); s.i = i - 1
+            while s.i < i: ok, im = s.cap.read(); assert ok, s.f; s.i += 1
+            s.img = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
+        return s.img, s.pos[i]
+def bub3(s, fr, T, pos):
+    """2D speech bubble over the speaker's head in the 3D picture"""
+    l = s.who(T)
+    if not l: return
+    a = l[2] == 'a'; x, y = pos[0 if a else 1]; x *= W; y *= H; b = speech_bubble(l[3], (38, 166, 154) if a else (255, 112, 67), 40 if isinstance(s, PCold) else 50, tail='left' if a else 'right'); hw, hh = b.shape[1] / 2, b.shape[0] / 2
+    off = hw * .44; blend(fr, scl(b, pop(T, l[0], .25)), min(max(x + (off if a else -off), hw + 15), W - hw - 15), max(y - hh + 6, hh + (215 if isinstance(s, PCold) else 20)))
+JOBS = []; DIR3 = 'three/party/'
+def job(kind, args, dur, name): f = f'{DIR3}{name}.mp4'; JOBS.append(dict(kind=kind, args=args, dur=round(dur + .3, 2), out='party/' + name + '.mp4')); return Clip3D(f)
+class PCold3(PCold):
+    def __init__(s, tl, T): super().__init__(tl, T); s.c = job('cold', [s.ks, 0], s.t1 - s.t0, 'cold')
+    def draw(s, fr, t): im, p = s.c.at(t); fr[:] = im; bub3(s, fr, t + s.t0, p)
+class Walk3(Walk):
+    def __init__(s, tl, ks, bg, ln, i, q):
+        super().__init__(tl, ks, bg, ln); kind = ('train', 'balloon', 'boat')[q % 3]; new = ks[::-1][:3]; args = [['monkey_call'] + new, q % 4] + ([False] if kind == 'train' else []); s.c = job(kind, args, s.d, f'w{i:02d}')
+        if kind == 'train': tl.clip(LI.level(LVE.chug(18), .05), at=s.t0 + .1, kind='sfx'); tl.clip(LI.level(LVE.whistle(.6), .10), at=s.t0 + .1, kind='sfx')
+        elif kind == 'boat': tl.clip(real('splash', .35), at=s.t0 + .1, kind='sfx')
+        else: tl.clip(sfx_whoosh(.9), at=s.t0 + .2, vol=.4, kind='sfx')
+    def draw(s, fr, t): im, p = s.c.at(t); fr[:] = im; bub3(s, fr, t + s.t0, p)
+class BigEnd3(BigEnd):
+    def __init__(s, tl, T): super().__init__(tl, T); s.c = job('carousel', [s.ks], s.dn, 'carousel')
+    def draw(s, fr, t):
+        T = t + s.t0; u = T - s.dance
+        if 0 <= u < s.dn:
+            im, _ = s.c.at(u)
+            if u < .25 or u > s.dn - .25: super().draw(fr, t); a = min(1, u / .25, (s.dn - u) / .25); cv2.addWeighted(im, a, fr, 1 - a, 0, dst=fr)
+            else: fr[:] = im
+            blend(fr, scl(fword_spr('PARTY TIME!', 125, 3), 1 + .03 * math.sin(T * 13)), 960, 120)
+        else: super().draw(fr, t)
 def voices(T, vd='voice_party2'):
     os.makedirs(vd, exist_ok=True); A = [*T.COLD, *getattr(T, 'WALK', []), *T.END, ('boo', 'k', "Peekaboo!")]; A += [*getattr(T, 'GOOD', [])]; A += [*T.WALKS.values(), *[(k, 'k', x) for k, x in T.ROLL.values()]] if hasattr(T, 'WALKS') else []; ro = dict(do='k', big='k', low='k', guess='k', hello='k', rep='k', rep2='k', hungry='k', yum='k', wrong='k', right='k', come='k')
     for r in T.ROUNDS: A += [(f"{r['key']}_{a}", ro.get(a, 'a'), x) for a, x in r['lines'].items()]
@@ -184,15 +225,16 @@ def voices(T, vd='voice_party2'):
         if not os.path.exists(f): a = level_voice(say(x, .92)) if r == 'a' else kid(x, .92 if len(x) < 14 else 1.0); sf.write(f, a * (.42 if k.endswith('_low') else 1), 24000); hh = heard(a); nm = lambda z: ''.join(c for c in z.lower() if c.isalpha()); print('OK ' if nm(hh) == nm(x) else 'CHECK', k, r, x, '|', hh, flush=True)
         R.VOICE[k] = sf.read(f)[0].astype(np.float32)
 def build_full(T):
-    T_GOOD[:] = [x[2] for x in T.GOOD]; tl = TL(); tl.scenes.append(PCold(tl, T)); n = len(T.ROUNDS); ks = [r['key'] for r in T.ROUNDS]; tl.chapters = [(0, "Monkey's Party")]; cyc = ['rainbow', 'forest', 'meadow', 'beach', 'fence', 'jungle', 'farm']; last = 'rainbow'; c = 0
+    T_GOOD[:] = [x[2] for x in T.GOOD]; tl = TL(); JOBS.clear(); q3 = 0; tl.scenes.append(PCold3(tl, T)); n = len(T.ROUNDS); ks = [r['key'] for r in T.ROUNDS]; tl.chapters = [(0, "Monkey's Party")]; cyc = ['rainbow', 'forest', 'meadow', 'beach', 'fence', 'jungle', 'farm']; last = 'rainbow'; c = 0
     for i, r in enumerate(T.ROUNDS):
         if i:
             while cyc[c % 7] in (last, r['bg']): c += 1
             b = cyc[c % 7]; c += 1
             if i in T.ROLL: tl.chapters.append((tl.t, 'Hello, friends!')); tl.scenes.append(Roll(tl, T.ROUNDS[i - 7:i], {7: 'beach', 14: 'fence', 21: 'rainbow'}[i], T.ROLL[i]))
+            elif i % 2: tl.scenes.append(Walk3(tl, ks[:i], b, T.WALKS[i], i, q3)); q3 += 1
             else: tl.scenes.append(Walk(tl, ks[:i], b, T.WALKS[i]))
         tl.chapters.append((tl.t, r['word'])); tl.scenes.append(Friend(tl, r, i, n)); last = r['bg']
-    tl.chapters.append((tl.t, 'Party time!')); tl.scenes.append(BigEnd(tl, T)); return tl
+    tl.chapters.append((tl.t, 'Party time!')); tl.scenes.append(BigEnd3(tl, T)); return tl
 def build(T):
     os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T); load = lambda d, p: [SPR.__setitem__(p + f[:-4], load_rgba(f'assets/{d}/{f}')) for f in os.listdir('assets/' + d) if f.endswith('.png')]
     load('wild_hd', 'I_'); load('farm_hd', 'I_'); load('food_hd', 'F_'); load('party_hd', 'PT_'); SPR['I_monkey'] = SPR['I_monkey_call']; SPR['I_duck'] = SPR['I_duck_call']; SPR['I_cat'] = SPR['F_cat_eat']; SPR['P_rock'] = rock_spr(); SPR['P_log'] = log_spr(); SPR['P_water'] = water_spr(); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8)

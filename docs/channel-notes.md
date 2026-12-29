@@ -174,3 +174,4 @@
 - (user, 2026-12-29) Do NOT model Lulo in 3D (looked ugly). Mascot and animals stay the user's 2D art inside the 3D world, with movement: bounce on the beat (126 BPM), sway, squash and stretch, pose changes (toon() in three/party3d.js).
 - party3d.js trainScene = approved direction pending; render with cap3d.mjs job.json (about 1.25 s per 720p frame).
 - Main video "Monkey's Party" must include 3D scenes; the all-2D render was cancelled.
+- APPROVED 3D style (2026-12-29). party3d.js scenes: train, balloon, boat, cold (3D title + bushes), carousel (all friends around a cake). animal_party.py uses them through Clip3D / Walk3 / PCold3 / BigEnd3; bub3() puts the 2D speech bubble on the speaker's head (positions saved by cap3d.mjs). Order: python writes party_jobs.json, node cap3d.mjs party_jobs.json, then render_chunks.py.
