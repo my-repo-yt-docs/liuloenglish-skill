@@ -180,3 +180,11 @@
 - KEEP titles, descriptions and tags aimed at children (for kids, toddlers, preschool...). This replaces every earlier note that asked to leave such words out.
 - The "Made for kids" audience setting is separate from the wording. Claude never switches it on or off; the user decides (told on 2026-12-29 that YouTube requires it for content directed at children).
 - Monkey's Party final: 19:34, 1440p30, 12 chunks joined with loudnorm -15 LUFS.
+
+## Quality rule (user said the 3D looked broken, 2026-12-29)
+- Final 3D: render at 1920x1080 (never 900p), JPEG .98, intermediate crf 10-12. Final file: HEVC (libx265 crf ~25, hvc1), never x264 capped at 2.1 Mbps. Chain: render_master.py -> encode_hevc.sh. Send limit 400 MiB.
+- Lulo cut-outs are small (~400 px): use assets/lulo_hd (lulo_smooth.py). Textures need edge bleeding (no white dots).
+
+## Monkey's Trip to the Moon (vehicles video, demo 2026-12-29, waiting for approval)
+- Replaces the first vehicles demo. Monkey wants to go to the moon; opens eggs; each vehicle is fun but "can't go to the moon"; the rocket is last. moon.py + topics/moon_demo.py; 3D worlds in three/party3d.js: moonCold, egg (places town/beach/pad), rideTown, rideSea, rideRocket, moonEnd. Monkey sits INSIDE the vehicle (key_m textures; rocket_off = no flame).
+- All 15 vehicle pictures are in assets/vehicle_hd. Full order idea: bicycle, car, bus, motorcycle, tractor, ice cream truck, police car, ambulance, fire truck, train, boat, submarine, helicopter, airplane, rocket.

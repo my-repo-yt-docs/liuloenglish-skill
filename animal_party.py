@@ -176,15 +176,15 @@ class Clip3D:
         if i != s.i:
             if i < s.i or i > s.i + 40: s.cap.set(cv2.CAP_PROP_POS_FRAMES, i); s.i = i - 1
             while s.i < i: ok, im = s.cap.read(); assert ok, s.f; s.i += 1
-            s.img = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
+            s.img = im if im.shape[1] == W else cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
         return s.img, s.pos[i]
 def bub3(s, fr, T, pos):
     """2D speech bubble over the speaker's head in the 3D picture"""
     l = s.who(T)
-    if not l: return
-    a = l[2] == 'a'; x, y = pos[0 if a else 1]; x *= W; y *= H; b = speech_bubble(l[3], (38, 166, 154) if a else (255, 112, 67), 40 if isinstance(s, PCold) else 50, tail='left' if a else 'right'); hw, hh = b.shape[1] / 2, b.shape[0] / 2
+    if not l or (not l[4] and hasattr(s, 'rel')): return
+    a = l[2] == 'a'; x, y = pos[0 if a else 1]; x *= W; y = y * H + getattr(s, 'bdy', 0); b = speech_bubble(l[3], (38, 166, 154) if a else (255, 112, 67), 40 if isinstance(s, PCold) else 50, tail='left' if a else 'right'); hw, hh = b.shape[1] / 2, b.shape[0] / 2
     off = hw * .44; blend(fr, scl(b, pop(T, l[0], .25)), min(max(x + (off if a else -off), hw + 15), W - hw - 15), 350 if isinstance(s, PCold) else max(y - hh + 6, hh + 20))
-JOBS = []; DIR3 = 'three/party/'
+JOBS = []; DIR3 = 'three/party_hd/'
 def job(kind, args, dur, name): f = f'{DIR3}{name}.mp4'; JOBS.append(dict(kind=kind, args=args, dur=round(dur + .3, 2), out='party/' + name + '.mp4')); return Clip3D(f)
 class PCold3(PCold):
     def __init__(s, tl, T): super().__init__(tl, T); s.c = job('cold', [s.ks, 0], s.t1 - s.t0, 'cold')
@@ -237,7 +237,7 @@ def build_full(T):
     tl.chapters.append((tl.t, 'Party time!')); tl.scenes.append(BigEnd3(tl, T)); return tl
 def build(T):
     os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T); load = lambda d, p: [SPR.__setitem__(p + f[:-4], load_rgba(f'assets/{d}/{f}')) for f in os.listdir('assets/' + d) if f.endswith('.png')]
-    load('wild_hd', 'I_'); load('farm_hd', 'I_'); load('food_hd', 'F_'); load('party_hd', 'PT_'); SPR['I_monkey'] = SPR['I_monkey_call']; SPR['I_duck'] = SPR['I_duck_call']; SPR['I_cat'] = SPR['F_cat_eat']; SPR['P_rock'] = rock_spr(); SPR['P_log'] = log_spr(); SPR['P_water'] = water_spr(); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8)
+    load('wild_hd', 'I_'); load('farm_hd', 'I_'); load('food_hd', 'F_'); load('party_hd', 'PT_'); load('lulo_hd', 'L_'); SPR['I_monkey'] = SPR['I_monkey_call']; SPR['I_duck'] = SPR['I_duck_call']; SPR['I_cat'] = SPR['F_cat_eat']; SPR['P_rock'] = rock_spr(); SPR['P_log'] = log_spr(); SPR['P_water'] = water_spr(); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8)
     if hasattr(T, 'WALKS'): return build_full(T)
     tl = TL(); tl.scenes.append(PCold(tl, T)); n = len(T.ROUNDS); ks = [r['key'] for r in T.ROUNDS]
     for i, r in enumerate(T.ROUNDS):

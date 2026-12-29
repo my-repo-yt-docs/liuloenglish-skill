@@ -5,6 +5,6 @@ await p.setContent('<body style="margin:0"></body>'); await p.evaluate(([t, d, w
 const get = async t => Buffer.from((await p.evaluate(t => frame(t), t)).split(',')[1], 'base64');
 for (const j of job.jobs) { await p.evaluate(j => load(j.kind, ...j.args), j); await get(0); await p.waitForTimeout(700);
   if (j.prev) { for (const t of j.prev) fs.writeFileSync(`prev/${String(globalThis.PI_ = (globalThis.PI_ ?? -1) + 1).padStart(2, '0')}.jpg`, await get(t)); continue; }
-  if (fs.existsSync(j.out)) continue; const n = Math.round(j.dur * 30), ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', j.out + '.part.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
+  if (fs.existsSync(j.out)) continue; const n = Math.round(j.dur * 30), ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', '-pix_fmt', 'yuv420p', j.out + '.part.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
   const pos = []; for (let i = 0; i < n; i++) { const b = await get(i / 30); pos.push(await p.evaluate('pos()')); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); } fs.writeFileSync(j.out + '.json', JSON.stringify(pos)); ff.stdin.end(); await new Promise(r => ff.on('close', r)); fs.renameSync(j.out + '.part.mp4', j.out); console.log('JOB', j.out, n); }
 await b.close(); console.log('ALLJOBS');
