@@ -163,3 +163,4 @@
 - Demos: render at 720p (OUT_H=720 LULO_FPS=30). Final videos stay 1440p60.
 - Always use the newest frames: animal/vehicle sounds = party.call_bubble(); sentences and counters = party.badge(); speech = party.speech_bubble(). Do not use the old plain white pills (farm.bubble, pill_spr, pillc) in new videos.
 - (user, 2026-12-29) Future videos: MORE child voice. The child guesses, counts, greets, repeats the word twice, notices the hunger, praises; Lulo only sets up, names the word and corrects. Aim for the child to have about 2/3 of the speech.
+- Child voice says "Uh-oh!" badly (sounds like "E-O"): use "Oh no!".
