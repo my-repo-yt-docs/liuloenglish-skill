@@ -1,4 +1,5 @@
 # YouTube metadata cleanup: state on 2026-12-29 21:15 (Windsor free plan: 10 write actions a day, reset 15:00 Vietnam time)
+Texts ready to apply, in order: docs/metadata_queue.py (28 videos: 10 on day 1, 10 on day 2, 8 on day 3). The user approved on 2026-12-29.
 Account 290457, tool youtube_update_video_details. Never touch the audience setting. Keep titles the user already changed.
 DONE: tYh0PFzc67o EpLP2RxDu48 VSzAdo6s3hk p34kgbwcknc XcYJ--0pj10 oksQ5E-rOM4 FvTwVyvNqJc molx4NZc374 xL3tCsgXND8
 TODO title+description+tags: 5vrqBGltrb0 (New Year; drop "for Toddlers", "Made for toddlers...", #CountingForKids #ESLKids, toddler tags)
