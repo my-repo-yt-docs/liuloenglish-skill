@@ -376,7 +376,7 @@ import functools as _ft
 @_ft.lru_cache(maxsize=256)
 def call_bubble(txt, col=(255, 112, 67), size=92, seed=0, tail='left'):
     """animal / vehicle sound: speech bubble frame with big colourful letters"""
-    b = speech_bubble(txt, col, size, tail).copy(); f = fword_spr(txt, 200, seed); tw = b.shape[1] - 40 - 92; k = tw * 1.10 / f.shape[1]; f = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    b = speech_bubble(txt, col, size, tail).copy(); f = fword_spr(txt, 200, seed); tw = b.shape[1] - 40 - 92; k = min(tw * 1.10, b.shape[1] - 80) / f.shape[1]; f = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     bh = b.shape[0] - 46 - 40; y0, x0 = 10, 14; cv2.rectangle(b, (x0 + 36, y0 + 22), (x0 + b.shape[1] - 40 - 36, y0 + bh - 22), (246, 253, 255, 255), -1)
     if f.shape[0] > bh * .82: z = bh * .82 / f.shape[0]; f = cv2.resize(f, None, fx=z, fy=z, interpolation=cv2.INTER_AREA)
     y = int(y0 + bh / 2 - f.shape[0] / 2); x = int(x0 + (b.shape[1] - 40) / 2 - f.shape[1] / 2); a = f[..., 3:] / 255.; r = b[y:y + f.shape[0], x:x + f.shape[1]]; r[..., :3] = (r[..., :3] * (1 - a) + f[..., :3] * a).astype(np.uint8); return b

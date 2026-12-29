@@ -164,3 +164,10 @@
 - Always use the newest frames: animal/vehicle sounds = party.call_bubble(); sentences and counters = party.badge(); speech = party.speech_bubble(). Do not use the old plain white pills (farm.bubble, pill_spr, pillc) in new videos.
 - (user, 2026-12-29) Future videos: MORE child voice. The child guesses, counts, greets, repeats the word twice, notices the hunger, praises; Lulo only sets up, names the word and corrects. Aim for the child to have about 2/3 of the speech.
 - Child voice says "Uh-oh!" badly (sounds like "E-O"): use "Oh no!".
+
+## three.js 3D scenes (user, 2026-12-29: use them in future videos too)
+- Combine short 3D scenes with the 2D rounds: openings, reveals, transitions, rides, endings. Folder three/: scene.js (egg + car, animal train with the 2D animals as passengers, 3D Lulo with bouncing HELLO!), cap.mjs renders frame by frame in headless Chromium (software WebGL, about 1 s/frame at 720p), audio.py mixes the sound.
+- Setup: cd three; npm i three esbuild opentype.js@1.3.4; in three/examples/jsm/loaders/TTFLoader.js import 'opentype.js' instead of the CDN URL; link playwright from /opt/npm-tools/node_modules; npx esbuild scene.js --bundle --outfile=bundle.js --loader:.ttf=binary; node cap.mjs prev 1,2,3 or node cap.mjs full.
+
+## Monkey's Party, full version (28 friends, 19:30)
+- topics/animal_party_full.py + party_full_tl.py; render with render_chunks.py (12 resumable chunks, 2 at a time). Mini games rotate: feed / act / loud-whisper; roll call after 7, 14, 21 friends. Child voice says "chick" as "check" (adult too): cat used instead.

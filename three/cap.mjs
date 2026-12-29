@@ -1,0 +1,8 @@
+import { chromium } from 'playwright'; import fs from 'fs'; import { spawn } from 'child_process';
+const tx = {}; for (const f of fs.readdirSync('tex')) tx[f.slice(0, -4)] = 'data:image/png;base64,' + fs.readFileSync('tex/' + f).toString('base64');
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => m.type() == 'error' && console.log('CON', m.text().slice(0, 300)));
+await p.setContent('<body style="margin:0"></body>'); await p.evaluate(t => { window.TEX = t; }, tx); await p.addScriptTag({ path: 'bundle.js' }); await p.waitForFunction('window.READY'); await p.waitForTimeout(1500);
+const total = await p.evaluate('TOTAL'), get = async t => Buffer.from((await p.evaluate(t => frame(t), t)).split(',')[1], 'base64');
+if (process.argv[2] == 'prev') { await get(0); let i = 0; for (const t of process.argv[3].split(',')) { const q = Date.now(); fs.writeFileSync(`prev/${String(i++).padStart(2, '0')}.jpg`, await get(+t)); console.log(t, Date.now() - q, 'ms'); } }
+else { const F = 30, n = Math.floor(total * F), ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', 'three.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] }); for (let i = 0; i < n; i++) { if (!ff.stdin.write(await get(i / F))) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 == 0) console.log(i, '/', n); } ff.stdin.end(); await new Promise(r => ff.on('close', r)); console.log('DONE3D', total); }
+await b.close();
