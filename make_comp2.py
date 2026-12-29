@@ -28,12 +28,24 @@ def card(name, key, at, title, sub, voice, dur, lulo='excited'):
     v, _ = SRC[key]
     run(['-ss', str(at), '-i', v, '-frames:v', '1', '-vf', 'scale=1920:1080', f'{D}/{name}_bg.png'])
     bg = cv2.imread(f'{D}/{name}_bg.png'); bg = cv2.GaussianBlur(bg, (0, 0), 12); bg = cv2.addWeighted(bg, .55, np.zeros_like(bg), .45, 0)
-    fr = bg.copy()
-    blend(fr, fword_spr(title, 150, 1), 1060, 400)
-    blend(fr, fword_spr(sub, 110, 4), 1060, 600)
-    import glob; l = load_rgba(sorted(glob.glob(f'assets/lulo*/{lulo}.png'))[0]); k = 480 / l.shape[0]; l = cv2.resize(l, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-    blend(fr, l, 260, 760)
-    cv2.imwrite(f'{D}/{name}.png', fr)
+    import glob, math
+    l = load_rgba(sorted(glob.glob(f'assets/lulo*/{lulo}.png'))[0]); k = 420 / l.shape[0]; l = cv2.resize(l, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    t1, t2 = fword_spr(title, 150, 1), fword_spr(sub, 110, 4)
+    def sc(img, z): return cv2.resize(img, None, fx=z, fy=z, interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_LINEAR)
+    def back(u): u = min(max(u, 0), 1); c = 1.70158; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
+    nfr = int(dur * 60)
+    proc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1920x1080', '-r', '60', '-i', '-',
+                             '-vf', 'scale=2560:1440:flags=lanczos', '-an'] + VENC + [f'{D}/{name}_v.mp4'], stdin=subprocess.PIPE)
+    for f in range(nfr):
+        t = f / 60; fr = bg.copy()
+        z1 = max(back(t / .45), .01) * (1 + .025 * math.sin(t * 5)); z2 = max(back((t - .25) / .45), .01)
+        if t > 0: blend(fr, sc(t1, z1), 1150, 400)
+        if t > .25: blend(fr, sc(t2, z2), 1150, 600)
+        blend(fr, l, 230, 790 - abs(math.sin(t * 6)) * 22)
+        a = min(1, t / .2, (dur - t) / .2)                      # fade in/out
+        if a < 1: fr = (fr.astype(np.float32) * a).astype(np.uint8)
+        proc.stdin.write(fr.tobytes())
+    proc.stdin.close(); proc.wait()
     vo, sr = sf.read(voice); vo = vo.astype(np.float32)
     n = int(dur * 48000); out = np.zeros(n, np.float32)
     vo48 = np.interp(np.arange(0, len(vo), sr / 48000), np.arange(len(vo)), vo).astype(np.float32)
@@ -42,9 +54,12 @@ def card(name, key, at, title, sub, voice, dur, lulo='excited'):
     m = party_music(dur + 1); m48 = np.interp(np.arange(0, len(m), ASR / 48000), np.arange(len(m)), m)[:n]; out += m48 * .12
     fa = int(.25 * 48000); out[-fa:] *= np.linspace(1, 0, fa)
     sf.write(f'{D}/{name}.wav', np.clip(out, -1, 1), 48000)
-    run(['-loop', '1', '-framerate', '60', '-i', f'{D}/{name}.png', '-i', f'{D}/{name}.wav',
-         '-vf', f"scale=2560:1440:flags=lanczos,zoompan=z='1+0.0006*on':d=1:s=2560x1440:fps=60,fade=t=in:st=0:d=0.2,fade=t=out:st={dur - .2}:d=0.2",
-         '-t', str(dur)] + VENC + AENC + [f'{D}/{name}.mp4'])
+    run(['-i', f'{D}/{name}_v.mp4', '-i', f'{D}/{name}.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy'] + AENC + ['-shortest', f'{D}/{name}.mp4'])
+
+def concat_only(parts):
+    with open(f'{D}/list.txt', 'w') as f: f.write(''.join(f'file {p}.mp4\n' for p in parts))
+    run(['-f', 'concat', '-safe', '0', '-i', f'{D}/list.txt', '-c', 'copy', '-movflags', '+faststart', 'out/Animal_Fun_v2_1440p.tmp.mp4'])
+    os.replace('out/Animal_Fun_v2_1440p.tmp.mp4', 'out/Animal_Fun_v2_1440p.mp4')
 
 if __name__ == '__main__':
     parts = []

@@ -137,3 +137,6 @@
 - Suggested from: Boppy Blocks (Good Bloo vs Bad Bloo stories), Mania Zone, Visualopedia (200 First Words), Monkey Junior. 0 views from YouTube Kids app.
 - Tool split: Windsor = analytics (free), Metricool = posting time/scheduling (YouTube not connected yet), vidIQ = keywords + title/thumbnail scores only.
 - Animal Fun compilation v2 (make_comp2.py): 8 s highlight montage, Farm first, Peekaboo last, no mid-video outros, 'Game 2/3' cards.
+
+- Title cards: frames drawn in Python (smooth pop-in + Lulo bob); ffmpeg zoompan on a still image jitters, do not use it.
+- 3 Animal Games thumbnail (thumb_comp2.py): three numbered tiles (cow MOO? / dog + bone / lion in bush BOO!), title top, 20+ MIN badge.
