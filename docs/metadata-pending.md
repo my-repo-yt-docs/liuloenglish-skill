@@ -1,3 +1,3 @@
-# YouTube metadata: state on 2026-12-29 22:20
-The user changed his mind: titles, descriptions and tags stay aimed at CHILDREN. The cleanup is cancelled and its scheduled task deleted. Do not apply metadata_queue.py as it is.
-Originals: docs/metadata_original.py. 9 videos were changed by Claude (MINE); others were changed by the user. Waiting for his answer: restore the originals (10 Windsor writes a day, reset 15:00 Vietnam time)?
+# YouTube metadata: restore plan (user approved 2026-12-29 22:14)
+Put titles, descriptions and tags aimed at children back: python3 docs/restore_queue.py 0 10, then 10 10, 20 10, 30 3. Windsor.ai account 290457, youtube_update_video_details, 10 writes a day (reset 15:00 Vietnam time), one write per video. Do NOT use metadata_queue.py directly.
+DONE: (none yet)
