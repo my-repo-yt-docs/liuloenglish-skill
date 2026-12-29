@@ -7,3 +7,5 @@ pip install --break-system-packages kokoro-onnx faster-whisper librosa praat-par
 # torch CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
 # Spelling letters = letters_final_loud (old approved letters cut from Day 17 video; F,J,Q,W,Z generated)
 # Render: python3 render.py topics.day22 out/NAME ; review: python3 render_review.py out/NAME
+
+- Child voice: copy `tts_models/kitten08/` into the workspace (`/home/claude/liulo/tts_models/kitten08`); used by `lib_tts.kid()`. Needs `onnxruntime` and `kokoro-onnx`.

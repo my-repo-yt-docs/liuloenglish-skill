@@ -149,3 +149,4 @@
 - ADULT = Kokoro af_heart, lib_tts.say(). CHILD = KittenTTS mini **v0.8** voice "Kiki" (expr-voice-5-f), lib_tts.kid(), speed 1.0. Model kept in tts_models/kitten08 (copy it back when restoring).
 - User found the v0.1 child voice "a bit slow and raspy"; v0.8 is about twice as fast and cleaner. Single words: check with heard(); if an extra "s" is heard, use speed .9.
 - Demo: duo_demo.py (Lulo + little Monkey).
+- APPROVED by the user 2026-12-29 as the standard for all future videos: Lulo/adults = say() (no. 1), child characters = kid() (no. 17, v0.8). Dialogue format of duo_demo.py approved too.
