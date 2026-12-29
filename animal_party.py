@@ -183,7 +183,9 @@ def bub3(s, fr, T, pos):
     l = s.who(T)
     if not l or (not l[4] and hasattr(s, 'rel')): return
     a = l[2] == 'a'; x, y = pos[0 if a else 1]; x *= W; y = y * H + getattr(s, 'bdy', 0); b = speech_bubble(l[3], (38, 166, 154) if a else (255, 112, 67), 40 if isinstance(s, PCold) else 50, tail='left' if a else 'right'); hw, hh = b.shape[1] / 2, b.shape[0] / 2
-    off = hw * .44; blend(fr, scl(b, pop(T, l[0], .25)), min(max(x + (off if a else -off), hw + 15), W - hw - 15), 350 if isinstance(s, PCold) else max(y - hh + 6, hh + 20))
+    off = hw * .44; mr = W - 15
+    if getattr(s, 'avoid', 0) and not a and abs(pos[0][1] * H - (y - 60)) < 230 and pos[0][0] * W > x: mr = pos[0][0] * W - 150
+    blend(fr, scl(b, pop(T, l[0], .25)), min(max(x + (off if a else -off), hw + 15), mr - hw), 350 if isinstance(s, PCold) else max(y - hh + 6, hh + 20))
 JOBS = []; DIR3 = 'three/party_hd/'
 def job(kind, args, dur, name): f = f'{DIR3}{name}.mp4'; JOBS.append(dict(kind=kind, args=args, dur=round(dur + .3, 2), out='party/' + name + '.mp4')); return Clip3D(f)
 class PCold3(PCold):

@@ -30,16 +30,18 @@ def vsound(k, long=False):
     return np.asarray(x).astype(np.float32)
 HKF = json.load(open('three/hk.json'))
 from frames import IMG_FRAMES
+def tight(q):
+    y, x = np.where(q[..., 3] > 60); return q[y.min():y.max() + 1, x.min():x.max() + 1]
 def word_frame(fr, kind, word, ci, cx, cy, fw, sc=1., alpha=1.):
     """user's frame with the word as large as possible; long names go on two lines"""
     if fw * sc < 80 or alpha <= .01: return
-    f = SPR['FR_' + kind]; k = fw * sc / f.shape[1]; fs = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); blend(fr, fs, cx, cy, alpha)
-    x0, y0, x1, y1 = IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k * .92, (y1 - y0) * k * .86; mx = cx - fs.shape[1] / 2 + (x0 + x1) / 2 * k; my = cy - fs.shape[0] / 2 + (y0 + y1) / 2 * k; ws = word.split(); best = None
+    f = SPR['FR_' + kind]; k = fw * sc / f.shape[1]; fs = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); cy = max(cy, f.shape[0] * fw / f.shape[1] / 2 + 10); blend(fr, fs, cx, cy, alpha)
+    x0, y0, x1, y1 = IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k * 1.04, (y1 - y0) * k * .86; mx = cx - fs.shape[1] / 2 + (x0 + x1) / 2 * k; my = cy - fs.shape[0] / 2 + (y0 + y1) / 2 * k; ws = word.split(); best = None
     for n in range(1, min(2, len(ws)) + 1):
         for c in ([len(ws)] if n == 1 else range(1, len(ws))):
-            L = [' '.join(ws[:c])] + ([' '.join(ws[c:])] if n == 2 else []); S = [fword_spr(l, 200, ci + j * 3) for j, l in enumerate(L)]; z = min(bw / max(q.shape[1] for q in S), bh / (sum(q.shape[0] for q in S) * (.8 if n == 2 else 1)), 1.0)
+            L = [' '.join(ws[:c])] + ([' '.join(ws[c:])] if n == 2 else []); S = [tight(fword_spr(l, 200, ci + j * 3)) for j, l in enumerate(L)]; z = min(bw / max(q.shape[1] for q in S), bh / (sum(q.shape[0] for q in S) * (1.06 if n == 2 else 1)), 1.6)
             if best is None or z > best[0]: best = (z, S)
-    z, S = best; H_ = [q.shape[0] * z * (.78 if len(S) == 2 else 1) for q in S]; y = my - sum(H_) / 2
+    z, S = best; H_ = [q.shape[0] * z * (1.05 if len(S) == 2 else 1) for q in S]; y = my - sum(H_) / 2
     for q, h in zip(S, H_): blend(fr, cv2.resize(q, None, fx=z, fy=z, interpolation=cv2.INTER_AREA), mx, y + h / 2, alpha); y += h
 class S3(AS):
     """a three.js scene with 2D speech bubbles on top"""
@@ -65,11 +67,11 @@ class MEgg(S3):
         if s.tp <= T < s.tp + .7: blend(fr, scl(fword_spr('CRACK!', 150, 2), back(min(1, (T - s.tp) / .3))), 960, 170)
         c = s.th if T < s.tn[0] else s.tc; d = s.hd if T < s.tn[0] else s.sd
         if c <= T < c + d: blend(fr, rot(scl(call_bubble(s.r['call'], NUMCOL[(s.i * 4) % 10], min(120, 1150 // len(s.r['call'])), s.i), back(min(1, (T - c) / .3)) * (1 + .04 * math.sin(T * 14))), 3 * math.sin(T * 10), pivot_top=False), 1250, 300)
-        if s.ts <= T < s.te + .3: word_frame(fr, PFRAMES[(s.i * 2 + 1) % len(PFRAMES)], s.r['word'], s.i, 960, 195, 640, pop(T, s.ts), 1 if T < s.te else 1 - (T - s.te) / .3)
+        if s.ts <= T < s.te + .3: word_frame(fr, ('tv_red' if len(s.r['word']) <= 4 and s.i % 2 else ('notebook_pencil', 'wood_sign', 'chalkboard')[s.i % 3]), s.r['word'], s.i, 960, 195, 640, pop(T, s.ts), 1 if T < s.te else 1 - (T - s.te) / .3)
         blend(fr, badge(f'Egg {s.i + 1}/{s.tot}', (230, 81, 0), 44), 165, 72)
 class MRide(S3):
     def __init__(s, tl, r, i):
-        super().__init__(tl); s.r, s.i = r, i; k = r['key']; L = r['lines']; s.bdy = -105 if k == 'ice_cream_truck' else 0; q = lambda a, ro, gap, b=True: s.line(f'{k}_{a}', ro, L[a], gap, b); tl.clip(sfx_whoosh(), at=tl.t, vol=.4, kind='sfx'); E = dict(key=k)
+        super().__init__(tl); s.r, s.i = r, i; s.avoid = 1; k = r['key']; L = r['lines']; s.bdy = -105 if k == 'ice_cream_truck' else 0; q = lambda a, ro, gap, b=True: s.line(f'{k}_{a}', ro, L[a], gap, b); tl.clip(sfx_whoosh(), at=tl.t, vol=.4, kind='sfx'); E = dict(key=k)
         if r.get('mx') is not None and r['ride'] not in ('rideRocket', 'rideSea'): s.bdy = 0; E.update(theme=r['theme'], mx=r['mx'], hk=HKF.get(k + '_m', 1), **r['opt'])
         if r['ride'] == 'rideRocket':
             c0 = tl.t + .5; s.tn = [c0 + j for j in range(3)]; [tl.clip(V(v), at=x) for v, x in zip(('vn3', 'vn2', 'vn1'), s.tn)]; [tl.clip(sfx_tick(), at=x, vol=.6, kind='sfx') for x in s.tn]; s.tb = tl.t = c0 + 3; tl.clip(LI.level(vsound(k, True), .15), at=s.tb - .5, kind='sfx'); q('go', 'k', 0, False); tl.t = s.tb + 2.6; q('nope', 'k', 0); tl.wait(1.5); E['blast'] = s.rel(s.tb)[0]
