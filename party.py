@@ -370,3 +370,25 @@ if __name__ == '__main__':
         R.mix(tl, out + '.wav', 30); R.render(tl, out)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + '_1080p.mp4'], check=True)
         print('done')
+
+# ---------- newest label styles (2026-12-29): use these everywhere, never plain white pills ----------
+import functools as _ft
+@_ft.lru_cache(maxsize=256)
+def call_bubble(txt, col=(255, 112, 67), size=92, seed=0, tail='left'):
+    """animal / vehicle sound: speech bubble frame with big colourful letters"""
+    b = speech_bubble(txt, col, size, tail).copy(); f = fword_spr(txt, 200, seed); tw = b.shape[1] - 40 - 92; k = tw * 1.10 / f.shape[1]; f = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    bh = b.shape[0] - 46 - 40; y0, x0 = 10, 14; cv2.rectangle(b, (x0 + 36, y0 + 22), (x0 + b.shape[1] - 40 - 36, y0 + bh - 22), (246, 253, 255, 255), -1)
+    if f.shape[0] > bh * .82: z = bh * .82 / f.shape[0]; f = cv2.resize(f, None, fx=z, fy=z, interpolation=cv2.INTER_AREA)
+    y = int(y0 + bh / 2 - f.shape[0] / 2); x = int(x0 + (b.shape[1] - 40) / 2 - f.shape[1] / 2); a = f[..., 3:] / 255.; r = b[y:y + f.shape[0], x:x + f.shape[1]]; r[..., :3] = (r[..., :3] * (1 - a) + f[..., :3] * a).astype(np.uint8); return b
+@_ft.lru_cache(maxsize=256)
+def badge(txt, col=(46, 125, 50), size=56, icon=None):
+    """sentence / counter label: cream inside, thick colour border, white rim, soft shadow, optional picture on the left"""
+    S = 2; f = font(size * S); b = f.getbbox(txt); tw, th = b[2] - b[0], int(size * S * .95); ic = None; iw = 0
+    if icon: s = SPR[icon]; k = min(size * S * 1.45 / s.shape[0], size * S * 1.9 / s.shape[1]); ic = cv2.resize(s, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); iw = ic.shape[1] + int(size * .35 * S)
+    px, py, bw = int(size * .7 * S), int(size * .36 * S), int(max(5, size * .13) * S); w, h = tw + iw + 2 * px, th + 2 * py; m = 14 * S; rr = h // 2
+    im = Image.new('RGBA', (w + 2 * m, h + 2 * m), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle([m, m + 7 * S, m + w, m + h + 7 * S], rr, fill=(40, 25, 20, 110)); im = im.filter(ImageFilter.GaussianBlur(4 * S)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([m - 4 * S, m - 4 * S, m + w + 4 * S, m + h + 4 * S], rr + 4 * S, fill=(255, 255, 255)); d.rounded_rectangle([m, m, m + w, m + h], rr, fill=col); d.rounded_rectangle([m + bw, m + bw, m + w - bw, m + h - bw], rr - bw, fill=(255, 253, 240))
+    d.text((m + px + iw + tw / 2, m + h / 2), txt, font=f, fill=col, anchor='mm'); o = pil2rgba(im).copy()
+    if ic is not None:
+        y, x = int(m + h / 2 - ic.shape[0] / 2), m + px; a = ic[..., 3:] / 255.; r = o[y:y + ic.shape[0], x:x + ic.shape[1]]; r[..., :3] = (r[..., :3] * (1 - a) + ic[..., :3] * a).astype(np.uint8)
+    return cv2.resize(o, None, fx=1 / S, fy=1 / S, interpolation=cv2.INTER_AREA)

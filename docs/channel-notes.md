@@ -158,3 +158,7 @@
 ## Monkey's Party - story version of the compilation (demo 2026-12-29, waiting for approval)
 - User asked to remake the compilation as ONE story instead of joining 3 videos. animal_party.py + topics/animal_party.py: Monkey's friends are hiding; each friend = listen -> count 1-2-3 -> peekaboo -> say the word -> wrong food, right food -> balloon, joins the parade (Walk scene grows); biggest friend is last; ends with the party.
 - "Cow!" alone in the child voice is heard as "Ciao": use "A cow!".
+
+## Demo and label rules (user, 2026-12-29)
+- Demos: render at 720p (OUT_H=720 LULO_FPS=30). Final videos stay 1440p60.
+- Always use the newest frames: animal/vehicle sounds = party.call_bubble(); sentences and counters = party.badge(); speech = party.speech_bubble(). Do not use the old plain white pills (farm.bubble, pill_spr, pillc) in new videos.

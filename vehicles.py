@@ -2,6 +2,7 @@
 import sys, os, math, subprocess, importlib, functools, numpy as np, cv2, soundfile as sf
 import eggs as E, render as R, lib_instr as LI, lib_vehicle as LV
 from eggs import *
+from party import badge, call_bubble
 from lib_tts import say, kid, level_voice, heard
 EYV = 560                      # egg centre: it stands on the pavement (y ~ 780)
 # ---------- drawn city street ----------
@@ -84,7 +85,7 @@ class Cold(Sc):
         for j in range(3): blend(fr, rot(scl(vegg((1, 0, 2)[j]), (.72, .95, .72)[j]), 8 * math.sin(T * 6 + j * 2), pivot_top=False), 960 + (j - 1) * 235, 590 + (0 if j == 1 else 45) - abs(math.sin(T * 3 + j)) * 22)
         s.cast(fr, t, T, 'excited' if T < s.t[1] else 'cheer')
         blend(fr, rot(fword_spr('SURPRISE EGGS!', 135, 1), 1.5 * math.sin(T * 2), pivot_top=False), 960, 130)
-        blend(fr, pillc('Vehicles', (25, 118, 210), 60), 1690, 130)
+        blend(fr, badge('Vehicles', (25, 118, 210), 56), 1690, 130)
         if T >= s.t[1]:                       # the wish: a thought picture of the fire truck passes on the road
             u = T - s.t[1]; x = 2300 - 620 * u
             if x > -400: v, o = alive(item('fire_truck', 225), T, .02, 6); blend(fr, v, x, 955 + o); puffs(fr, T, x + 170, 1035)
@@ -129,7 +130,7 @@ class VRound(Sc):
             l = s.who(T)
             if l and l[2] == 'k':
                 b = speech_bubble(l[3], (255, 112, 67), 46, tail='left'); blend(fr, scl(b, pop(T, l[0], .25)), min(max(x + 330, b.shape[1] / 2 + 20), W - b.shape[1] / 2 - 20), 560 if sky else 400)
-        blend(fr, pill_spr(f'Egg {s.i + 1}/{s.n}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)), 160, 70); zoom_punch(fr, T - s.tc, .05)
+        blend(fr, badge(f'Egg {s.i + 1}/{s.n}', (230, 81, 0), 44), 165, 72); zoom_punch(fr, T - s.tc, .05)
 class End(Sc):
     def __init__(s, tl, T):
         super().__init__(tl); s.ks = [r['key'] for r in T.ROUNDS]; s.t = [s.line(k, r, x, .4, False) for k, r, x in T.END]; tl.clip(real('cheer_applause', .4, 2.5, .6), at=s.t[1], kind='sfx'); tl.wait(1.5); s.t1 = tl.t
@@ -152,10 +153,11 @@ def build(T):
     for f in os.listdir('assets/vehicle_hd'): SPR['I_' + f[:-4]] = load_rgba('assets/vehicle_hd/' + f)
     for fn in (egg_halves, egg_cracked, vegg): getattr(fn, 'cache_clear', lambda: 0)()
     tl = TL(); tl.scenes.append(Cold(tl, T)); [tl.scenes.append(VRound(tl, r, i, len(T.ROUNDS))) for i, r in enumerate(T.ROUNDS)]; tl.scenes.append(End(tl, T)); return tl
+HOUT = int(os.environ.get('OUT_H', 1440))        # demos: OUT_H=720 LULO_FPS=30
 if __name__ == '__main__':
     T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T); R.CUR_T = E._M; print('duration', round(tl.t, 1), [(type(x).__name__, round(x.t0, 1)) for x in tl.scenes])
     x = tl.scenes[1]; print({k: round(v, 1) for k, v in vars(x).items() if isinstance(v, float)})
     if len(sys.argv) > 3:
         R.render(tl, out, [float(x) for x in sys.argv[4].split(',')]) if sys.argv[4] != 'auto' else R.render(tl, out, [z for c in tl.scenes for z in ([c.t0 + 1, c.t[1] + 1.2] if not isinstance(c, VRound) else [c.tg + .6, c.tn[1] + .6, c.tw + .5, c.tsay + 1, c.td + c.dd * .5])]); sys.exit()
     R.mix(tl, out + '.wav', 31); R.render(tl, out)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-vf', 'scale=2560:1440:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-maxrate', '7500k', '-bufsize', '15000k', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + '_1440p.mp4'], check=True); print('ALLDONE')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-vf', 'scale=-2:%d:flags=lanczos' % HOUT, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-maxrate', '7500k', '-bufsize', '15000k', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + f'_{HOUT}p.mp4'], check=True); print('ALLDONE')

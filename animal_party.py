@@ -13,7 +13,7 @@ def friend(fr, k, T, x, y, h, hop=0, ang=0, balloon=None, phase=0):
         bx, by = x + h * .42 + 8 * math.sin(T * 2 + phase), y - h * .72 - hop + 6 * math.sin(T * 2.6 + phase); cv2.line(fr, (int(bx), int(by + 50)), (int(x + h * .30), int(y - hop)), (245, 245, 245), 3, cv2.LINE_AA)
         b = hue_shift(sprite('PT_balloon', h * .42), balloon) if balloon else sprite('PT_balloon', h * .42); blend(fr, b, bx, by)
     s, o = alive(item(k, h), T, .025, 2.4, phase); blend(fr, rot(s, ang, pivot_top=False) if ang else s, x, y + o - hop)
-from party import hue_shift
+from party import hue_shift, call_bubble, badge
 class AS(Sc):
     LX, LY, MX, MY = 225, 770, 1660, 800
     def people(s, fr, t, T, look, dance=False):
@@ -55,7 +55,7 @@ class Friend(AS):
             p = sprite(r['spot'], 400); py = 800; u = ease((T - s.ta) / .5); a = item(key, h); a = scl(a, min(1, .86 * p.shape[1] / a.shape[1])).copy(); top = 625 - 125 * u + 8 * math.sin(T * 6); y = top + a.shape[0] / 2; cut = int(930 - top)
             if cut < a.shape[0]: a[max(cut, 0):, :, 3] = 0
             a[..., :3] = (70, 40, 60); blend(fr, a, AX, y); blend(fr, rot(p, shake, pivot_top=False) if shake else p, AX, py)
-            blend(fr, text_spr('?', 170, color=(255, 214, 0), sw=12), AX + 330, 470 + 10 * math.sin(T * 3), 1 if T < s.tn[0] else 0)
+            blend(fr, text_spr('?', 170, color=(255, 214, 0), sw=12), AX + 330, 470 + 10 * math.sin(T * 3), 1 if T < s.tn[0] and not calling else 0)
         else:
             e = T - s.tb; u = back(min(1, e / .45)); hop = 130 * math.sin(math.pi * min(1, e / .45)); sunburst(fr, e, AX, AY - 60)
             if e < .5: blend(fr, sprite(r['spot'], 400), AX, 800 + 300 * ease(e / .5), 1 - e / .5)
@@ -78,14 +78,14 @@ class Friend(AS):
                 for j in range(5): ph = (T * .8 + j / 5) % 1; blend(fr, heart_spr(40 + 24 * ph), AX - 240 + j * 120, 470 - ph * 150, 1 - ph)
         look = 'excited' if T < s.th else 'think' if T < s.tn[0] else 'excited' if T < s.tb else 'wow' if T < s.thl else 'cheer' if T < s.thu else 'worried' if T < s.tw and 'L_worried' in SPR else 'shock2' if s.twx <= T < s.tno else 'hi' if T < s.tea else 'love' if T < s.tco and 'L_love' in SPR else 'thumbs_up'
         s.people(fr, t, T, look); s.talk(fr, T)
-        if calling: blend(fr, bubble(r['call'], 84), AX + 330, 440 + 6 * math.sin(T * 9))
+        if calling: t0 = s.tc2 if T >= s.tc2 else s.th; blend(fr, rot(scl(call_bubble(r['call'], NUMCOL[(s.i * 4) % 10], 125, s.i), back(min(1, (T - t0) / .3)) * (1 + .04 * math.sin(T * 14))), 3 * math.sin(T * 10), pivot_top=False), AX + 385, 370)
         cur = max([j for j, x in enumerate(s.tn) if T >= x], default=-1)
         if cur >= 0 and T < s.tb: blend(fr, scl(R.circle_spr(85, NUMCOL[cur * 3], str(cur + 1)), pop(T, s.tn[cur], .3)), AX, 200)
         if s.tb <= T < s.tb + 1.1: blend(fr, scl(fword_spr('PEEKABOO!', 150, 2), back(min(1, (T - s.tb) / .3))), AX, 180)
         if s.ts <= T < s.thu + .3: party_frame(fr, PFRAMES[(s.i * 2 + 1) % len(PFRAMES)], r['word'], 'blank', s.i, AX, 215, 640, pop(T, s.ts), 1 if T < s.thu else 1 - (T - s.thu) / .3)
         if s.tno <= T < s.ty + 1.3:
-            c = pillc(f"The {r['word'].lower()} eats {r['eats']}!", (46, 125, 50), 60); blend(fr, c, AX, 130 if T >= s.tno else 0)
-        blend(fr, pill_spr(f'Friends {s.i + (T >= s.tco)}/{s.n}', 44, bg=(255, 241, 118, 245), fg=(170, 30, 30)), 185, 70); zoom_punch(fr, T - s.tb, .05)
+            c = badge(f"The {r['word'].lower()} eats {r['eats']}!", (46, 125, 50), 62, 'F_' + r['food']); blend(fr, scl(c, pop(T, s.tno, .3)), AX, 130)
+        blend(fr, scl(badge(f'Friends {s.i + (T >= s.tco)}/{s.n}', (230, 81, 0), 44), 1 + .18 * max(0, 1 - abs(T - s.tco - .25) / .25)), 200, 72); zoom_punch(fr, T - s.tb, .05)
 class Walk(AS):
     """the parade grows: Monkey leads, every friend found so far follows"""
     def __init__(s, tl, ks, bg, ln):
@@ -123,10 +123,11 @@ def build(T):
         if i: tl.scenes.append(Walk(tl, ks[:i], ['', 'rainbow', 'forest', 'meadow'][i % 4 or 3], T.WALK[(i - 1) % len(T.WALK)]))
         tl.scenes.append(Friend(tl, r, i, n))
     tl.scenes.append(PEnd(tl, T)); return tl
+HOUT = int(os.environ.get('OUT_H', 1440))        # demos: OUT_H=720 LULO_FPS=30
 if __name__ == '__main__':
     T = importlib.import_module(sys.argv[1]); out = sys.argv[2]; tl = build(T); R.CUR_T = E._M; print('duration', round(tl.t, 1), [(type(x).__name__, round(x.t0, 1)) for x in tl.scenes])
     if len(sys.argv) > 3:
         ts = [float(x) for x in sys.argv[4].split(',')] if sys.argv[4] != 'auto' else [z for c in tl.scenes for z in ([c.tg + .6, c.tb + .6, c.thl + .7, c.ts + 1, c.tw + .7, c.tno + .8, c.tea + .5, c.tco + .7] if isinstance(c, Friend) else [c.t0 + 1.9] if isinstance(c, Walk) else [x + 1 for x in c.t])]
         R.render(tl, out, ts); sys.exit()
     R.mix(tl, out + '.wav', 31); R.render(tl, out)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-vf', 'scale=2560:1440:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-maxrate', '7500k', '-bufsize', '15000k', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + '_1440p.mp4'], check=True); print('ALLDONE')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.video.mp4', '-i', out + '.wav', '-vf', 'scale=-2:%d:flags=lanczos' % HOUT, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-maxrate', '7500k', '-bufsize', '15000k', '-c:a', 'aac', '-b:a', '192k', '-shortest', out + f'_{HOUT}p.mp4'], check=True); print('ALLDONE')
