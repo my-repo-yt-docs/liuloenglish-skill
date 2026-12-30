@@ -53,19 +53,35 @@ class S3(AS):
 class MCold(S3):
     def __init__(s, tl, T):
         super().__init__(tl); tl.clip(real('p_horn', .3), at=.05, kind='sfx'); [s.line(k, r, x, .25) for k, r, x in T.COLD]; tl.wait(.4); s.go('moonCold', dict(say=s.says()), 'cold')
+class MTease(S3):
+    """0-3 s: the launch itself (footage of ride_rocket) + the wish, so the goal is clear at once"""
+    def __init__(s, tl, T, off=3.55, d=3.3):
+        super().__init__(tl); s.off = off; s.c = AP.Clip3D('three/moon_full/ride_rocket.mp4'); tl.clip(LI.level(vsound('rocket', True), .13), at=0, kind='sfx'); tl.clip(real('p_horn', .3), at=.02, kind='sfx'); tl.t = .35; s.line('m0', 'k', T.COLD[0][2], 0, False); tl.t = max(tl.t, d); s.t1 = tl.t
+    def draw(s, fr, t):
+        im, _ = s.c.at(t + s.off); fr[:] = im
+        blend(fr, scl(fword_spr('TO THE MOON!', 130, 1), min(1, .75 + t * 1.6)), 1230, 985)
 class MEgg(S3):
     def __init__(s, tl, r, i, n, tot):
         super().__init__(tl); s.r, s.i, s.n, s.tot = r, i, n, tot; k = r['key']; L = r['lines']; q = lambda a, ro, gap, b=True: s.line(f'{k}_{a}', ro, L[a], gap, b); fx = lambda a, at, v=1: tl.clip(a, at=at, vol=v, kind='sfx')
-        [fx(real('e_boing1', g), s.t0 + d) for d, g in ((.38, .5), (.78, .3), (.96, .2))]; tl.wait(1.0); q('ask', 'a', .1); snd = LI.level(vsound(k)); hint = LI.muffled(vsound(k), times=1); s.th = tl.clip(hint, .2, kind='inst'); s.hd = len(hint) / SR
-        q('guess', 'k', .1); tl.wait(.4); c0 = tl.t; s.tn = [c0 + j for j in range(3)]; [tl.clip(V(f'vn{j+1}'), at=x) for j, x in enumerate(s.tn)]; [fx(real('e_crack2', .35 + .1 * j, .5), x + .42) for j, x in enumerate(s.tn)]
+        s.fast = f = r.get('fast', 0)
+        [fx(real('e_boing1', g), s.t0 + d) for d, g in ((.38, .5), (.78, .3), (.96, .2))]
+        if f == 1: s.quick(tl, r, q, fx, k); s.finish(r, k); return
+        tl.wait(.55 if f else 1.0); q('ask', 'a', .1); snd = LI.level(vsound(k)); hint = LI.muffled(vsound(k), times=1); s.th = tl.clip(hint, .2, kind='inst'); s.hd = len(hint) / SR
+        q('guess', 'k', .1); tl.wait(.1 if f else .4); c0 = tl.t; s.tn = [c0 + j for j in range(3)]; [tl.clip(V(f'vn{j+1}'), at=x) for j, x in enumerate(s.tn)]; [fx(real('e_crack2', .35 + .1 * j, .5), x + .42) for j, x in enumerate(s.tn)]
         s.tp = tl.t = c0 + 3; fx(real('e_crack1', .6, 1.2), s.tp); fx(sfx_pop(), s.tp + .15, .7); fx(real('kids_woah', .3, 1.5, .4), s.tp + .3); fx(real('sparkle', .3), s.tp + .4)
-        q('rev', 'a', .7); s.tc = tl.clip(snd, .05, kind='inst'); s.sd = len(snd) / SR; q('wow', 'k', .05); s.ts = q('say', 'a', .6, False); q('rep', 'k', .8, False); q('rep2', 'k', .9, False); s.te = tl.t; tl.wait(.45)
+        q('rev', 'a', .7); s.tc = tl.clip(snd, .05, kind='inst'); s.sd = len(snd) / SR; q('wow', 'k', .05); s.ts = q('say', 'a', .35 if f else .6, False); q('rep', 'k', .5 if f else .8, False); q('rep2', 'k', .5 if f else .9, False); s.te = tl.t; tl.wait(.45); s.finish(r, k)
+    def quick(s, tl, r, q, fx, k):
+        """first egg: opens about 3 s after it lands, no counting"""
+        tl.wait(.4); q('ask', 'a', 0); hint = LI.muffled(LI.level(vsound(k)), times=1)[:int(1.15 * SR)]; s.th = tl.clip(hint, .02, kind='inst'); s.hd = len(hint) / SR; s.tn = [s.th - .25 + .4 * j for j in range(3)]; [fx(real('e_crack2', .35 + .1 * j, .4), x + .42) for j, x in enumerate(s.tn)]
+        s.tp = tl.t = s.th + 1.2; fx(real('e_crack1', .6, 1.2), s.tp); fx(sfx_pop(), s.tp + .15, .7); fx(real('kids_woah', .3, 1.5, .4), s.tp + .2); fx(real('sparkle', .3), s.tp + .3); snd = LI.level(vsound(k))
+        q('rev', 'a', .4); s.tc = tl.clip(snd, .02, kind='inst'); s.sd = len(snd) / SR; q('wow', 'k', .02); s.ts = q('say', 'a', .3, False); q('rep', 'k', .45, False); q('rep2', 'k', .4, False); s.te = tl.t; tl.wait(.3)
+    def finish(s, r, k):
         s.go('egg2' if 'theme' in r else 'egg', dict(key=k, lift=.12 if r['place'] == 'cloud' else 0, place=r['place'], cols=r['cols'], h=r['h'], snd=s.rel(s.th, s.th + s.hd), n=s.rel(*s.tn), pop=s.rel(s.tp)[0], calls=[s.rel(s.tc, s.tc + s.sd)], say=s.says()), f'egg_{k}')
     def over(s, fr, T):
         cur = max([j for j, x in enumerate(s.tn) if T >= x], default=-1)
-        if cur >= 0 and T < s.tp: blend(fr, scl(R.circle_spr(88, NUMCOL[cur * 3], str(cur + 1)), pop(T, s.tn[cur], .3)), 960, 165)
+        if cur >= 0 and T < s.tp and s.fast != 1: blend(fr, scl(R.circle_spr(88, NUMCOL[cur * 3], str(cur + 1)), pop(T, s.tn[cur], .3)), 960, 165)
         if s.tp <= T < s.tp + .7: blend(fr, scl(fword_spr('CRACK!', 150, 2), back(min(1, (T - s.tp) / .3))), 960, 170)
-        c = s.th if T < s.tn[0] else s.tc; d = s.hd if T < s.tn[0] else s.sd
+        e0 = T < (s.tp if s.fast == 1 else s.tn[0]); c = s.th if e0 else s.tc; d = s.hd if e0 else s.sd
         if c <= T < c + d: blend(fr, rot(scl(call_bubble(s.r['call'], NUMCOL[(s.i * 4) % 10], min(120, 1150 // len(s.r['call'])), s.i), back(min(1, (T - c) / .3)) * (1 + .04 * math.sin(T * 14))), 3 * math.sin(T * 10), pivot_top=False), 1250, 300)
         if s.ts <= T < s.te + .3: word_frame(fr, ('tv_red' if len(s.r['word']) <= 4 and s.i % 2 else ('notebook_pencil', 'wood_sign', 'chalkboard')[s.i % 3]), s.r['word'], s.i, 960, 195, 640, pop(T, s.ts), 1 if T < s.te else 1 - (T - s.te) / .3)
         blend(fr, badge(f'Egg {s.i + 1}/{s.tot}', (230, 81, 0), 44), 165, 72)
@@ -113,7 +129,7 @@ def voices(T, vd='voice_moon'):
 def build(T, out=''):
     full = hasattr(T, 'PARADE')
     os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8); AP.JOBS.clear(); AP.DIR3 = 'three/moon_full/' if full else 'three/moon/'
-    tl = TL(); tl.chapters = [(0, 'To the Moon!')]; tl.scenes.append(MCold(tl, T)); n = len(T.R3)
+    tl = TL(); tl.chapters = [(0, 'To the Moon!')]; tl.scenes.append((MTease if full else MCold)(tl, T)); n = len(T.R3)
     for i, r in enumerate(T.R3):
         if full and i in T.PARADE: tl.chapters.append((tl.t, 'Say them all!')); tl.scenes.append(MParade(tl, T.R3[i - 5:i], T.PARADE[i], T.PG[i // 5 - 1]))
         tl.chapters.append((tl.t, r['word'])); tl.scenes.append(MEgg(tl, r, i, n, n)); tl.scenes.append(MRide(tl, r, i))

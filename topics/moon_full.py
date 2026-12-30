@@ -6,7 +6,7 @@ def V(key, word, place, ride, call, ask, guess, wow, rep2, go, nope, nxt, h=3.0,
     i = _n[0]; _n[0] += 1; w = word.lower(); a = art or ('an' if w[0] in 'aeiou' else 'a')
     return dict(key=key, word=word, place=place, ride=ride[0], theme=ride[1] if len(ride) > 1 else None, call=call, cols=CC[i % 6], h=h, mx=mx, opt=o, lines=dict(ask=ask, guess=guess, rev=f"It's {a} {w}!", wow=wow, say=f"Say it with me... {w}!", rep=f"{word.capitalize()}!", rep2=rep2, go=go, nope=nope, nxt=nxt))
 R3 = [
- V('bicycle', 'Bicycle', 'park', ('rideRoad', 'park'), 'RING RING!', "Listen! What a happy little sound!", "Ring, ring! It's a bell!", "Wow! It has two wheels!", "A red and blue bicycle!", "Ring, ring! I can ride a bicycle!", "Oh no! It can't go to the moon!", "That's okay! Let's open another egg!", mx=.25, ly=.66, lx=2.85),
+ V('bicycle', 'Bicycle', 'park', ('rideRoad', 'park'), 'RING RING!', "Quick! Let's open the egg!", "Ring, ring! It's a bell!", "Wow! It has two wheels!", "A red and blue bicycle!", "Ring, ring! I can ride a bicycle!", "Oh no! It can't go to the moon!", "That's okay! Let's open another egg!", mx=.25, ly=.66, lx=2.85),
  V('car', 'Car', 'town', ('rideRoad', 'town'), 'BEEP BEEP!', "Oh! This egg goes beep, beep!", "Beep, beep! That is so loud!", "Yay! It has four wheels!", "A shiny red car!", "Beep, beep! I'm driving a car!", "But cars can't fly to the moon!", "Keep looking, Monkey!"),
  V('bus', 'Bus', 'autumn', ('rideRoad', 'autumn'), 'HONK HONK!', "This egg is big and heavy!", "Honk, honk! It sounds so big!", "Wow! Look at all the windows!", "A big yellow bus!", "All aboard! Everyone, sit down!", "The bus stops here! No moon today!", "Let's try the next egg!", mx=-.3),
  V('motorcycle', 'Motorcycle', 'coast', ('rideRoad', 'coast'), 'VROOM!', "Can you hear that? It sounds fast!", "Vroom, vroom! It's super fast!", "Wow! Look at it go!", "A fast red motorcycle!", "Vroom! Look! I can jump!", "I can jump, but not to the moon!", "Ha ha! Good try, Monkey!", mx=.3, wheelie=1, ly=.84, lx=2.9),
@@ -26,3 +26,5 @@ R3[-1]['cols'] = ['#ff4438', '#ffd93d', '#3b3f8f']
 PARADE = {5: ('p5', 'k', "Five vehicles! Let's say them all!", 'park'), 10: ('p10', 'k', "Ten vehicles! Say them with me!", 'coast')}
 PG = [('pg5', 'a', "Great job! But where is the rocket?"), ('pg10', 'a', "Wonderful! The rocket is still hiding!")]
 END = [('m8', 'k', "We made it! I'm on the moon!"), ('m10', 'k', "Thank you, rocket! I love you, moon!"), ('m9', 'a', "Great job, Monkey! See you next time!")]
+
+R3[0]['fast'] = 1; R3[1]['fast'] = 2   # first reveal within ~7 s, second egg without pauses

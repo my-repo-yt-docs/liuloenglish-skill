@@ -188,3 +188,10 @@
 ## Monkey's Trip to the Moon (vehicles video, demo 2026-12-29, waiting for approval)
 - Replaces the first vehicles demo. Monkey wants to go to the moon; opens eggs; each vehicle is fun but "can't go to the moon"; the rocket is last. moon.py + topics/moon_demo.py; 3D worlds in three/party3d.js: moonCold, egg (places town/beach/pad), rideTown, rideSea, rideRocket, moonEnd. Monkey sits INSIDE the vehicle (key_m textures; rocket_off = no flame).
 - All 15 vehicle pictures are in assets/vehicle_hd. Full order idea: bicycle, car, bus, motorcycle, tractor, ice cream truck, police car, ambulance, fire truck, train, boat, submarine, helicopter, airplane, rocket.
+
+## Retention findings (30/12/2026)
+- New videos get 1-2 days of suggested traffic, then stop; ~97% of views come from suggested videos.
+- Peekaboo: 100% -> 31% of viewers by 0:30, average 0:40 of 8:13 (below most videos of similar length).
+- Best average watch time: Lulo's Big Adventure (20-min story) 5:10, 238 English Words (21 min) 2:51; most vocabulary/guess videos 0:40-1:00.
+- Rule for next videos: open with the most exciting moment (0-3 s), first reveal within ~7 s, no counting for the first egg, a story goal from the start. Story videos 10-20 min.
+- Trip to the Moon v2 follows this (first reveal 0:06 instead of 0:17). `splice_head.py` re-renders only the beginning and joins it to the finished rest.
