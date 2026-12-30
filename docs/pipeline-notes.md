@@ -168,3 +168,4 @@
 
 ## Vertical 3D Short "Where is Monkey?" (30/12/2026)
 - short3d.py (prev t,t | full) + shell3 scene in three/party3d.js: shell game with 3 identical eggs, wrong eggs hold a cow and a lion, Monkey is in the last one; ends with "Come to Monkey's party!". 1080x1920, 24 s, about 5 min to render. Reusable: change order/wrong/swaps/colours for new episodes.
+- Thumbnails can use a 3D backdrop: `stage` scene in three/party3d.js (balloons, gifts, flags, raised 3D title; settings in three/s2.json) + thumb_party_3d.py puts the 2D characters on top. User asked for 3D thumbnail backgrounds (31/12/2026).
