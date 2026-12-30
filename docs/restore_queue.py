@@ -64,6 +64,7 @@ def desc(i):
     line, tags = O.PATCH[i]; line = LINE.get(i, line)
     d = re.sub(r'\n#[^\n]*$', '\n' + tags, d); d = d.replace('In this video you will', 'In this video your child will').replace('Words in this video: ', 'In this video, kids will learn: ')
     d = d.replace('\n\nWatch, listen and repeat together!', '')
+    if i == 'jEAVn-IyGpQ': d = d.replace('\nWatch, guess and say it out loud! 👍', '\n👍')
     if line:
         k = re.search(r'\n[^\n]*Subscribe to Líu Lo English', d); d = d[:k.start()] + '\n' + line + d[k.start():]
     return d
