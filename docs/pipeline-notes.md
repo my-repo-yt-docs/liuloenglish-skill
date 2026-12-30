@@ -165,3 +165,6 @@
 ## Monkey's Party v2 opening (30/12/2026)
 - 19:14. 0-3 s: carousel close-up (three/party_hd/tease.mp4, rendered 2400x1350 and cropped), cow found at 0:06 (was 0:18), lion without long pauses (`fast` 1 / 2 in topics/animal_party_full.py).
 - `splice_party.py` renders only up to a keyframe of the old file after the dog scene starts and stream-copies the rest. Keep the file under 400 MiB (head at crf 25).
+
+## Vertical 3D Short "Where is Monkey?" (30/12/2026)
+- short3d.py (prev t,t | full) + shell3 scene in three/party3d.js: shell game with 3 identical eggs, wrong eggs hold a cow and a lion, Monkey is in the last one; ends with "Come to Monkey's party!". 1080x1920, 24 s, about 5 min to render. Reusable: change order/wrong/swaps/colours for new episodes.
