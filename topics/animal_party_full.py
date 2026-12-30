@@ -13,7 +13,7 @@ def S(key, bg, spot, sound, call, ask, guess, hello, rep2, come):
     r = A(key, bg, spot, sound, call, ask, guess, hello, rep2, come, '', '', '', ''); r['game'] = 'loud'; L = r['lines']; del L['act'], L['do']; w = r['word']; L.update(loud="Let's say it very loud!", big=f"{w}! {w}!", soft="Shh! Now let's whisper!", low=f"{w.lower()}, {w.lower()}."); return r
 H, G, K, B, O, Q = 'F_hay', 'F_grass', 'P_rock', 'F_bamboo', 'P_log', 'P_water'
 ROUNDS = [
- F('cow', 'farm2', H, 'cow', 'MOO!', "Listen! Someone is in the hay!", "Moo! I hear a moo!", "I found you, cow!", "Black and white cow!", "Come to my party, cow!", 'grass', 'grass', 'fish', (-.33, -.23), "Here is a fish!", "Here you go! Yummy grass!", "Munch, munch! The cow likes grass!", rep="A cow!"),
+ F('cow', 'farm2', H, 'cow', 'MOO!', "Someone is in the hay!", "Moo! I hear a moo!", "I found you, cow!", "Black and white cow!", "Come to my party, cow!", 'grass', 'grass', 'fish', (-.33, -.23), "Here is a fish!", "Here you go! Yummy grass!", "Munch, munch! The cow likes grass!", rep="A cow!"),
  A('lion', 'jungle2', G, 'lion', 'ROAR!', "Look! Someone is in the grass!", "Roar! That is so loud!", "Hello, lion! I love your hair!", "A big orange lion!", "Come on, lion! Let's go!", "Let's roar like a lion!", "Roar! I'm a lion too!", 'shake', 'Roar like a lion!'),
  F('dog', 'fence', G, 'dog', 'WOOF!', "Look! The grass is moving!", "Woof, woof! I know that sound!", "Hi, dog! You are so cute!", "A little brown dog!", "Come on, dog! Party time!", 'bone', 'a bone', 'lettuce', (.047, -.068), "Here is some lettuce!", "Here is a big bone!", "Crunch, crunch! Happy dog!"),
  A('frog', 'lotus', Q, 'frog', 'RIBBIT!', "Shh! Something is in the water!", "Ribbit! It is in the pond!", "Hello, frog! You are so green!", "A little green frog!", "Hop, hop! Come with me, frog!", "Let's hop like a frog!", "Hop, hop, hop! This is fun!", 'hop', 'Hop like a frog!'),
@@ -47,3 +47,6 @@ WALKS = {i: (f'fw{i}', 'k', f"{CARD[i]} friend{'s' if i > 1 else ''}! " + ("Only
 ROLL = {7: ('fr7', "Seven friends! Let's say hello!"), 14: ('fr14', "Fourteen friends! Say their names with me!"), 21: ('fr21', "Twenty-one friends! Let's say them all!")}
 GOOD = [('fg0', 'a', "Great job, Monkey!"), ('fg1', 'a', "Wonderful! Well done!"), ('fg2', 'a', "Super! You did it!"), ('fg3', 'a', "Amazing! Good work!")]
 END = [('fe0', 'k', "Twenty-eight friends! Everyone is here!"), ('fe1', 'k', "Thank you, friends! This is the best party!"), ('fe2', 'a', "Happy party, Monkey! You found all your friends!"), ('fe3', 'k', "Bye-bye! See you next time!")]
+
+TEASE = ('ftease', 'k', "It's my party! Help me find my friends!")
+ROUNDS[0]['fast'] = 1; ROUNDS[1]['fast'] = 2

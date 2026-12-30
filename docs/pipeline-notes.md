@@ -161,3 +161,7 @@
 - 3D scenes in three/party3d.js: egg2 (static background drawn once = 3x faster), rideRoad themes (park, town, autumn, coast, farm, pink, night, sunset, rail), rideWater, rideSky, parade.
 - Voice files are cached by key: when a line's text changes, delete the wav first (4 lines were wrong because of the demo's cache). Always run the final check: Whisper on every spoken line of the finished mp4.
 - No cloud_sky frame on 3D scenes (it has a solid rectangle). Word frame stays >= 10 px from the top edge; ride bubbles avoid Lulo.
+
+## Monkey's Party v2 opening (30/12/2026)
+- 19:14. 0-3 s: carousel close-up (three/party_hd/tease.mp4, rendered 2400x1350 and cropped), cow found at 0:06 (was 0:18), lion without long pauses (`fast` 1 / 2 in topics/animal_party_full.py).
+- `splice_party.py` renders only up to a keyframe of the old file after the dog scene starts and stream-copies the rest. Keep the file under 400 MiB (head at crf 25).

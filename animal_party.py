@@ -48,24 +48,34 @@ INF = 1e9
 class Friend(AS):
     def __init__(s, tl, r, i, n):
         super().__init__(tl); s.r, s.i, s.n = r, i, n; k = s.k = r['key']; L = r['lines']; q = lambda a, ro, gap, b=True: s.line(f'{k}_{a}', ro, L[a], gap, b); s.bg = farm_bg(r['bg']); fx = lambda a, at, v=1: tl.clip(a, at=at, vol=v, kind='sfx')
-        s.rus = [tl.t + .2, tl.t + 1.6]; [fx(real('rustle', .7), x) for x in s.rus]; s.ta = q('ask', 'a', .5); snd = asound(r, 1.8); s.sd = len(snd) / SR; s.th = tl.clip(snd, .25, kind='inst'); s.rus.append(s.th)
-        s.tg = q('guess', 'k', .15); tl.wait(.4); c0 = tl.t; s.tn = [c0, c0 + 1, c0 + 2]; [tl.clip(V(f'vn{j+1}'), at=x) for j, x in enumerate(s.tn)]
+        f = s.fast = r.get('fast', 0); z = lambda a, b: b if f else a
+        if f == 1: s.quick(tl, r, q, fx)
+        else: s.intro(tl, r, q, fx, z)
+        s.rest(tl, r, q, fx, z, i, k)
+    def quick(s, tl, r, q, fx):
+        """first friend: found about 3 s after the scene starts, no counting"""
+        s.rus = [tl.t + .05]; fx(real('rustle', .7), s.rus[0]); s.ta = q('ask', 'a', .1); snd = s.snd = asound(r, 1.8); s.sd = len(snd) / SR; h = snd[:int(1.1 * SR)].copy(); h[-1200:] *= np.linspace(1, 0, 1200); s.th = tl.clip(h, .02, kind='inst'); s.rus.append(s.th); s.tb = tl.t = s.th + 1.12; s.tg = s.tb; s.tn = [s.tb] * 3
+        tl.clip(V('boo'), at=s.tb); tl.t = s.tb + len(V('boo')) / SR; fx(sfx_pop(), s.tb, .7); fx(real('kids_woah', .4, 1.5, .4), s.tb + .3)
+    def intro(s, tl, r, q, fx, z):
+        s.rus = [tl.t + .2, tl.t + 1.6]; [fx(real('rustle', .7), x) for x in s.rus]; s.ta = q('ask', 'a', z(.5, .15)); snd = s.snd = asound(r, 1.8); s.sd = len(snd) / SR; s.th = tl.clip(snd, .25, kind='inst'); s.rus.append(s.th)
+        s.tg = q('guess', 'k', z(.15, .05)); tl.wait(z(.4, .1)); c0 = tl.t; s.tn = [c0, c0 + 1, c0 + 2]; [tl.clip(V(f'vn{j+1}'), at=x) for j, x in enumerate(s.tn)]
         s.tb = tl.t = c0 + 3; tl.clip(V('boo'), at=s.tb); tl.t = s.tb + len(V('boo')) / SR; fx(sfx_pop(), s.tb, .7); fx(real('kids_woah', .4, 1.5, .4), s.tb + .3)
-        s.tr = q('rev', 'a', .3); s.tc2 = tl.clip(snd, .05, kind='inst'); s.thl = q('hello', 'k', .05); s.ts = q('say', 'a', .6, False); fx(real('sparkle', .3), s.ts); s.trp = q('rep', 'k', .8, False); q('rep2', 'k', 1.0, False)
+    def rest(s, tl, r, q, fx, z, i, k):
+        snd = s.snd; s.tr = q('rev', 'a', z(.3, .1)); s.tc2 = tl.clip(snd, .05, kind='inst'); s.thl = q('hello', 'k', .05); s.ts = q('say', 'a', z(.6, .3), False); fx(real('sparkle', .3), s.ts); s.trp = q('rep', 'k', z(.8, .45), False); s.fast == 1 or q('rep2', 'k', z(1.0, .5), False)
         s.game = r.get('game', 'feed'); s.tact = s.tbig = s.tlow = s.tsoft = INF; s.ad = 0
         if s.game == 'feed':
-            s.thu = q('hungry', 'k', .9); fx(sfx_rumble(), s.thu + .2, .9); s.tw = q('wrong', 'k', .3); s.twx = tl.t + .1; fx(sfx_buzz(), s.twx, .5); s.tno = q('no', 'a', .5); s.tri = q('right', 'k', .5); s.tea = tl.t + .15; [fx(sfx_chomp(), s.tea + d, .9) for d in (0, .75)]
+            s.thu = q('hungry', 'k', z(.9, .5)); fx(sfx_rumble(), s.thu + .2, .9); s.tw = q('wrong', 'k', z(.3, .15)); s.twx = tl.t + .1; fx(sfx_buzz(), s.twx, .5); s.tno = q('no', 'a', z(.5, .35)); s.tri = q('right', 'k', z(.5, .25)); s.tea = tl.t + .15; [fx(sfx_chomp(), s.tea + d, .9) for d in (0, .75)]
             tl.t = s.tea + 1.3; s.ty = q('yum', 'k', 0); fx(real(['applause_small', 'high_cheer', 'cheer_applause'][i % 3], .4, 1.8, .5), s.ty)
         else:
             s.tw = s.twx = s.tno = s.tri = s.tea = INF
             if s.game == 'act':
-                s.thu = q('act', 'a', .8, False); s.tact = q('do', 'k', .5); a2 = asound(r, 1.6, .2); s.tcall3 = tl.clip(a2, .1, kind='inst'); s.ad = tl.t + .5 - s.tact; s.tact2 = q('do', 'k', .7); s.ad = tl.t + .3 - s.tact
+                s.thu = q('act', 'a', z(.8, .5), False); s.tact = q('do', 'k', .5); a2 = asound(r, 1.6, .2); s.tcall3 = tl.clip(a2, .1, kind='inst'); s.ad = tl.t + .5 - s.tact; s.tact2 = q('do', 'k', .7); s.ad = tl.t + .3 - s.tact
             else:
                 s.thu = q('loud', 'a', .8, False); s.tbig = q('big', 'k', .4, False); fx(real('boing', .3), s.tbig); s.tsoft = q('soft', 'a', .7, False); s.tlow = q('low', 'k', .4, False); fx(real('twinkle', .2), s.tlow)
             g = (i // 2) % 4; s.ty = s.line(f'fg{g}', 'a', T_GOOD[g], .4); fx(real(['applause_small', 'high_cheer', 'cheer_applause'][i % 3], .4, 1.8, .5), s.ty)
-        s.tco = q('come', 'k', .4); fx(sfx_pop(), s.tco, .6); tl.wait(.7); s.t1 = tl.t
+        s.tco = q('come', 'k', z(.4, .2)); fx(sfx_pop(), s.tco, .6); tl.wait(z(.7, .4)); s.t1 = tl.t
     def draw(s, fr, t):
-        T = t + s.t0; fr[:] = s.bg; r = s.r; h = 500; calling = (s.tact < INF and s.tcall3 <= T < s.tcall3 + 1.6) or s.tc2 <= T < s.tc2 + s.sd or s.th <= T < s.th + s.sd; key = r['key']; ck = key + '_call' if calling and 'I_' + key + '_call' in SPR else key
+        T = t + s.t0; fr[:] = s.bg; r = s.r; h = 500; calling = (s.tact < INF and s.tcall3 <= T < s.tcall3 + 1.6) or s.tc2 <= T < s.tc2 + s.sd or s.th <= T < min(s.th + s.sd, s.tb); key = r['key']; ck = key + '_call' if calling and 'I_' + key + '_call' in SPR else key
         shake = sum(7 * math.sin((T - x) * 42) * (1 - (T - x) / .7) for x in s.rus if 0 <= T - x < .7)
         if T < s.tb:
             ph = SPH.get(r['spot'], 400); p = sprite(r['spot'], ph); py = 1000 - ph / 2; pt = 1000 - ph; wet = r['spot'] == 'P_water'; u = ease((T - s.ta) / .5); a = item(key, h); a = scl(a, min(1, .86 * p.shape[1] / a.shape[1])).copy(); top = pt + (95 if wet else 25) - (190 if key == 'giraffe' else 185 if key in ('duck', 'goose') else 125) * u + 8 * math.sin(T * 6); y = top + a.shape[0] / 2; cut = int((py + 10 if wet else 930) - top)
@@ -105,7 +115,7 @@ class Friend(AS):
         cur = max([j for j, x in enumerate(s.tn) if T >= x], default=-1)
         if cur >= 0 and T < s.tb: blend(fr, scl(R.circle_spr(85, NUMCOL[cur * 3], str(cur + 1)), pop(T, s.tn[cur], .3)), AX, 200)
         if s.tb <= T < s.tb + 1.1: blend(fr, scl(fword_spr('PEEKABOO!', 150, 2), back(min(1, (T - s.tb) / .3))), AX, 180)
-        if s.ts <= T < s.thu + .3: party_frame(fr, PFRAMES[(s.i * 2 + 1) % len(PFRAMES)], r['word'], 'blank', s.i, AX, 215, 640, pop(T, s.ts), 1 if T < s.thu else 1 - (T - s.thu) / .3)
+        if s.ts <= T < s.thu + .3: party_frame(fr, 'wood_sign' if s.fast == 2 else PFRAMES[(s.i * 2 + 1) % len(PFRAMES)], r['word'], 'blank', s.i, AX, 215, 640, pop(T, s.ts), 1 if T < s.thu else 1 - (T - s.thu) / .3)
         if s.game == 'act' and s.thu <= T < s.ty + 1: blend(fr, scl(badge(r['pill'], (123, 31, 162), 66), pop(T, s.thu, .3)), AX, 130)
         if s.game == 'loud':
             if s.thu <= T < s.tsoft: blend(fr, scl(badge('Say it LOUD!', (211, 47, 47), 66), pop(T, s.thu, .3)), AX, 85)
@@ -191,6 +201,18 @@ def job(kind, args, dur, name): f = f'{DIR3}{name}.mp4'; JOBS.append(dict(kind=k
 class PCold3(PCold):
     def __init__(s, tl, T): super().__init__(tl, T); s.c = job('cold', [s.ks, 0], s.t1 - s.t0, 'cold')
     def draw(s, fr, t): im, p = s.c.at(t); fr[:] = im; bub3(s, fr, t + s.t0, p)
+class PTease(AS):
+    """0-3 s: the big party itself (footage of the carousel) + the goal of the video"""
+    def __init__(s, tl, T):
+        super().__init__(tl); s.c = Clip3D(DIR3 + 'tease.mp4'); tl.clip(real('p_horn', .35), at=.02, kind='sfx'); tl.clip(real('high_cheer', .4, 2.5, .5), at=.05, kind='sfx'); tl.t = .3; s.line(*T.TEASE, 0, False); tl.t = max(tl.t + .15, 3.0); s.t1 = tl.t
+    def draw(s, fr, t):
+        i = int((t + 2.6) * 30); c = s.c
+        if c.cap is None: c.cap = cv2.VideoCapture(c.f)
+        if i != c.i:
+            if i != c.i + 1: c.cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+            ok, im = c.cap.read(); assert ok; c.i = i; c.img = im[270:1350, 240:2160].copy()          # rendered at 2400x1350, close-up without upscaling
+        fr[:] = c.img; blend(fr, scl(fword_spr("MONKEY'S PARTY!", 125, 3), min(1, .8 + t) * (1 + .02 * math.sin(t * 13))), 960, 120)
+        blend(fr, scl(badge('Find 28 friends!', (211, 47, 47), 72), pop(t, .7, .3)), 1560, 985)
 class Walk3(Walk):
     def __init__(s, tl, ks, bg, ln, i, q):
         super().__init__(tl, ks, bg, ln); kind = ('train', 'balloon', 'boat')[q % 3]; new = ks[::-1][:3]; args = [['monkey_call'] + new, q % 4] + ([False] if kind == 'train' else []); s.c = job(kind, args, s.d, f'w{i:02d}')
@@ -209,7 +231,7 @@ class BigEnd3(BigEnd):
             blend(fr, scl(fword_spr('PARTY TIME!', 125, 3), 1 + .03 * math.sin(T * 13)), 960, 120)
         else: super().draw(fr, t)
 def voices(T, vd='voice_party2'):
-    os.makedirs(vd, exist_ok=True); A = [*T.COLD, *getattr(T, 'WALK', []), *T.END, ('boo', 'k', "Peekaboo!")]; A += [*getattr(T, 'GOOD', [])]; A += [*T.WALKS.values(), *[(k, 'k', x) for k, x in T.ROLL.values()]] if hasattr(T, 'WALKS') else []; ro = dict(do='k', big='k', low='k', guess='k', hello='k', rep='k', rep2='k', hungry='k', yum='k', wrong='k', right='k', come='k')
+    os.makedirs(vd, exist_ok=True); A = [*T.COLD, *([T.TEASE] if hasattr(T, 'TEASE') else []), *getattr(T, 'WALK', []), *T.END, ('boo', 'k', "Peekaboo!")]; A += [*getattr(T, 'GOOD', [])]; A += [*T.WALKS.values(), *[(k, 'k', x) for k, x in T.ROLL.values()]] if hasattr(T, 'WALKS') else []; ro = dict(do='k', big='k', low='k', guess='k', hello='k', rep='k', rep2='k', hungry='k', yum='k', wrong='k', right='k', come='k')
     for r in T.ROUNDS: A += [(f"{r['key']}_{a}", ro.get(a, 'a'), x) for a, x in r['lines'].items()]
     for j in range(3): R.VOICE[f'vn{j+1}'] = sf.read(f'voice_veh/vn{j+1}.wav')[0].astype(np.float32)
     for k, r, x in A:
@@ -227,7 +249,7 @@ def voices(T, vd='voice_party2'):
         if not os.path.exists(f): a = level_voice(say(x, .92)) if r == 'a' else kid(x, .92 if len(x) < 14 else 1.0); sf.write(f, a * (.42 if k.endswith('_low') else 1), 24000); hh = heard(a); nm = lambda z: ''.join(c for c in z.lower() if c.isalpha()); print('OK ' if nm(hh) == nm(x) else 'CHECK', k, r, x, '|', hh, flush=True)
         R.VOICE[k] = sf.read(f)[0].astype(np.float32)
 def build_full(T):
-    T_GOOD[:] = [x[2] for x in T.GOOD]; tl = TL(); JOBS.clear(); q3 = 0; tl.scenes.append(PCold3(tl, T)); n = len(T.ROUNDS); ks = [r['key'] for r in T.ROUNDS]; tl.chapters = [(0, "Monkey's Party")]; cyc = ['rainbow', 'forest', 'meadow', 'beach', 'fence', 'jungle', 'farm']; last = 'rainbow'; c = 0
+    T_GOOD[:] = [x[2] for x in T.GOOD]; tl = TL(); JOBS.clear(); q3 = 0; tl.scenes.append((PTease if hasattr(T, 'TEASE') else PCold3)(tl, T)); n = len(T.ROUNDS); ks = [r['key'] for r in T.ROUNDS]; tl.chapters = [(0, "Monkey's Party")]; cyc = ['rainbow', 'forest', 'meadow', 'beach', 'fence', 'jungle', 'farm']; last = 'rainbow'; c = 0
     for i, r in enumerate(T.ROUNDS):
         if i:
             while cyc[c % 7] in (last, r['bg']): c += 1
