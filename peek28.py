@@ -46,7 +46,7 @@ class Friend3(L3, Friend):
             if s.tsoft <= T < s.ty: blend(fr, scl(badge('Shh... whisper!', (92, 107, 192), 60), pop(T, s.tsoft, .3)), CX, 85)
             if s.tlow <= T < s.ty: blend(fr, fword_spr(r['word'].lower(), 80, s.i), CX, 230)
         if s.tno <= T < s.ty + 1.3: blend(fr, scl(badge(f"The {r['word'].lower()} eats {r['eats']}!", (46, 125, 50), 62, 'F_' + r['food']), pop(T, s.tno, .3)), CX, 110)
-        blend(fr, scl(badge(f'Friends {s.i + (T >= s.tco)}/{s.n}', (230, 81, 0), 44), 1 + .18 * max(0, 1 - abs(T - s.tco - .25) / .25)), 200, 72); bub3(s, fr, T, p)
+        blend(fr, scl(badge(f'Friends {s.i + (T >= s.tco)}/{s.n}', (230, 81, 0), 44), 1 + .18 * max(0, 1 - abs(T - s.tco - .25) / .25)), 200, 72); (s.who(T) and s.who(T)[2] == 'a' and s.tno <= T < s.tri) or bub3(s, fr, T, p)     # the green card on top already shows this line
 class Walk3(L3, AP.Walk):
     def __init__(s, tl, ks, bg, ln, i): super().__init__(tl, ks, bg, ln); s.c = job('march', [dict(bg=bg, ks=s.ks[:4], n=i, d=round(s.d, 2))], s.d, f'w{i:02d}', env_of(s))
     def draw(s, fr, t): p = s.clip(fr, t + s.t0); bub3(s, fr, t + s.t0, p)

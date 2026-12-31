@@ -4,4 +4,4 @@ DONE (30/12/2026, entries 0-9): uofJDdgrKOI, E-3F_cpSlYI, JN9pDsBApKY, Oy_5gLMzZ
 DONE (31/12/2026, entries 10-19): BX2I_jbtli4, XcYJ--0pj10, jQe8O4csUPo, jEAVn-IyGpQ, mqB1Pes4r1E, ra3YFuzrcoM, FvTwVyvNqJc, ke77hSSWtTQ, molx4NZc374, cqsouUqM0jo (kept the user's own descriptions on BX2I, jQe8, jEAV, FvTw)
 FIX: cqsouUqM0jo got default_audio_language 'vi' by YouTube's rule; set it to 'en' in the 1/1 batch. When a video has no audio language, always pass default_audio_language='en'.
 NEXT: restore_queue.py 20 10 (1/1), 30 3 (2/1).
-Monkey's Party (nA2F5jpgskQ): user chose title "Peekaboo Animals! 🐵 Find 28 Hidden Animals at Monkey's Party | Animal Sounds for Kids" (31/12); check whether it is live, else set it first on 1/1.
+Monkey's Party (nA2F5jpgskQ, private): do NOT retitle; it is replaced by a new upload "Peekaboo Animals!" (docs/lulo_party_youtube.md).
