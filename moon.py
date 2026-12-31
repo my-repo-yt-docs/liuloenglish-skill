@@ -118,7 +118,7 @@ class MParade(S3):
     def __init__(s, tl, rs, p, pg):
         super().__init__(tl); s.rs = rs; tl.clip(real('p_horn', .3), at=tl.t + .05, kind='sfx'); s.line(p[0], p[1], p[2], .3); tl.wait(.3); s.ts = []
         for r in rs: x = tl.clip(V(r['key'] + '_rep'), .1); s.xl = getattr(s, 'xl', []) + ([(x, x + 1, 'k', r['lines']['rep'])] if HOST == 'k' else []); s.ts.append(x); tl.clip(sfx_pop(), at=x, vol=.5, kind='sfx'); tl.t = max(tl.t, x + 1.25)
-        s.txt = pg[2]; s.tg = s.line(*pg, .1, False); tl.clip(real('cheer_applause', .4, 2, .5), at=s.tg, kind='sfx'); tl.wait(.6); s.go('parade', dict(place=p[3], ks=[r['key'] for r in rs], t=s.rel(*s.ts), end=s.rel(s.tg)[0]), p[0])
+        s.txt = pg[2]; s.tg = s.line(*pg, .1, False); tl.clip(real('high_cheer', .4, 2, .5), at=s.tg, kind='sfx'); tl.wait(.6); s.go('parade', dict(place=p[3], ks=[r['key'] for r in rs], t=s.rel(*s.ts), end=s.rel(s.tg)[0]), p[0])
     def over(s, fr, T):
         _, p = s.c.at(T - s.t0); C6 = [(211, 47, 47), (46, 125, 50), (57, 73, 171), (230, 81, 0), (0, 121, 107)]
         for j, r in enumerate(s.rs):
@@ -126,7 +126,7 @@ class MParade(S3):
         if T >= s.tg: blend(fr, scl(badge(s.txt, (38, 166, 154), 58), pop(T, s.tg, .3)), 960, 1000)
 class MEnd(S3):
     def __init__(s, tl, T):
-        super().__init__(tl); tl.wait(.9); tl.clip(real('sparkle', .4), at=tl.t, kind='sfx'); s.a = s.line(*T.END[0], .2); tl.clip(real('cheer_applause', .4, 2.5, .6), at=s.a + .3, kind='sfx'); [s.line(*q, .7) for q in T.END[1:]]; tl.wait(1.5); s.go('moonEnd', dict(key='rocket'), 'end')
+        super().__init__(tl); tl.wait(.9); tl.clip(real('sparkle', .4), at=tl.t, kind='sfx'); s.a = s.line(*T.END[0], .2); tl.clip(real('high_cheer', .4, 2.5, .6), at=s.a + .3, kind='sfx'); [s.line(*q, .7) for q in T.END[1:]]; tl.wait(1.5); s.go('moonEnd', dict(key='rocket'), 'end')
     def over(s, fr, T):
         if T >= s.a: blend(fr, scl(fword_spr('HELLO, MOON!', 135, 4), back(min(1, (T - s.a) / .35))), 1290 if L3 else 960, 130)
 def voices(T, vd='voice_moon'):

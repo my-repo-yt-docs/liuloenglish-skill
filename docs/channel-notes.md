@@ -202,3 +202,4 @@
 - 31/12/2026, standing rule from the user for ALL later videos: moving parts of the item pictures must move a little (wheels turn, rotors and propellers spin), 3D edges must be crisp (no blurry outlines), use his backgrounds and word frames in their 3D versions, and give the 3D Lulo many expressions.
 - 31/12/2026 21:35, the user: Lulo now plays a CHILD and has the child's voice (Kiki, `kid`); the narrator keeps the old adult voice (af_heart, `say`), shown as a badge at the bottom. topics: HOST = 'k'.
 - 31/12/2026 21:38: redo the peekaboo compilation (nA2F5jpgskQ, still private) in this style FIRST, then the vehicles video. Monkey is REMOVED as host: Lulo gives the party ("my party"); new title and description needed.
+- 31/12/2026 22:26: no clapping / applause sounds in the videos (music and effects).

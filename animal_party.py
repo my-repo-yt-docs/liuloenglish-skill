@@ -65,14 +65,14 @@ class Friend(AS):
         s.game = r.get('game', 'feed'); s.tact = s.tbig = s.tlow = s.tsoft = INF; s.ad = 0
         if s.game == 'feed':
             s.thu = q('hungry', 'k', z(.9, .5)); fx(sfx_rumble(), s.thu + .2, .9); s.tw = q('wrong', 'k', z(.3, .15)); s.twx = tl.t + .1; fx(sfx_buzz(), s.twx, .5); s.tno = q('no', 'a', z(.5, .35)); s.tri = q('right', 'k', z(.5, .25)); s.tea = tl.t + .15; [fx(sfx_chomp(), s.tea + d, .9) for d in (0, .75)]
-            tl.t = s.tea + 1.3; s.ty = q('yum', 'k', 0); fx(real(['applause_small', 'high_cheer', 'cheer_applause'][i % 3], .4, 1.8, .5), s.ty)
+            tl.t = s.tea + 1.3; s.ty = q('yum', 'k', 0); fx(real(['high_cheer', 'high_cheer', 'high_cheer'][i % 3], .4, 1.8, .5), s.ty)
         else:
             s.tw = s.twx = s.tno = s.tri = s.tea = INF
             if s.game == 'act':
                 s.thu = q('act', 'a', z(.8, .5), False); s.tact = q('do', 'k', .5); a2 = asound(r, 1.6, .2); s.tcall3 = tl.clip(a2, .1, kind='inst'); s.ad = tl.t + .5 - s.tact; s.tact2 = q('do', 'k', .7); s.ad = tl.t + .3 - s.tact
             else:
                 s.thu = q('loud', 'a', .8, False); s.tbig = q('big', 'k', .4, False); fx(real('boing', .3), s.tbig); s.tsoft = q('soft', 'a', .7, False); s.tlow = q('low', 'k', .4, False); fx(real('twinkle', .2), s.tlow)
-            g = (i // 2) % 4; s.ty = s.line(f'fg{g}', 'a', T_GOOD[g], .4); fx(real(['applause_small', 'high_cheer', 'cheer_applause'][i % 3], .4, 1.8, .5), s.ty)
+            g = (i // 2) % 4; s.ty = s.line(f'fg{g}', 'a', T_GOOD[g], .4); fx(real(['high_cheer', 'high_cheer', 'high_cheer'][i % 3], .4, 1.8, .5), s.ty)
         s.tco = q('come', 'k', z(.4, .2)); fx(sfx_pop(), s.tco, .6); tl.wait(z(.7, .4)); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg; r = s.r; h = 500; calling = (s.tact < INF and s.tcall3 <= T < s.tcall3 + 1.6) or s.tc2 <= T < s.tc2 + s.sd or s.th <= T < min(s.th + s.sd, s.tb); key = r['key']; ck = key + '_call' if calling and 'I_' + key + '_call' in SPR else key
@@ -140,7 +140,7 @@ class Roll(AS):
     def __init__(s, tl, rs, bg, ln):
         super().__init__(tl); s.rs = rs; s.bg = farm_bg(bg); tl.clip(real('p_horn', .3), at=tl.t + .05, kind='sfx'); s.tt = s.line(ln[0], 'k', ln[1], .3); tl.wait(.3); s.ts = []
         for r in rs: s.ts.append(tl.clip(V(r['key'] + '_rep'), .1)); tl.clip(sfx_pop(), at=s.ts[-1], vol=.5, kind='sfx'); tl.t = max(tl.t, s.ts[-1] + 1.15)
-        s.tg = s.line('fg0', 'a', T_GOOD[0], .1); tl.clip(real('cheer_applause', .4, 2, .5), at=s.tg, kind='sfx'); tl.wait(.6); s.t1 = tl.t
+        s.tg = s.line('fg0', 'a', T_GOOD[0], .1); tl.clip(real('high_cheer', .4, 2, .5), at=s.tg, kind='sfx'); tl.wait(.6); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg; blend(fr, fword_spr('HELLO, FRIENDS!', 110, 4), 960, 95); cur = max([j for j, x in enumerate(s.ts) if T >= x], default=-1)
         for j, r in enumerate(s.rs):
@@ -152,7 +152,7 @@ class Roll(AS):
         confetti(fr, T - s.tg, 21, 960, 80)
 class BigEnd(AS):
     def __init__(s, tl, T):
-        super().__init__(tl); s.ks = [r['key'] for r in T.ROUNDS]; s.bg = farm_bg('party_room'); s.L_ = T.END; tl.clip(real('p_horn', .35), at=tl.t + .1, kind='sfx'); s.t = [s.line(*T.END[0], .5)]; tl.clip(real('cheer_applause', .4, 2.5, .6), at=tl.t, kind='sfx'); tl.wait(.4); s.td = tl.t; s.sn = []
+        super().__init__(tl); s.ks = [r['key'] for r in T.ROUNDS]; s.bg = farm_bg('party_room'); s.L_ = T.END; tl.clip(real('p_horn', .35), at=tl.t + .1, kind='sfx'); s.t = [s.line(*T.END[0], .5)]; tl.clip(real('high_cheer', .4, 2.5, .6), at=tl.t, kind='sfx'); tl.wait(.4); s.td = tl.t; s.sn = []
         for r in [T.ROUNDS[j] for j in (0, 1, 2, 6, 14, 27)]: s.sn.append((tl.t, r['key'])); tl.clip(asound(r, 1.0, .17), at=tl.t, kind='inst'); tl.t += .95
         tl.wait(.3); s.t.append(s.line(*T.END[1], .2)); s.dance = tl.t; s.dn = 8.0; tl.wait(s.dn); s.t += [s.line(k, r, x, .3) for k, r, x in T.END[2:]]; tl.clip(real('high_cheer', .4, 2.5, .6), at=s.t[-1], kind='sfx'); tl.wait(1.6); s.t1 = tl.t
     def draw(s, fr, t):
@@ -169,7 +169,7 @@ class PEnd(AS):
     def __init__(s, tl, T):
         super().__init__(tl); s.ks = [r['key'] for r in T.ROUNDS]; s.bg = farm_bg('party_room'); tl.clip(real('p_horn', .35), at=tl.t + .1, kind='sfx'); s.t = [s.line(*T.END[0], .4)]; tl.wait(.3); s.td = tl.t
         for j, r in enumerate(T.ROUNDS): tl.clip(LI.level(animal(r['sound'], 1, 1.1), .18), at=s.td + j * 1.15, kind='inst')
-        tl.t = s.td + len(s.ks) * 1.15 + .3; s.t += [s.line(k, r, x, .5) for k, r, x in T.END[1:]]; tl.clip(real('cheer_applause', .4, 2.5, .6), at=s.t[1], kind='sfx'); tl.wait(1.3); s.t1 = tl.t
+        tl.t = s.td + len(s.ks) * 1.15 + .3; s.t += [s.line(k, r, x, .5) for k, r, x in T.END[1:]]; tl.clip(real('high_cheer', .4, 2.5, .6), at=s.t[1], kind='sfx'); tl.wait(1.3); s.t1 = tl.t
     def draw(s, fr, t):
         T = t + s.t0; fr[:] = s.bg; n = len(s.ks)
         for j, k in enumerate(s.ks):
