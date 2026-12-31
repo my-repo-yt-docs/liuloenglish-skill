@@ -8,3 +8,4 @@ for r in R3: r['lines']['nxt'] = NX[r['key']]
 PARADE = {5: ('p5', 'a', "Five vehicles! Let's say them all!", 'park'), 10: ('p10', 'a', "Ten vehicles! Say them with me!", 'coast')}
 PG = [('pg5', 'k', "But where is the rocket?"), ('pg10', 'k', "The rocket is still hiding!")]
 END = [('m8', 'a', "We made it! I'm on the moon!"), ('m10', 'a', "Thank you, rocket! I love you, moon!"), ('m9', 'k', "Great job, Lulo! See you next time!")]
+MUSIC = 'road'

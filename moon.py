@@ -142,7 +142,7 @@ def voices(T, vd='voice_moon'):
 def build(T, out=''):
     global L3; L3 = getattr(T, 'L3', 0); ROLE.clear(); ROLE.update(getattr(T, 'ROLE', {}))
     full = hasattr(T, 'PARADE')
-    os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T, getattr(T, 'VDIR', 'voice_moon')); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8); AP.JOBS.clear(); AP.DIR3 = getattr(T, 'DIR3', 'three/moon_full/' if full else 'three/moon/')
+    os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T, getattr(T, 'VDIR', 'voice_moon')); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8); E._M.MUSIC = getattr(T, 'MUSIC', 'party'); AP.JOBS.clear(); AP.DIR3 = getattr(T, 'DIR3', 'three/moon_full/' if full else 'three/moon/')
     tl = TL(); tl.chapters = [(0, 'To the Moon!')]; tl.scenes.append((MTease if full else MCold)(tl, T)); n = len(T.R3)
     for i, r in enumerate(T.R3):
         if full and i in T.PARADE: tl.chapters.append((tl.t, 'Say them all!')); tl.scenes.append(MParade(tl, T.R3[i - 5:i], T.PARADE[i], T.PG[i // 5 - 1]))

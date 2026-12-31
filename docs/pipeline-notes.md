@@ -176,3 +176,6 @@
 - topics/lulo_moon.py (15 vehicles) and lulo_moon_demo.py (3). `L3 = 1` switches moon.py to: lulo3() host, driver() = 3D Lulo inside the 2D vehicle through window masks (vehicle_win.py -> three/tex_lulo, win.json; WebGL stencil), lips follow his voice (E.env), child's lines as a badge at the bottom, no Monkey.
 - Full build: H3=1080 JOBS=three/lulo_moon_jobs.json python3 moon.py topics.lulo_moon out/LuloMoon jobs, then the same steps as build_moon_full.sh with a timeline file for topics.lulo_moon. Waiting for the user's OK on the demo.
 - Keywords (vidIQ, 31/12/2026, searches/month): surprise eggs 447k, cars for kids 212k, vehicles for kids 186k (competition 50), trucks for kids 116k, learn vehicles 78k (+76%), vehicles for toddlers 52k, learn vehicles for kids 45k, vehicle names for kids 16k (competition 36).
+
+## New background music (user asked for a change, 31/12/2026)
+- music2.py: road_music (whistle + ukulele + marimba, 116 BPM swing) and zoom_music (synth-pop, 128 BPM). Set MUSIC = 'road' / 'zoom' in the topic file; moon.py passes it to render.mix. demo_mix.py makes both demo versions. Music can be swapped after the picture is rendered: run render_chunks.py TL -1 12 DIR, then remux.

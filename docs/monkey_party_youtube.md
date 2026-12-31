@@ -1,6 +1,6 @@
 # Monkey's Party - YouTube info (19:14 version, post 31/12/2026 18:00)
 ## Title
-Monkey's Party! 🐵🎉 Find 28 Hidden Animals | Animal Names & Sounds for Kids | Learn English
+Peekaboo Animals! 🐵 Find 28 Hidden Animals at Monkey's Party | Animal Sounds for Kids
 ## Description
 It's Monkey's party today, but all his friends are hiding! 🐵🎈 Help Monkey and Lulo the owl find 28 animals, one by one. Listen to the sound, count 1, 2, 3… and PEEKABOO! The last friend is very, very big. Who is it?
 
