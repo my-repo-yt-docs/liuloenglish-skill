@@ -49,3 +49,4 @@ cow, lion, dog, frog, pig, tiger, duck, giraffe, rabbit, sheep, crocodile, cat, 
 #AnimalsForKids #AnimalSounds #LearnEnglish #Peekaboo #LiuLoEnglish
 ## Tags
 animals for kids, animal names for kids, animal sounds for kids, peekaboo animals, guess the animal, hide and seek animals, farm animals for kids, wild animals for kids, zoo animals for kids, learn animals in english, learn english for kids, english story for kids, monkey cartoon for kids, toddler learning video, preschool learning, english vocabulary for kids, esl kids, liu lo english
+- 31/12: new title "Peekaboo Animals!..." -> new 3D thumbnail PEEKABOO! (thumb_peekaboo3d.py, scene peek3).
