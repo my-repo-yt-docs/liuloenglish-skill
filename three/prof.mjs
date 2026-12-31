@@ -10,4 +10,6 @@ const T = async (n, f) => { const t = Date.now(); for (let i = 0; i < 8; i++) aw
 await p.evaluate(() => { window.OF = HTMLCanvasElement.prototype.toDataURL; window.Q = 1; HTMLCanvasElement.prototype.toDataURL = function () { const t = performance.now(), g = this.getContext('webgl2'); const px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); window.R1 = performance.now(); if (window.Q == 0) return ''; const s = window.OF.call(this, 'image/jpeg', window.Q); window.R2 = performance.now(); return s; }; });
 
 const M = async n => { await p.evaluate(() => { window.Q = 0; frame(5); }); let r = 0; for (let i = 0; i < 5; i++) r += await p.evaluate(t => { const t0 = performance.now(); frame(t); return R1 - t0; }, 5 + i / 30) / 5; console.log(n, r.toFixed(0)); };
-await M('base'); console.log(await p.evaluate(() => JSON.stringify(window.RINFO?.() || 0))); await b.close();
+await M('base'); console.log('info', await p.evaluate('RINFO()'));
+console.log(await p.evaluate(() => { const L = []; CUR().s.children.forEach((o, i) => { let n = 0, m = 0; o.traverse(q => { if (q.isMesh && q.visible && q.layers.mask != 2) { m++; const g = q.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); if (n > 500) L.push([i, o.type, o.children.length, m, n | 0]); }); return JSON.stringify(L); }));
+console.log(await p.evaluate(() => JSON.stringify(window.RINFO?.() || 0))); await b.close();
