@@ -184,3 +184,8 @@
 ## The user's backgrounds rebuilt in real 3D (31/12/2026, demo sent)
 - The user asked to turn the backgrounds he sent into 3D and combine them with the videos. party3d.js `BG3` / theme3(): farm2 (barn, windmill, pond), jungle2 (waterfall, vines, mushrooms), ncity (skyline, crescent, trees with lights), rainbow (clay flowers, arch). Use them as `theme` in rideRoad and `place` in egg2. bg_demo.py makes the comparison demo (4 rides, 30 s).
 - The full vehicles render was stopped on his request ("demo trước"); first 6 clips are in three/lulo_moon.
+
+## Scene store (1/1/2027, user asked to keep rendered frames for reuse)
+- `three/store/` keeps every finished 3D clip (no words, no sound) under a hash of scene + arguments + lip-sync + length + size; `cap3d.mjs` links it (`REUSE`) instead of drawing again. `store_add.mjs JOBS` adds older clips. After changing the 3D models themselves set `"fresh": 1` in the job file.
+- Not in git (1.3 GB+); a workspace reset loses it, the clips are then drawn again.
+- Browser restarts every 3 clips (`max` in the job file): memory grew until the kernel killed one renderer.
