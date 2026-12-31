@@ -198,3 +198,4 @@
 - (user, 2026-12-30) The words on a thumbnail must match the video title (same key phrase); max one phrase and 2-3 big elements.
 - (user, 2026-12-31) Side-by-side poses look unattractive on thumbnails: show an action moment (present bursting open, friends jumping out), big happy faces, 3D background.
 - (user, 2026-12-31) NEW MASCOT DECISION: Lulo is now real 3D (three/lulo3d.js, modelled on the original 2D art; replaces the old rule "never model Lulo in 3D"). He is the main character running through all new videos, not Monkey. Titles must not be built around Monkey: use SEO keywords people search for.
+- 31/12/2026 18:50: full Lulo vehicles video (15 vehicles, 3D user backgrounds, road_music) delivered; metadata in docs/lulo_vehicles_youtube.md. Post 2/1/2027 18:00 instead of Monkey's Trip to the Moon.
