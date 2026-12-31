@@ -9,3 +9,7 @@ PARADE = {5: ('p5', 'a', "Five vehicles! Let's say them all!", 'park'), 10: ('p1
 PG = [('pg5', 'k', "But where is the rocket?"), ('pg10', 'k', "The rocket is still hiding!")]
 END = [('m8', 'a', "We made it! I'm on the moon!"), ('m10', 'a', "Thank you, rocket! I love you, moon!"), ('m9', 'k', "Great job, Lulo! See you next time!")]
 MUSIC = 'road'
+_BG = dict(motorcycle='jungle2', tractor='farm2', ice_cream_truck='rainbow', police_car='ncity')     # the user's own backgrounds in 3D
+for r in R3:
+    if r['key'] in _BG: r['theme'] = r['place'] = _BG[r['key']]
+PARADE[5] = PARADE[5][:3] + ('rainbow',)
