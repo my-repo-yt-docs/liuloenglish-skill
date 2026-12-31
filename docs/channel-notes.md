@@ -196,3 +196,4 @@
 - Rule for next videos: open with the most exciting moment (0-3 s), first reveal within ~7 s, no counting for the first egg, a story goal from the start. Story videos 10-20 min.
 - Trip to the Moon v2 follows this (first reveal 0:06 instead of 0:17). `splice_head.py` re-renders only the beginning and joins it to the finished rest.
 - (user, 2026-12-30) The words on a thumbnail must match the video title (same key phrase); max one phrase and 2-3 big elements.
+- (user, 2026-12-31) Side-by-side poses look unattractive on thumbnails: show an action moment (present bursting open, friends jumping out), big happy faces, 3D background.
