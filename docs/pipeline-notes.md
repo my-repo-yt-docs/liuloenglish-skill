@@ -179,3 +179,4 @@
 
 ## New background music (user asked for a change, 31/12/2026)
 - music2.py: road_music (whistle + ukulele + marimba, 116 BPM swing) and zoom_music (synth-pop, 128 BPM). Set MUSIC = 'road' / 'zoom' in the topic file; moon.py passes it to render.mix. demo_mix.py makes both demo versions. Music can be swapped after the picture is rendered: run render_chunks.py TL -1 12 DIR, then remux.
+- User chose road_music (Nhạc 1) for the vehicles video (31/12/2026); use it as the default style for the next Lulo journeys.
