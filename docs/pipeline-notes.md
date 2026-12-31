@@ -180,3 +180,7 @@
 ## New background music (user asked for a change, 31/12/2026)
 - music2.py: road_music (whistle + ukulele + marimba, 116 BPM swing) and zoom_music (synth-pop, 128 BPM). Set MUSIC = 'road' / 'zoom' in the topic file; moon.py passes it to render.mix. demo_mix.py makes both demo versions. Music can be swapped after the picture is rendered: run render_chunks.py TL -1 12 DIR, then remux.
 - User chose road_music (Nhạc 1) for the vehicles video (31/12/2026); use it as the default style for the next Lulo journeys.
+
+## The user's backgrounds rebuilt in real 3D (31/12/2026, demo sent)
+- The user asked to turn the backgrounds he sent into 3D and combine them with the videos. party3d.js `BG3` / theme3(): farm2 (barn, windmill, pond), jungle2 (waterfall, vines, mushrooms), ncity (skyline, crescent, trees with lights), rainbow (clay flowers, arch). Use them as `theme` in rideRoad and `place` in egg2. bg_demo.py makes the comparison demo (4 rides, 30 s).
+- The full vehicles render was stopped on his request ("demo trước"); first 6 clips are in three/lulo_moon.
