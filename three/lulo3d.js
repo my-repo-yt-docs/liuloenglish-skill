@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const S = Math.sin, C = Math.cos, PI = Math.PI, col = h => new T.Color(h), P = (x, y) => [(x - 445) / 100, (422 - y) / 100];
-const skin = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: .42, clearcoat: .55, clearcoatRoughness: .25, emissive: c, emissiveIntensity: .22, ...o });
+const skin = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .34, emissive: c, emissiveIntensity: .22, ...(({ clearcoat, clearcoatRoughness, ...k }) => k)(o) });
 const flat = c => new T.MeshBasicMaterial({ color: c });
 const M = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; return o; };
 // cartoon outline: the same shape grown along its normals, seen from inside

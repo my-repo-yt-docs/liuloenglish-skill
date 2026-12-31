@@ -194,9 +194,9 @@ def bub3(s, fr, T, pos):
     """2D speech bubble over the speaker's head in the 3D picture"""
     l = s.who(T)
     if not l or (not l[4] and hasattr(s, 'rel')): return
-    a = l[2] == 'a'
+    a = l[2] == getattr(s, 'host', 'a')
     if getattr(s, 'l3', 0) and not a:                                   # the child at home answers: text at the bottom
-        blend(fr, scl(badge(l[3], (233, 30, 99), 58), pop(T, l[0], .25)), 960, 1000); return
+        blend(fr, scl(badge(l[3], (233, 30, 99) if getattr(s, 'host', 'a') == 'a' else (57, 73, 171), 58), pop(T, l[0], .25)), 960, 1000); return
     x, y = pos[0 if a else 1]; x *= W; y = y * H + getattr(s, 'bdy', 0); b = speech_bubble(l[3], (38, 166, 154) if a else (255, 112, 67), 40 if isinstance(s, PCold) else 50, tail='left' if a else 'right'); hw, hh = b.shape[1] / 2, b.shape[0] / 2
     off = hw * .44; mr = W - 15
     if getattr(s, 'avoid', 0) and not a and abs(pos[0][1] * H - (y - 60)) < 230 and pos[0][0] * W > x: mr = pos[0][0] * W - 150

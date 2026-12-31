@@ -45,12 +45,13 @@ def word_frame(fr, kind, word, ci, cx, cy, fw, sc=1., alpha=1.):
             if best is None or z > best[0]: best = (z, S)
     z, S = best; H_ = [q.shape[0] * z * (1.05 if len(S) == 2 else 1) for q in S]; y = my - sum(H_) / 2
     for q, h in zip(S, H_): blend(fr, cv2.resize(q, None, fx=z, fy=z, interpolation=cv2.INTER_AREA), mx, y + h / 2, alpha); y += h
-L3 = 0; ROLE = {}; TEXT = {}       # L3: the real 3D Lulo leads the video (topics.lulo_moon); ROLE: who says which line
+L3 = 0; ROLE = {}; TEXT = {}; HOST = 'a'       # HOST: which voice is Lulo ('k' = child's voice; then 'a' is the narrator)
+#       # L3: the real 3D Lulo leads the video (topics.lulo_moon); ROLE: who says which line
 def envelope(s):
     n = int((s.t1 - s.t0 + .5) * 30); e = np.zeros(n)
-    for l in s.L:
+    for l in list(s.L) + getattr(s, 'xl', []):
         a = R.VOICE.get(TEXT.get((l[2], l[3])))
-        if l[2] != 'a' or a is None: continue
+        if l[2] != HOST or a is None: continue
         for i in range(int(len(a) / SR * 30)):
             j = int((l[0] - s.t0) * 30) + i
             if j < n: e[j] = float(np.sqrt(np.mean(a[int(i * SR / 30):int((i + 1) * SR / 30)] ** 2)))
@@ -59,10 +60,10 @@ class S3(AS):
     """a three.js scene with 2D speech bubbles on top"""
     def go(s, kind, E, name):
         s.t1 = s.tl.t
-        if L3: s.l3 = 1; E.update(l3=1, env=envelope(s))
+        if L3: s.l3 = 1; s.host = HOST; E.update(l3=1, env=envelope(s))
         s.c = AP.job(kind, [E], s.t1 - s.t0, name)
     def rel(s, *a): return [round(x - s.t0, 3) for x in a]
-    def says(s): return [[*s.rel(l[0], l[1]), l[2]] for l in s.L]
+    def says(s): return [[*s.rel(l[0], l[1]), ('a' if l[2] == HOST else 'k')] for l in s.L]
     def draw(s, fr, t): im, p = s.c.at(t); fr[:] = im; s.over(fr, t + s.t0); bub3(s, fr, t + s.t0, p)
     def over(s, fr, T): pass
 class MCold(S3):
@@ -116,7 +117,7 @@ class MRide(S3):
 class MParade(S3):
     def __init__(s, tl, rs, p, pg):
         super().__init__(tl); s.rs = rs; tl.clip(real('p_horn', .3), at=tl.t + .05, kind='sfx'); s.line(p[0], p[1], p[2], .3); tl.wait(.3); s.ts = []
-        for r in rs: x = tl.clip(V(r['key'] + '_rep'), .1); s.ts.append(x); tl.clip(sfx_pop(), at=x, vol=.5, kind='sfx'); tl.t = max(tl.t, x + 1.25)
+        for r in rs: x = tl.clip(V(r['key'] + '_rep'), .1); s.xl = getattr(s, 'xl', []) + ([(x, x + 1, 'k', r['lines']['rep'])] if HOST == 'k' else []); s.ts.append(x); tl.clip(sfx_pop(), at=x, vol=.5, kind='sfx'); tl.t = max(tl.t, x + 1.25)
         s.txt = pg[2]; s.tg = s.line(*pg, .1, False); tl.clip(real('cheer_applause', .4, 2, .5), at=s.tg, kind='sfx'); tl.wait(.6); s.go('parade', dict(place=p[3], ks=[r['key'] for r in rs], t=s.rel(*s.ts), end=s.rel(s.tg)[0]), p[0])
     def over(s, fr, T):
         _, p = s.c.at(T - s.t0); C6 = [(211, 47, 47), (46, 125, 50), (57, 73, 171), (230, 81, 0), (0, 121, 107)]
@@ -142,7 +143,7 @@ def voices(T, vd='voice_moon'):
             sf.write(f, best[0], 24000); print('OK ' if nm(best[1]) == nm(x) else 'CHECK', k, x, '|', best[1], flush=True)
         R.VOICE[k] = sf.read(f)[0].astype(np.float32); TEXT[(r, x)] = k
 def build(T, out=''):
-    global L3; L3 = getattr(T, 'L3', 0); ROLE.clear(); ROLE.update(getattr(T, 'ROLE', {}))
+    global L3, HOST; L3 = getattr(T, 'L3', 0); HOST = getattr(T, 'HOST', 'a'); ROLE.clear(); ROLE.update(getattr(T, 'ROLE', {}))
     full = hasattr(T, 'PARADE')
     os.environ['EGG_DEMO'] = '1'; E.build(importlib.import_module('topics.egg_story')); voices(T, getattr(T, 'VDIR', 'voice_moon')); SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8); E._M.MUSIC = getattr(T, 'MUSIC', 'party'); AP.JOBS.clear(); AP.DIR3 = getattr(T, 'DIR3', 'three/moon_full/' if full else 'three/moon/')
     tl = TL(); tl.chapters = [(0, 'To the Moon!')]; tl.scenes.append((MTease if full else MCold)(tl, T)); n = len(T.R3)

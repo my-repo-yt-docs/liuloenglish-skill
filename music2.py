@@ -92,6 +92,44 @@ def zoom_music(dur, bpm=128):
                 for j, x in enumerate(M[q]): add(('p', r + x), lambda: synth(nf(r + x), beat * .3), z + .5, .10, .3)
                 for h in range(2): x = (M[q] + (12,))[(k * 2 + h) % 4]; add(('m', r + x + 12), lambda: marimba(nf(r + x + 12)), z + h / 2, .13, .3)
     return compose(dur, bpm, dict(H=H, V=V, Q=Q), 'HVHQVH', .5, kit)
+def clap():
+    t = T_(.16); n = rng.standard_normal(len(t)); return lp(hp(n, 900), 6500) * (np.exp(-t * 32) + sum(.8 * np.exp(-np.abs(t - d) * 420) for d in (.0, .011, .022))) * .33
+def tamb(): t = T_(.11); return hp(rng.standard_normal(len(t)), 6000) * np.exp(-t * 38) * (.7 + .3 * np.sin(2 * np.pi * 8200 * t)) * .3
+def tuba(f, d): t = T_(d); return np.tanh(1.8 * (np.sin(2*np.pi*f*t) + .55*np.sin(4*np.pi*f*t) + .3*np.sin(6*np.pi*f*t))) * np.clip(t/.012, 0, 1) * np.exp(-t*3.2) * np.clip((d - t)/.03, 0, 1)
+def toy(f, d):
+    t = T_(d + .05); v = f * (1 + .008 * np.sin(2*np.pi*6.5*t) * np.clip(t/.15, 0, 1)); ph = 2*np.pi*np.cumsum(v)/SR; return (np.sin(ph) + .33*np.sin(3*ph) + .16*np.sin(5*ph) + .08*np.sin(7*ph)) * np.clip(t/.012, 0, 1) * np.clip((d + .05 - t)/.05, 0, 1) * (.75 + .25*np.exp(-t*8))
+def happy_music(dur, bpm=138):
+    """fast and cheerful: whistle and toy-organ tune over oom-pah tuba, ukulele, claps and tambourine; C major, lifts to D in the last part of the cycle"""
+    C, F, G, Am = (0, ''), (5, ''), (-5, ''), (-3, 'm')
+    ma = [(7,.5),(7,.5),(12,1),(7,.5),(4,.5),(7,1), (9,.5),(9,.5),(12,1),(9,.5),(5,.5),(9,1), (11,.5),(11,.5),(14,1),(11,.5),(7,.5),(11,1), (12,.5),(14,.5),(16,.5),(14,.5),(12,1),(None,1),
+          (7,.5),(7,.5),(12,1),(7,.5),(4,.5),(7,1), (9,.5),(9,.5),(12,1),(14,.5),(16,.5),(17,1), (16,.5),(14,.5),(12,.5),(11,.5),(14,1),(11,1), (12,1.5),(16,.5),(12,1),(None,1)]
+    mb = [(16,1),(12,.5),(16,.5),(19,1.5),(16,.5), (17,1),(14,.5),(17,.5),(21,1.5),(17,.5), (16,.5),(19,.5),(16,.5),(12,.5),(14,1),(16,1), (14,3),(None,1),
+          (16,1),(12,.5),(16,.5),(19,1.5),(16,.5), (17,.5),(16,.5),(14,.5),(12,.5),(9,1),(12,1), (11,.5),(12,.5),(14,.5),(16,.5),(17,.5),(14,.5),(11,1), (12,2),(None,2)]
+    A = dict(ch=[C, F, G, C, C, F, G, C], lead='w', mel=ma, k=0); A2 = dict(A, lead='t'); B = dict(ch=[C, F, C, G, C, F, G, C], lead='g', mel=mb, k=0); D1 = dict(A, k=2); D2 = dict(B, k=2, lead='t'); Q = dict(ch=[Am, F, C, G], lead='', mel=[], k=0, br=1)
+    def kit(add, S, B0, beat):
+        b = B0; T0 = S['k']
+        for s, d in S['mel']:
+            if s is not None:
+                n = s + T0
+                if S['lead'] == 'w': add(('w', n, d), lambda: whistle(nf(n + 12), d * beat * .92), b, .22, .4); add(('m', n), lambda: marimba(nf(n)), b, .26, .15)
+                elif S['lead'] == 't': add(('t', n, d), lambda: toy(nf(n), d * beat * .8), b, .17, .35); add(('g', n), lambda: glock(nf(n + 12)), b, .16, .4)
+                else: add(('g', n), lambda: glock(nf(n + 12)), b, .3, .45); add(('m', n), lambda: marimba(nf(n)), b, .3, .2)
+            b += d
+        for i, (r, q) in enumerate(S['ch']):
+            r += T0; lo = nf(r - 24 if r > -3 else r - 12)
+            for k in range(4):
+                z = B0 + i * 4 + k; br = S.get('br')
+                if not br or k in (0, 2): add('k', kick, z, .8)
+                if k % 2 == 0: add(('b', r, k), lambda: tuba(lo * (1 if k == 0 else .75 if lo > 90 else 1.5), beat * .6), z, .36)
+                else:
+                    add('c', clap, z, .85, .25)
+                    for j, x in enumerate(M[q]): add(('u', r + x), lambda: pluck(nf(r + x)), z + j * .012, .38, .15)
+                for j, x in enumerate(M[q]): add(('u', r + x), lambda: pluck(nf(r + x)), z + .5 + j * .012, .26, .1)
+                add('ta', tamb, z + .5, .75); add('ta', tamb, z, .35)
+                if br:
+                    for h in range(2): x = (M[q] + (12,))[(k * 2 + h) % 4]; add(('g', r + x), lambda: glock(nf(r + x + 12)), z + h / 2, .16, .4)
+                if k == 3 and i % 4 == 3: add('c', clap, z + .5, .6, .25)
+    return compose(dur, bpm, dict(A=A, a=A2, B=B, D=D1, E=D2, Q=Q), 'AaBQABDE', .54, kit)
 if __name__ == '__main__':
     import soundfile as sf
-    for n_, f in (('road', road_music), ('zoom', zoom_music)): x = f(70); sf.write(f'out/music_{n_}.wav', x, SR); print(n_, np.sqrt((x**2).mean()), np.abs(x).max())
+    for n_, f in (('happy', happy_music),): x = f(70); sf.write(f'out/music_{n_}.wav', x, SR); print(n_, np.sqrt((x**2).mean()), np.abs(x).max())
