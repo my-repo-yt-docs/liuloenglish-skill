@@ -171,3 +171,8 @@
 - Thumbnails can use a 3D backdrop: `stage` scene in three/party3d.js (balloons, gifts, flags, raised 3D title; settings in three/s2.json) + thumb_party_3d.py puts the 2D characters on top. User asked for 3D thumbnail backgrounds (31/12/2026).
 - Short 2 "Who's in the box?" (31/12/2026): short_box.py (prev | full | comp = only text/sound again) + boxGame scene: present shakes and calls, 3-2-1, lid bursts open; duck, horse, Monkey; fireworks + Happy New Year ending. 28 s. Change animals via RD/SND/SAY.
 - 3D Lulo: `makeLulo()` in three/lulo3d.js; root.pose({wingL, wingR, flapY, blink, happy, talk, lookX, lookY, turn, tilt, nod, sq, tassel, footL, footR, hatY}). Height 3.05 units below centre * scale. Short 3 (1/1/2027): short_dance.py + luloDance scene (freeze dance; music is muted during freeze).
+
+## Vehicles video with the real 3D Lulo (31/12/2026) - replaces "Monkey's Trip to the Moon" for 2/1/2027
+- topics/lulo_moon.py (15 vehicles) and lulo_moon_demo.py (3). `L3 = 1` switches moon.py to: lulo3() host, driver() = 3D Lulo inside the 2D vehicle through window masks (vehicle_win.py -> three/tex_lulo, win.json; WebGL stencil), lips follow his voice (E.env), child's lines as a badge at the bottom, no Monkey.
+- Full build: H3=1080 JOBS=three/lulo_moon_jobs.json python3 moon.py topics.lulo_moon out/LuloMoon jobs, then the same steps as build_moon_full.sh with a timeline file for topics.lulo_moon. Waiting for the user's OK on the demo.
+- Keywords (vidIQ, 31/12/2026, searches/month): surprise eggs 447k, cars for kids 212k, vehicles for kids 186k (competition 50), trucks for kids 116k, learn vehicles 78k (+76%), vehicles for toddlers 52k, learn vehicles for kids 45k, vehicle names for kids 16k (competition 36).
