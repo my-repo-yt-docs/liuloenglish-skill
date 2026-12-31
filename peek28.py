@@ -18,7 +18,7 @@ class L3:                                    # Lulo = 'k' (bubble over him), nar
     l3 = 1; host = 'k'; bdy = 0
     def clip(s, fr, T): im, p = s.c.at(T - s.t0); fr[:] = im; return p
 def fr3(fr, r, i, T, a, b):
-    if a <= T < b + .3: M3.L3 = 1; ks = ['wood_sign', 'chalkboard', 'notebook_pencil', 'tv_red', 'cloud_sky', 'sticky_pink', 'book_open']; M3.word_frame(fr, ks[i % 7], r['word'], i, CX, 205, 650, pop(T, a), 1 if T < b else 1 - (T - b) / .3)
+    if a <= T < b + .3: M3.L3 = 1; ks = ['wood_sign', 'chalkboard', 'notebook_pencil', 'tv_red', 'cloud_sky', 'sticky_pink', 'book_open']; f = M3.F3D[ks[i % 7]].shape; M3.word_frame(fr, ks[i % 7], r['word'], i, CX, 150, min(650, 375 * f[1] / f[0]), pop(T, a), 1 if T < b else 1 - (T - b) / .3)
 CX = 1190
 class Friend3(L3, Friend):
     def __init__(s, tl, r, i, n):
@@ -34,7 +34,7 @@ class Friend3(L3, Friend):
         s.c = job('friend3', [E3], s.t1 - s.t0, f"f{i:02d}_{r['key']}", env_of(s))
     def draw(s, fr, t):
         T = t + s.t0; p = s.clip(fr, T); r = s.r; calling = (s.tact < INF and s.tcall3 <= T < s.tcall3 + 1.6) or s.tc2 <= T < s.tc2 + s.sd or s.th <= T < min(s.th + s.sd, s.tb)
-        if calling: t0 = s.tcall3 if s.tact < INF and T >= s.tcall3 else s.tc2 if T >= s.tc2 else s.th; b = call_bubble(r['call'], NUMCOL[(s.i * 4) % 10], min(120, 1050 // len(r['call'])), s.i); blend(fr, rot(scl(b, back(min(1, (T - t0) / .3)) * (1 + .04 * math.sin(T * 14))), 3 * math.sin(T * 10), pivot_top=False), min(CX + 330, W - 25 - b.shape[1] / 2), 235)
+        if calling: t0 = s.tcall3 if s.tact < INF and T >= s.tcall3 else s.tc2 if T >= s.tc2 else s.th; b = call_bubble(r['call'], NUMCOL[(s.i * 4) % 10], min(120, 1050 // len(r['call'])), s.i); blend(fr, rot(scl(b, back(min(1, (T - t0) / .3)) * (1 + .04 * math.sin(T * 14))), 3 * math.sin(T * 10), pivot_top=False), min(CX + (430 if s.game == 'act' and T >= s.thu else 330), W - 25 - b.shape[1] / 2), 345 if s.game == 'act' and T >= s.thu else 235)       # below the purple 'Run like a...' badge
         cur = max([j for j, x in enumerate(s.tn) if T >= x], default=-1)
         if cur >= 0 and T < s.tb and s.fast != 1: blend(fr, scl(R.circle_spr(92, NUMCOL[cur * 3], str(cur + 1)), pop(T, s.tn[cur], .3)), CX, 165)
         if s.tb <= T < s.tb + 1.1: blend(fr, scl(fword_spr('PEEKABOO!', 150, 2), back(min(1, (T - s.tb) / .3))), CX - 60, 150)
