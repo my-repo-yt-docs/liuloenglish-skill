@@ -176,6 +176,7 @@ class PEnd(AS):
             on = s.td + j * 1.15 <= T < s.td + (j + 1) * 1.15; friend(fr, k, T, 960 + (j - (n - 1) / 2) * 380, 700, 380 if not on else 420, abs(math.sin(T * 7 + j)) * (40 if on else 20), 4 * math.sin(T * 6 + j), (j * 40) % 180, j)
         blend(fr, sprite('PT_cake', 270), 960, 965); s.people(fr, t, T, 'party', dance=True); s.talk(fr, T, 480, 500)
         blend(fr, fword_spr('PARTY TIME!' if T < s.t[-1] else 'BYE-BYE!', 125, 3), 960, 190); confetti(fr, T - s.t0 - .2, 5, 960, 80); confetti(fr, T - s.t[1], 9, 960, 80)
+HI = None       # the last 3D picture at full size (render_master puts it back under the 2D drawing: no upscaling)
 class Clip3D:
     """frames (30 fps) and character head positions of a three.js scene rendered by three/cap3d.mjs"""
     def __init__(s, f): s.f = f; s.cap = None; s.i = -1; s.img = None; s.pos = None
@@ -186,7 +187,8 @@ class Clip3D:
         if i != s.i:
             if i < s.i or i > s.i + 40: s.cap.set(cv2.CAP_PROP_POS_FRAMES, i); s.i = i - 1
             while s.i < i: ok, im = s.cap.read(); assert ok, s.f; s.i += 1
-            s.img = im if im.shape[1] == W else cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
+            s.hi = im if im.shape[1] > W else None; s.img = im if im.shape[1] == W else cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA if im.shape[1] > W else cv2.INTER_CUBIC)
+        global HI; HI = (s.hi, s.img)
         return s.img, s.pos[i]
 def bub3(s, fr, T, pos):
     """2D speech bubble over the speaker's head in the 3D picture"""

@@ -30,13 +30,15 @@ def vsound(k, long=False):
     return np.asarray(x).astype(np.float32)
 HKF = json.load(open('three/hk.json'))
 from frames import IMG_FRAMES
+import glob
+F3D = {os.path.basename(f)[:-4]: cv2.imread(f, -1) for f in glob.glob('assets/frames3d/*.png')}; RECT3 = json.load(open('assets/frames3d/rect.json')) if F3D else {}
 def tight(q):
     y, x = np.where(q[..., 3] > 60); return q[y.min():y.max() + 1, x.min():x.max() + 1]
 def word_frame(fr, kind, word, ci, cx, cy, fw, sc=1., alpha=1.):
     """user's frame with the word as large as possible; long names go on two lines"""
     if fw * sc < 80 or alpha <= .01: return
-    f = SPR['FR_' + kind]; k = fw * sc / f.shape[1]; fs = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); cy = max(cy, f.shape[0] * fw / f.shape[1] / 2 + 10); blend(fr, fs, cx, cy, alpha)
-    x0, y0, x1, y1 = IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k * 1.04, (y1 - y0) * k * .86; mx = cx - fs.shape[1] / 2 + (x0 + x1) / 2 * k; my = cy - fs.shape[0] / 2 + (y0 + y1) / 2 * k; ws = word.split(); best = None
+    f = F3D[kind] if L3 else SPR['FR_' + kind]; k = fw * sc / f.shape[1]; fs = cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); cy = max(cy, f.shape[0] * fw / f.shape[1] / 2 + 10); blend(fr, fs, cx, cy, alpha)
+    x0, y0, x1, y1 = RECT3[kind] if L3 else IMG_FRAMES[kind]; bw, bh = (x1 - x0) * k * 1.04, (y1 - y0) * k * .86; mx = cx - fs.shape[1] / 2 + (x0 + x1) / 2 * k; my = cy - fs.shape[0] / 2 + (y0 + y1) / 2 * k; ws = word.split(); best = None
     for n in range(1, min(2, len(ws)) + 1):
         for c in ([len(ws)] if n == 1 else range(1, len(ws))):
             L = [' '.join(ws[:c])] + ([' '.join(ws[c:])] if n == 2 else []); S = [tight(fword_spr(l, 200, ci + j * 3)) for j, l in enumerate(L)]; z = min(bw / max(q.shape[1] for q in S), bh / (sum(q.shape[0] for q in S) * (1.06 if n == 2 else 1)), 1.6)
@@ -96,7 +98,7 @@ class MEgg(S3):
         if s.tp <= T < s.tp + .7: blend(fr, scl(fword_spr('CRACK!', 150, 2), back(min(1, (T - s.tp) / .3))), 960, 170)
         e0 = T < (s.tp if s.fast == 1 else s.tn[0]); c = s.th if e0 else s.tc; d = s.hd if e0 else s.sd
         if c <= T < c + d: blend(fr, rot(scl(call_bubble(s.r['call'], NUMCOL[(s.i * 4) % 10], min(120, 1150 // len(s.r['call'])), s.i), back(min(1, (T - c) / .3)) * (1 + .04 * math.sin(T * 14))), 3 * math.sin(T * 10), pivot_top=False), 1250, 300)
-        if s.ts <= T < s.te + .3: word_frame(fr, ('tv_red' if len(s.r['word']) <= 4 and s.i % 2 else ('notebook_pencil', 'wood_sign', 'chalkboard')[s.i % 3]), s.r['word'], s.i, 960, 195, 640, pop(T, s.ts), 1 if T < s.te else 1 - (T - s.te) / .3)
+        if s.ts <= T < s.te + .3: word_frame(fr, (('notebook_pencil', 'tv_red', 'cloud_sky', 'wood_sign', 'chalkboard', 'sticky_pink', 'book_open')[s.i % 7] if L3 else ('tv_red' if len(s.r['word']) <= 4 and s.i % 2 else ('notebook_pencil', 'wood_sign', 'chalkboard')[s.i % 3])), s.r['word'], s.i, 960, 195, 640, pop(T, s.ts), 1 if T < s.te else 1 - (T - s.te) / .3)
         blend(fr, badge(f'Egg {s.i + 1}/{s.tot}', (230, 81, 0), 44), 165, 72)
 class MRide(S3):
     def __init__(s, tl, r, i):
