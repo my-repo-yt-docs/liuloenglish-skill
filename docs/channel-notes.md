@@ -197,3 +197,4 @@
 - Trip to the Moon v2 follows this (first reveal 0:06 instead of 0:17). `splice_head.py` re-renders only the beginning and joins it to the finished rest.
 - (user, 2026-12-30) The words on a thumbnail must match the video title (same key phrase); max one phrase and 2-3 big elements.
 - (user, 2026-12-31) Side-by-side poses look unattractive on thumbnails: show an action moment (present bursting open, friends jumping out), big happy faces, 3D background.
+- (user, 2026-12-31) NEW MASCOT DECISION: Lulo is now real 3D (three/lulo3d.js, modelled on the original 2D art; replaces the old rule "never model Lulo in 3D"). He is the main character running through all new videos, not Monkey. Titles must not be built around Monkey: use SEO keywords people search for.
