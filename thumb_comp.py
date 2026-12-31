@@ -38,6 +38,6 @@ put(lay.rotate(-4, expand=True, resample=Image.BICUBIC), 1180, 330)
 # 20 MIN badge
 b = Image.new('RGBA', (360, 360), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
 bd.ellipse([10, 10, 350, 350], fill=(229, 57, 53), outline=(255, 255, 255), width=14)
-bd.text((180, 150), '22', font=font(150), fill=(255, 255, 255), anchor='mm'); bd.text((180, 262), 'MIN', font=font(80), fill=(255, 235, 59), anchor='mm')
+bd.text((180, 150), '20+', font=font(120), fill=(255, 255, 255), anchor='mm'); bd.text((180, 262), 'MIN', font=font(80), fill=(255, 235, 59), anchor='mm')
 put(b.rotate(10, expand=True, resample=Image.BICUBIC), 1740, 190)
 can.convert('RGB').save('out/thumbnail_animal_fun.png'); can.convert('RGB').save('out/thumbnail_animal_fun.jpg', quality=92)
