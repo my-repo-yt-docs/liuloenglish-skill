@@ -1,4 +1,4 @@
-# Vehicles for Kids (Lulo 3D, 8:16) - post 2/1/2027 18:00. File: out/Lulo_Vehicles_Surprise_Eggs_1440p.mp4, thumbnail docs/thumbnail_lulo_vehicles.jpg
+# Vehicles for Kids (Lulo 3D, 8:18) - post 2/1/2027 18:00. File: out/Lulo_Vehicles_Surprise_Eggs_1440p.mp4, thumbnail docs/thumbnail_lulo_vehicles.jpg
 ## Title
 Vehicles for Kids 🚀 15 Surprise Eggs! Learn Vehicle Names: Car, Bus, Fire Truck, Train & More
 ## Description
@@ -11,23 +11,23 @@ bicycle, car, bus, motorcycle, tractor, ice cream truck, police car, ambulance, 
 
 ⏰ Chapters
 0:00 Bicycle
-0:24 Car
-0:51 Bus
-1:19 Motorcycle
-1:51 Tractor
-2:21 Say them all!
-2:32 Ice Cream Truck
-3:04 Police Car
-3:38 Ambulance
-4:10 Fire Truck
-4:42 Train
-5:13 Say them all!
-5:24 Boat
-5:53 Submarine
-6:26 Helicopter
-6:59 Airplane
-7:31 Rocket
-8:05 On the moon!
+0:25 Car
+0:52 Bus
+1:20 Motorcycle
+1:52 Tractor
+2:23 Say them all!
+2:34 Ice Cream Truck
+3:06 Police Car
+3:40 Ambulance
+4:12 Fire Truck
+4:44 Train
+5:15 Say them all!
+5:26 Boat
+5:56 Submarine
+6:29 Helicopter
+7:02 Airplane
+7:35 Rocket
+8:08 On the moon!
 
 💬 Which vehicle do you like best? Tell us in the comments!
 🔔 Subscribe to Líu Lo English and learn with Lulo!

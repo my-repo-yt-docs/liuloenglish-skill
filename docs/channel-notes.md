@@ -205,3 +205,4 @@
 - 31/12/2026 22:26: no clapping / applause sounds in the videos (music and effects).
 - 1/1/2027 07:04: full "Peekaboo Animals with Lulo" delivered (19:12, 1440p HEVC, 403 MB): no clapping, cheering kept, name boards never cover the animals' faces, sound words below the purple badge, HELLO FRIENDS above the bubble. Metadata docs/lulo_party_youtube.md.
 - 1/1/2027: background music was a bit loud at .30 → MUSIC_VOL .19 (about 4 dB lower) for the vehicles video and as the new default with the 'happy' track.
+- 1/1/2027 09:16: vehicles video rebuilt and delivered (8:18, 1440p, 234 MB): Lulo with the child voice, narrator adult, 'happy' music at .19, turning wheels, no clapping. Replaces the 31/12 file.
