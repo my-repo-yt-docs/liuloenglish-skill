@@ -210,3 +210,4 @@
 - 1/1/2027 11:32: user does not want flat colour / sunburst-ray backgrounds in thumbnails (looks generic). Use the natural 3D scenes (theme3: jungle2, farm2...) with a light depth blur and soft sunlight.
 - 1/1/2027 14:06: next video = topic 1, sea animals ("What's That Sea Animal?"). User: whale must look like a real whale; polish every animal's shape carefully; make the full video directly, no demo for this one.
 - All 15 sea animals are own 3D models (three/sea3d.js, sea3d_b.js): crab, clownfish, turtle, octopus, starfish, jellyfish, seahorse, pufferfish, stingray, squid, penguin, seal, dolphin, shark, whale. Lulo travels in an air bubble. Script: sea_story.py, build: build_sea.sh.
+- 1/1/2027 15:48: penguin redrawn (round head, soft neck, pear body, white heart face, yellow chest); the first version looked like an egg.
