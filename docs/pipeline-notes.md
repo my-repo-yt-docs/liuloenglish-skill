@@ -189,3 +189,5 @@
 - `three/store/` keeps every finished 3D clip (no words, no sound) under a hash of scene + arguments + lip-sync + length + size; `cap3d.mjs` links it (`REUSE`) instead of drawing again. `store_add.mjs JOBS` adds older clips. After changing the 3D models themselves set `"fresh": 1` in the job file.
 - Not in git (1.3 GB+); a workspace reset loses it, the clips are then drawn again.
 - Browser restarts every 3 clips (`max` in the job file): memory grew until the kernel killed one renderer.
+
+- 1/1/2027: vehicles thumbnail remade with `thumb_veh2.py` (3D scene `tveh` in party3d_t.js): natural 3D street, one huge egg with the fire truck inside, amazed Lulo, words SURPRISE EGGS!. Replaces the sunburst version. `keep` argument = recompose without redrawing 3D.
