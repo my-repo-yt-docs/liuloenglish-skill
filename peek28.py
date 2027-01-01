@@ -85,7 +85,7 @@ def voices3(T):
         for a, x in r['lines'].items(): KEY[('k' if a in kd else 'a', x)] = f"{r['key']}_{a}"
 def build(T, demo=None):
     os.environ['EGG_DEMO'] = '1'; TOPIC[0] = T; E.build(importlib.import_module('topics.egg_story')); voices3(T); [SPR.__setitem__('F_' + f[:-4], load_rgba('assets/food_hd/' + f)) for f in os.listdir('assets/food_hd') if f.endswith('.png')]; SPR['I_blank'] = np.zeros((40, 2, 4), np.uint8); os.makedirs(T.DIR3, exist_ok=True)
-    AP.farm_bg = lambda *a: None; T_GOOD[:] = [x[2] for x in T.GOOD]; E._M.MUSIC = T.MUSIC; JOBS.clear(); tl = TL(); n = len(T.ROUNDS); ks = [r['key'] for r in T.ROUNDS]; tl.scenes.append(Tease3(tl, T, ks)); tl.chapters = [(0, "Lulo's Party")]; cyc = ['rainbow', 'forest', 'meadow', 'beach', 'fence', 'jungle', 'farm']; last = 'rainbow'; c = q3 = 0
+    AP.farm_bg = lambda *a: None; T_GOOD[:] = [x[2] for x in T.GOOD]; E._M.MUSIC = T.MUSIC; E._M.MUSIC_VOL = T.MUSIC_VOL; JOBS.clear(); tl = TL(); n = len(T.ROUNDS); ks = [r['key'] for r in T.ROUNDS]; tl.scenes.append(Tease3(tl, T, ks)); tl.chapters = [(0, "Lulo's Party")]; cyc = ['rainbow', 'forest', 'meadow', 'beach', 'fence', 'jungle', 'farm']; last = 'rainbow'; c = q3 = 0
     for i, r in enumerate(T.ROUNDS):
         if demo is not None and i not in demo: continue
         if i:

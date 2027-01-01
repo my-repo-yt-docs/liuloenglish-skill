@@ -8,7 +8,7 @@ for r in R3: r['lines']['nxt'] = NX[r['key']]
 PARADE = {5: ('p5', 'a', "Five vehicles! Let's say them all!", 'park'), 10: ('p10', 'a', "Ten vehicles! Say them with me!", 'coast')}
 PG = [('pg5', 'k', "But where is the rocket?"), ('pg10', 'k', "The rocket is still hiding!")]
 END = [('m8', 'k', "We made it! I'm on the moon!"), ('m10', 'k', "Thank you, rocket! I love you, moon!"), ('m9', 'a', "Great job, Lulo! See you next time!")]
-MUSIC = 'happy'
+MUSIC = 'happy'; MUSIC_VOL = .19
 _BG = dict(motorcycle='jungle2', tractor='farm2', ice_cream_truck='rainbow', police_car='ncity')     # the user's own backgrounds in 3D
 for r in R3:
     if r['key'] in _BG: r['theme'] = r['place'] = _BG[r['key']]
