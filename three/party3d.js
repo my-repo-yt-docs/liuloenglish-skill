@@ -443,7 +443,7 @@ function eggBurst(E) { const s = world(...E.sky, E.floor), cam = new T.Perspecti
   cam.position.set(0, 3.9, 13.4); cam.lookAt(0, 3.35, 0); return { s, cam, l: dummy(), m: dummy(), up() { } }; }
 
 // thumbnail: jungle peekaboo; layer 0 = jungle (+ 3D Lulo), 1 = front bushes with the title, 2 = mask of layer 1
-function peek3(E) { const W0 = theme3('jungle2', -21, 23), s = W0.s, L = E.layer, cam = new T.PerspectiveCamera(36, W / H, .1, 200), f = new T.Group(); W0.g.position.x = E.gx || 0; W0.up(.4); s.fog = null; W0.g.children.forEach(o => { if (o.position.z > 3) o.visible = false; });
+function peek3(E) { const W0 = theme3(E.theme || 'jungle2', -21, 23), s = W0.s, L = E.layer, cam = new T.PerspectiveCamera(36, W / H, .1, 200), f = new T.Group(); W0.g.position.x = E.gx || 0; W0.up(.4); s.fog = null; W0.g.children.forEach(o => { if (o.position.z > 3) o.visible = false; });
   E.bush.forEach(([x, y, z, k, c]) => { const A = [[0x3fae2f, 0x58c43a, 0x7edb4a], [0x2f9a35, 0x46b53c, 0x66cf48]][c]; [[0, 0, 0, 1.25, 0], [1.05, -.1, .2, 1, 1], [-1.05, -.12, .2, 1, 1], [.45, .55, .25, .72, 2], [-.5, .5, .3, .7, 2], [0, -.1, .75, .85, 1], [.95, .45, .1, .55, 2], [-.95, .42, .1, .55, 0]].forEach(([a, b, d, r, i]) => f.add(s2(r * k, matte(A[i]), x + a * k, y + b * k, z + d * k))); });
   E.fl.forEach(([x, y, z, k, c]) => { const d = daisy(x, z, c, k, .3); d.position.y = y; f.add(d); }); title3(E.t, E.w, 0, E.ty, 4.6, E.tc, E.oc, f);
   if (E.lulo) { const l = makeLulo(); l.scale.setScalar(E.lulo[3]); l.position.set(...E.lulo.slice(0, 3)); l.pose(E.pose); f.add(l); }
