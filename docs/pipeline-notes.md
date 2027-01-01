@@ -198,3 +198,5 @@
 - **User 1/1/2027: the mascot must change places more often.** Every scene gets a `way` ([[time, x, z], ...], `walkAt`), Lulo comes in from the side, goes to look, runs to the friend to celebrate; 6 layouts alternate left / middle / right; on the right he faces left (`faceIt`).
 
 - 1/1/2027: **Doctor Lulo** (body parts): assets/doctor_hd (sad + happy pose per animal). `doctor_rig.py` (also repairs the drawings), `three/actor3d.js` makeActor(name, height), scenes `three/doctor.part.js` (clinic, curtain with shadow, dressDoctor coat, tools, dRoom, dGroup, dRow), doctor_story.py, build_doctor.sh, thumb_doctor.py. `lift()` keeps a mark over the same spot of a picture when it is drawn nearer to the camera.
+
+- **User 2/1/2027: "Giọng con vật hơi chưa rõ".** Don't pitch the KittenTTS child's voice up or down for animals. Use `animal_voices.py`: one clean Kokoro speaker per animal (am_puck, af_bella, af_nova, am_fenrir, am_michael, af_sky, am_eric), raised 6-22 %, presence 2-5 kHz, louder (rms .155), slow. `replace()` keeps each line's length, so only the sound is rendered again (render_chunks -1, then mux with -c:v copy).
