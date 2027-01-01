@@ -1,4 +1,4 @@
-# Dinosaur eggs (Lulo in Dinosaur Valley, 5:50). File: out/Lulo_Dinosaur_Surprise_Eggs_1440p.mp4, thumbnail docs/thumbnail_dino.jpg
+# Dinosaur eggs (Lulo in Dinosaur Valley, 5:44). File: out/Lulo_Dinosaur_Surprise_Eggs_1440p.mp4, thumbnail docs/thumbnail_dino.jpg
 ## Title
 Dinosaur Eggs! 🦖 Guess 12 Dinosaurs with Lulo | Dinosaurs for Kids, Names & Roars
 ## Description

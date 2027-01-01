@@ -133,7 +133,7 @@ def overlay(fr, s, T, p):
     if l[2] == 'a': blend(fr, scl(badge(l[3], (57, 73, 171), 58), pop(T, l[0], .25)), 960, 1005); return
     x, y = p[0][0] * W, p[0][1] * H; b = speech_bubble(l[3], (38, 166, 154), 50, tail='left'); hw, hh = b.shape[1] / 2, b.shape[0] / 2
     if hasattr(s, 'party'): blend(fr, scl(b, pop(T, l[0], .25)), 960, 1080 - hh - 15); return
-    blend(fr, scl(b, pop(T, l[0], .25)), hw + 20 if s.kind == 'dinoGiant' else min(max(hw + 20, min(x + hw * .5, 1000 - hw if s.kind == 'dinoEgg' and hw < 480 else W)), W - hw - 20), max(y - hh, hh + 15))
+    blend(fr, scl(b, pop(T, l[0], .25)), hw + 20 if s.kind == 'dinoGiant' else min(max(hw + 20, min(x + hw * .5, (880 if s.name == 'pachycephalosaurus' else 1000) - hw if s.kind == 'dinoEgg' and hw < 480 else W)), W - hw - 20), max(y - hh, hh + 15))
 class CT: MUSIC = 'happy'; MUSIC_VOL = .18
 AP.E._M.MUSIC = 'happy'; AP.E._M.MUSIC_VOL = .18; R.CUR_T = CT; build()
 if __name__ == '__main__':
