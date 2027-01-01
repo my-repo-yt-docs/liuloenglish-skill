@@ -191,3 +191,5 @@
 - Browser restarts every 3 clips (`max` in the job file): memory grew until the kernel killed one renderer.
 
 - 1/1/2027: vehicles thumbnail remade with `thumb_veh2.py` (3D scene `tveh` in party3d_t.js): natural 3D street, one huge egg with the fire truck inside, amazed Lulo, words SURPRISE EGGS!. Replaces the sunburst version. `keep` argument = recompose without redrawing 3D.
+
+- 1/1/2027: **Pictures -> 3D puppets** (user's idea, approved way for animals): the user makes 2x2 sheets with ChatGPT (glossy 3D toy style, side view facing left, legs/tail separate, transparent). `dino_rig.py` cuts each animal, builds depth and movement weights (head, jaw, tail, legs, arms, wings; points are sheet pixels), `three/dino3d.js` = `makeDino(name, height)` with `.up(t,{walk,roar,sing,head,tail})`, `.dark()`. Much nicer than modelling shapes in code. Scenes: `three/dino.part.js` (dinoEgg, dinoGiant, dinoRow, dinoRide, 4 valley backgrounds with volcano). Use the slim texture folder `three/tex_dn` (memory!). Video: dino_story.py / build_dino.sh. Thumbnail: thumb_dino.py.

@@ -13,7 +13,7 @@ export function makeDino(k, H = 3.4, depth = .17) {
   G.dark = d => { o.material = d ? sil : mt; }; G.w = r.w * H; G.mesh = o; const rot = (v, P, a, w) => { const x = v[0] - P[0], y = v[1] - P[1], c = C(a * w), s = S(a * w); v[0] = P[0] + x * c - y * s; v[1] = P[1] + x * s + y * c; };
   G.pose = (q = {}) => { const wk = q.walk, v = [0, 0, 0]; for (let i = 0; i < N; i++) { v[0] = b[i * 3]; v[1] = b[i * 3 + 1]; v[2] = b[i * 3 + 2]; const h = hd[i] / 255;
       if (jw[i]) rot(v, r.jp, q.jaw || 0, jw[i] / 255); for (const l of AR) if (l.w[i]) rot(v, l.p, (q.arm || 0), l.w[i] / 255);
-      if (wk !== undefined) for (const l of LG) if (l.w[i]) { const a = wk + (l.ph ? PI : 0), w = l.w[i] / 255; rot(v, l.p, .2 * (q.step ?? 1) * S(a), w); v[1] += .045 * (q.step ?? 1) * Math.max(0, C(a)) * w; }
+      if (wk !== undefined) for (const l of LG) if (l.w[i]) { const a = wk + (l.ph ? PI : 0), w = l.w[i] / 255; rot(v, l.p, .2 * (q.step ?? 1) * S(a), w); v[1] += .065 * (q.step ?? 1) * Math.max(0, C(a)) * w; }
       if (q.flap !== undefined) WG.forEach(w => { if (w[i]) { const u = w[i] / 255; v[1] += .3 * u * S(q.flap - u * .7); v[2] += .12 * u * C(q.flap); } }); if (tl[i]) { const w = tl[i] / 255; rot(v, r.tp, (q.tail || 0), w * w * .6 + w * .4); v[2] -= .1 * w * w + (q.tailz || 0) * w * w; }
       if (h) { rot(v, r.hp, q.head || 0, h); v[2] += .05 * h; } const sq = q.sq || 0; v[0] *= 1 + sq * .5; v[1] *= 1 - sq; p.set(v, i * 3); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); };
   // ready-made life: o = {walk, roar}

@@ -137,7 +137,7 @@ def overlay(fr, s, T, p):
 class CT: MUSIC = 'happy'; MUSIC_VOL = .18
 AP.E._M.MUSIC = 'happy'; AP.E._M.MUSIC_VOL = .18; R.CUR_T = CT; build()
 if __name__ == '__main__':
-    md = sys.argv[1]; J = dict(tex='tex_dino', w=2560, h=1440, max=3); print([(f'{int(t + .5) // 60}:{int(t + .5) % 60:02d}', n) for t, n in tl.chapters])
+    md = sys.argv[1]; J = dict(tex='tex_dn', w=2560, h=1440, max=3); print([(f'{int(t + .5) // 60}:{int(t + .5) % 60:02d}', n) for t, n in tl.chapters])
     if md == 'jobs': json.dump(dict(J, jobs=JOBS), open('three/dino_jobs.json', 'w')); print(len(JOBS), sum(j['dur'] for j in JOBS) * 30)
     if md == 'prev':
         only = sys.argv[2].split(',') if len(sys.argv) > 2 else None; S2 = []; J2 = []
