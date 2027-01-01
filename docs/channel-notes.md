@@ -211,3 +211,4 @@
 - 1/1/2027 14:06: next video = topic 1, sea animals ("What's That Sea Animal?"). User: whale must look like a real whale; polish every animal's shape carefully; make the full video directly, no demo for this one.
 - All 15 sea animals are own 3D models (three/sea3d.js, sea3d_b.js): crab, clownfish, turtle, octopus, starfish, jellyfish, seahorse, pufferfish, stingray, squid, penguin, seal, dolphin, shark, whale. Lulo travels in an air bubble. Script: sea_story.py, build: build_sea.sh.
 - 1/1/2027 15:48: penguin redrawn (round head, soft neck, pear body, white heart face, yellow chest); the first version looked like an egg.
+- 1/1/2027 16:45: sea animals video delivered (6:19, 1440p HEVC, 309 MB, new penguin). Suggested posting 4/1/2027, vehicles 2/1. Metadata docs/lulo_sea_youtube.md. Peekaboo RlFkMPxS1ZE: 297 views at 15:07 (49 at 13:00), tags added 15:07.
