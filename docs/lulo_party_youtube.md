@@ -11,37 +11,37 @@ cow, lion, dog, frog, pig, tiger, duck, giraffe, rabbit, sheep, crocodile, cat, 
 
 ⏰ Chapters
 0:00 Lulo's Party! Cow
-0:31 Lion
+0:32 Lion
 1:08 Dog
-1:48 Frog
+1:49 Frog
 2:29 Pig
-3:09 Tiger
+3:10 Tiger
 3:48 Duck
-4:25 Hello, friends!
+4:26 Hello, friends!
 4:38 Giraffe
-5:16 Rabbit
+5:17 Rabbit
 5:57 Sheep
 6:35 Crocodile
-7:17 Cat
-7:55 Horse
+7:18 Cat
+7:56 Horse
 8:36 Owl
-9:11 Hello again!
-9:24 Parrot
-10:06 Donkey
+9:12 Hello again!
+9:25 Parrot
+10:07 Donkey
 10:46 Snake
-11:25 Goat
+11:26 Goat
 12:05 Hippo
-12:45 Rooster
-13:26 Wolf
-14:00 Hello, everyone!
-14:13 Bear
-14:54 Zebra
-15:34 Hen
-16:14 Goose
-16:50 Gorilla
+12:46 Rooster
+13:27 Wolf
+14:01 Hello, everyone!
+14:14 Bear
+14:55 Zebra
+15:35 Hen
+16:15 Goose
+16:51 Gorilla
 17:30 Turkey
-18:07 Elephant
-18:45 Party time!
+18:08 Elephant
+18:46 Party time!
 
 💬 Which animal is your favorite? Tell us in the comments!
 🔔 Subscribe to Líu Lo English and learn with Lulo!

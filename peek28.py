@@ -62,7 +62,7 @@ class Roll3(L3, AP.Roll):
         T = t + s.t0; p = s.clip(fr, T); C7 = [(211, 47, 47), (46, 125, 50), (57, 73, 171), (230, 81, 0), (0, 121, 107), (25, 118, 210), (173, 20, 87)]
         for j, r in enumerate(s.rs):
             if T >= s.ts[j]: x, y = p[2 + j]; blend(fr, scl(badge(r['word'], C7[j], 46), pop(T, s.ts[j], .3)), x * W, y * H)
-        if T < s.ts[0]: blend(fr, scl(fword_spr('HELLO, FRIENDS!', 125, 4), pop(T, s.t0 + .1, .3)), 1180, 420)
+        if T < s.ts[0]: blend(fr, scl(fword_spr('HELLO, FRIENDS!', 125, 4), pop(T, s.t0 + .1, .3)), 1180, 170)
         bub3(s, fr, T, p)
 class End3(L3, AP.BigEnd):
     def __init__(s, tl, T):

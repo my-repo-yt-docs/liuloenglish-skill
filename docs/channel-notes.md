@@ -203,3 +203,4 @@
 - 31/12/2026 21:35, the user: Lulo now plays a CHILD and has the child's voice (Kiki, `kid`); the narrator keeps the old adult voice (af_heart, `say`), shown as a badge at the bottom. topics: HOST = 'k'.
 - 31/12/2026 21:38: redo the peekaboo compilation (nA2F5jpgskQ, still private) in this style FIRST, then the vehicles video. Monkey is REMOVED as host: Lulo gives the party ("my party"); new title and description needed.
 - 31/12/2026 22:26: no clapping / applause sounds in the videos (music and effects).
+- 1/1/2027 07:04: full "Peekaboo Animals with Lulo" delivered (19:12, 1440p HEVC, 403 MB): no clapping, cheering kept, name boards never cover the animals' faces, sound words below the purple badge, HELLO FRIENDS above the bubble. Metadata docs/lulo_party_youtube.md.
