@@ -196,3 +196,5 @@
 
 - 1/1/2027: **Hungry Monster** (fruit + colours): user's pictures assets/fruit_hd. `puff_rig.py` -> meshes and a fur mask, `three/puff3d.js` = makeFruit / makeMonster (`.fur(from, to, k)` colour wave, patterns: stripes, dots, pine, rainbow...), scenes `three/fruit.part.js` (mEat, mTalk, mRow), fruit_story.py, build_fruit.sh, thumb_fruit.py. Third voice 'm' = child's voice pitched down (.8).
 - **User 1/1/2027: the mascot must change places more often.** Every scene gets a `way` ([[time, x, z], ...], `walkAt`), Lulo comes in from the side, goes to look, runs to the friend to celebrate; 6 layouts alternate left / middle / right; on the right he faces left (`faceIt`).
+
+- 1/1/2027: **Doctor Lulo** (body parts): assets/doctor_hd (sad + happy pose per animal). `doctor_rig.py` (also repairs the drawings), `three/actor3d.js` makeActor(name, height), scenes `three/doctor.part.js` (clinic, curtain with shadow, dressDoctor coat, tools, dRoom, dGroup, dRow), doctor_story.py, build_doctor.sh, thumb_doctor.py. `lift()` keeps a mark over the same spot of a picture when it is drawn nearer to the camera.
