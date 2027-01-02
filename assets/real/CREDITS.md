@@ -5,3 +5,4 @@ Free for commercial use (Pexels License / Mixkit Stock Video Free License). Mixk
 - monkey: Florian Delée, pexels.com/video/35382114
 - pig: Zakhar Vozhdaienko, pexels.com/video/32541126
 - dog: mixkit.co/free-stock-video/dog-licking-nose-1551
+Construction (Pexels): excavator Val А 35647502; dump_truck 13375649; cement_mixer TR Studio 38780373; crane 18652468; road_roller 10333669; tractor Jonathan David 32076927
