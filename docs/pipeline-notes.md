@@ -208,3 +208,5 @@
 - Puppets from the user's four sheets `assets/zodiac_hd/z1-z4.png` through `zodiac_rig.py`; build the slim folder `three/tex_zod` with it.
 - `merge_parts.py name:MARK[:scene,...]` puts a part file into party3d.js and builds the bundle.
 - `three/store/` is the user's reuse store: never delete it to free disk space (the files are hard links, so deleting frees almost nothing). Rebuild: `node store_add.mjs X_jobs.json` for every job file.
+- Real clips: `assets/real/*.mp4` (1280x720, 30 fps, all-intra), scene `zTV` (3D screen, Lulo with a star pointer), `real_tv()` in zodiac_story.py; the overlay lays the clip only on the dark screen pixels. Pexels file links: WebFetch of the video page, "Edit in Canva" link. Mixkit: only "Stock Video Free License".
+- Finished: out/Lulo_Animal_Race_1440p.mp4 (5:50, 253 MB), delivered 2/1/2027.
