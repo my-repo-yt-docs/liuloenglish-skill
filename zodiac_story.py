@@ -105,6 +105,14 @@ def ride(ks, ln, i, m=1, rider=None):
         if rider: e.update(rider=rider, rsing=[[o(x[0]), o(x[1])] for x in s.L if x[2][0] == 'm'], way=[[0, -4.6 * m, 1.9], [o(T_[1]), -3.9 * m, 2.2], [o(T_[-1]) - .1, 4.2 * m, 2.1]])
         s.m = m; return e
     return f
+def real_tv(ks, ln, end, i, side):
+    """short real clips (about 2 s each) on the 3D screen, Lulo points at them"""
+    def f(s):
+        o = s.o; fx(sfx_whoosh(), s.t0 + .05, .5); tl.t += .15; a = s.ln('look', *ln, .25); s.tv = []; s.side = side
+        for j, (k, r, x) in enumerate(ks): t = tl.t; s.tv.append((t, k)); fx(sfx_pop(), t, .7); fx(animal_snd(k, .9, .055), t + .95); s.ln(k, r, x, 0); tl.t = t + 2.1
+        s.tve = tl.t; b = s.ln('end', 'k', end, .35); fx(real('high_cheer', .3, 1.7, .5), b); tl.t += .2; X = -4.5 * side
+        return dict(i=i, side=side, way=[[0, X, 1.0], [o(s.tv[1][0]) - .1, X * 1.03, 1.35], [o(s.tv[2][0]) - .1, X, .9], [o(b), X * .97, 1.5]], point=[[o(a), o(s.tv[0][0]) + .9], [o(s.tv[1][0]), o(s.tv[1][0]) + 1.0], [o(s.tv[2][0]), o(s.tv[2][0]) + 1.0]], cf=[o(b)], seq=[[0, 'excited'], [o(s.tv[0][0]), 'happy'], [o(s.tv[1][0]), 'surprised'], [o(s.tv[2][0]), 'love'], [o(b), 'dance']])
+    return f
 def lion(s):
     o = s.o; drums(s.t0, s.t0 + 99 if 0 else s.t0 + 11.3); tl.t += .9; a = s.ln('look', 'a', "Look! It's a lion dance!", .5); b = s.ln('wow', 'k', "Wow! Dance with the lion!", .7); j1 = math.ceil((tl.t - s.t0) / BEAT) * BEAT; c = s.ln('boom', 'a', "Boom, boom, boom! Hear the drum!", 1.1); d = s.ln('fun', 'k', "This is so much fun!", .6); tl.t = s.t0 + math.ceil((tl.t - s.t0) / BEAT + 1) * BEAT; [fx(sfx_whoosh(), s.t0 + x, .8) for x in (j1, j1 + 8 * BEAT)]; fx(real('high_cheer', .33, 2, .5), d); fx(real('p_boom1', .2), s.t0 + 1.2)
     return dict(i=6, beat=BEAT, jump=[round(j1, 3), round(j1 + 8 * BEAT, 3)], fire=1, cf=[o(a), o(d)], way=[[0, -9, 1.8], [.3, -3.9, 1.8], [o(c) - .1, 3.9, 2.0], [o(d) - .2, -3.7, 1.8]], seq=[[0, 'surprised'], [o(a), 'excited'], [o(b), 'dance'], [o(c), 'happy'], [o(d), 'dance']])
@@ -129,9 +137,15 @@ def build():
         ch(r[1]); scene(r[0], 'zEnv', animal(i, r))
         if i % 4 == 3:
             q = i // 4; ch('Say Them All!'); k4 = K[i - 3:i + 1]; scene(f'recap{i}', 'zRow', recap(k4, ("Let's say them all!", "Say them with Lulo!", "One more time!")[q], (2, 0, 1)[q], q % 2, q)); G = [([k4[1], k4[3], k4[0]], 1), ([k4[2], k4[0], k4[1]], 0)]; [scene(f'find{i}{n}', 'zRow', find(g, j, (q * 2 + n + 3) % 6, (q + n) % 2)) for n, (g, j) in enumerate(G)]
+            if i == 3: scene('tv0', 'zTV', real_tv([('ox', 'k', "A real ox!"), ('tiger', 'a', "A real tiger!"), ('rabbit', 'k', "A real rabbit!")], ('a', "Look! Real animals!"), "So cute!", 1, 1))
+            if i == 11: scene('tv1', 'zTV', real_tv([('monkey', 'a', "A real monkey!"), ('dog', 'k', "A real dog!"), ('pig', 'a', "A real pig!")], ('k', "More real animals!"), "I love animals!", 2, -1))
             if i == 7: beat(); ch('Lion Dance'); scene('lion', 'zLion', lion)
     ch('Count to 12'); scene('finish', 'zFinish', finish); ch('Year of the Goat'); scene('year', 'zGoat', year); scene('party', 'zRow', party); print('dur', round(tl.t, 1), len(SC), flush=True)
 FRM = ['tv_red', 'chalkboard', 'cloud_sky', 'notebook_pencil', 'sticky_pink', 'book_open', 'wood_sign']
+_RV = {}
+def real_frame(k, t, wh):
+    if k not in _RV: _RV.clear(); _RV[k] = cv2.VideoCapture(f'assets/real/{k}.mp4')
+    c = _RV[k]; n = int(c.get(7)) - 1; i = max(0, int(t * 30)) % (2 * n); c.set(cv2.CAP_PROP_POS_FRAMES, i if i < n else 2 * n - i); return cv2.resize(c.read()[1], wh, interpolation=cv2.INTER_AREA)
 _TT = {}
 def title(t, sz):
     """rainbow letters with a wide white edge, readable on lanterns and night sky"""
@@ -141,6 +155,14 @@ def title(t, sz):
 def overlay(fr, s, T, p):
     C5 = [(211, 47, 47), (46, 125, 50), (57, 73, 171), (230, 81, 0), (0, 121, 107)]; rm = s.kind == 'zEnv'
     if s.name == 'cold': blend(fr, scl(title('GREAT ANIMAL RACE!', 125), pop(T, s.t0 + .1, .3) * (1 + .015 * math.sin(T * 9))), 960, 85)
+    if s.kind == 'zTV':
+        x0, y0, x1, y1 = int(p[2][0] * W) - 3, int(p[2][1] * H) - 8, int(p[3][0] * W) + 9, int(p[3][1] * H) + 2; j = max([j for j, q in enumerate(s.tv) if T >= q[0]], default=-1)
+        reg = fr[y0:y1, x0:x1]; m = cv2.GaussianBlur((reg.max(2) < 45).astype(np.float32), (3, 3), 0)[..., None]      # only the dark screen: the star of the pointer stays in front
+        im = real_frame(s.tv[max(j, 0)][1], (T - s.tv[j][0]) if j >= 0 else 0, (x1 - x0, y1 - y0)).astype(np.float32)
+        if j < 0: q = pop(T, s.t0 + .1, .4); im = np.full_like(im, (60, 70, 200)) 
+        fl = max(0, 1 - (T - s.tv[j][0]) / .22) if j >= 0 else 0; im = im * (1 - fl) + 255 * fl; fr[y0:y1, x0:x1] = (reg * (1 - m) + im * m).astype(np.uint8)
+        if j < 0: blend(fr, scl(title('REAL ANIMALS!', 118), q), (x0 + x1) / 2, (y0 + y1) / 2)
+        elif T < s.tve: k = s.tv[j][1]; blend(fr, scl(badge(k.capitalize(), C5[j], 70), pop(T, s.tv[j][0] + .1, .3)), (x0 + x1) / 2, y1 + 8)
     bxx = min(max(p[2][0] * W, 400), W - 400) if rm else 800
     if getattr(s, 'n', None):
         cur = max([j for j, x in enumerate(s.n) if T >= x], default=-1)
@@ -158,7 +180,7 @@ def overlay(fr, s, T, p):
         if hasattr(s, 'find'): blend(fr, scl(badge(f'Find the {s.find}!', (211, 47, 47), 76), pop(T, s.L[0][0], .3)), 690 if s.rt else 1230, 105)
     if hasattr(s, 'party'): blend(fr, scl(title('BYE-BYE!' if T >= s.tb else 'HAPPY NEW YEAR!', 105), 1 + .03 * math.sin(T * 11)), 960, 75)
     l = next((l for l in s.L if l[0] <= T < l[1] + .22), None)
-    if not l or l[2] in ('K', 'k!') or (hasattr(s, 'tw') and s.tw <= T < s.te) or (hasattr(s, 'find') and l[2] == 'a'): return
+    if not l or l[2] in ('K', 'k!') or (hasattr(s, 'tw') and s.tw <= T < s.te) or (hasattr(s, 'find') and l[2] == 'a') or (s.kind == 'zTV' and T >= s.tv[0][0] and T < s.tve) or (s.kind == 'zTV' and l[2] == 'a'): return
     if l[2] == 'a': blend(fr, scl(badge(l[3], (57, 73, 171), 58), pop(T, l[0], .25)), 960, 1005); return
     if l[2][0] == 'm': x, y = (1230, 330) if s.name == 'year' else (1060, 330); b = speech_bubble(l[3], (230, 126, 34), 54, tail='left'); blend(fr, scl(b, pop(T, l[0], .25)), x + (260 if s.name == 'year' else 200), y - 40); return
     x, y = p[0][0] * W, p[0][1] * H; b = speech_bubble(l[3], (38, 166, 154), 50, tail='left'); hw, hh = b.shape[1] / 2, b.shape[0] / 2; cen = rm and p[2][0] * W > x
@@ -174,7 +196,7 @@ if __name__ == '__main__':
         only = sys.argv[2].split(',') if len(sys.argv) > 2 else None; S2 = []; J2 = []
         for j, s in zip(JOBS, SC):
             if only and s.name not in only and s.kind not in only: continue
-            d = s.t1 - s.t0; q = dict(j); q['prev'] = [round(x - s.t0, 2) for x in (s.tb - .4, s.tb + 2.6, s.tw + .9, s.tn + .6, s.tr + .9, s.L[-1][0] + .5)] if s.kind == 'zEnv' else [round(d * .2, 2), round(d * .45, 2), round(d * .7, 2), round(d * .92, 2)]; J2.append(q); S2.append(s)
+            d = s.t1 - s.t0; q = dict(j); q['prev'] = [round(x - s.t0, 2) for x in (s.tb - .4, s.tb + 2.6, s.tw + .9, s.tn + .6, s.tr + .9, s.L[-1][0] + .5)] if s.kind == 'zEnv' else ([.8, round(s.tv[0][0] - s.t0 + .7, 2), round(s.tv[1][0] - s.t0 + .6, 2), round(s.tv[2][0] - s.t0 + 1.2, 2), round(d - .7, 2)] if s.kind == 'zTV' else [round(d * .2, 2), round(d * .45, 2), round(d * .7, 2), round(d * .92, 2)]); J2.append(q); S2.append(s)
         json.dump(dict(J, w=1280, h=720, max=999, jobs=J2), open('three/zodiac_p.json', 'w')); subprocess.run('node cap3d.mjs zodiac_p.json', shell=True, cwd='three'); i = 0; fs = []; PJ = json.load(open('three/prev/pos.json')) if os.path.exists('three/prev/pos.json') else None
         for j, s in zip(J2, S2):
             for q in j['prev']: fr = cv2.resize(cv2.imread(f'three/prev/{i:02d}.jpg'), (W, H)); overlay(fr, s, s.t0 + q, PJ[i]); i += 1; fs.append(cv2.resize(fr, (853, 480)))
