@@ -218,3 +218,8 @@
 - Story `house_story.py`, build `build_house.sh`. Keep recognisable people out of the real clips.
 - Do not let the child voice say "dig" alone: it sounds like a bad word (use "scoop").
 - Finished: out/Lulo_Builds_a_House_1440p.mp4 (4:51, 196 MB), delivered 2/1/2027.
+
+## Lulo's Ice Cream Shop (2/1/2027)
+- `three/ice.part.js` (IX): `iceSet(0-6)` places (shop street, candy land, pier, ice-cream mountains, park, pink shop, night carnival), `seller()` = Lulo with whipped-cream hat and apron, `mixer(a, b, c)` color mixing machine, `tub(c)`, `cone5(c)`, `tower()` = 8 scoops falling one by one, `truckI`. Scenes iOpen, iServe, iTower, iRow, iRide, iTV, iParty. Textures `three/tex_ice/`.
+- Story `ice_story.py`, build `build_ice.sh`, thumbnail `thumb_ice.py` (kind `tice` in party3d_d.js).
+- Titles next to a tall tower sit at the side, never over it. Pexels files of ROMAN ODINTSOV need the `uhd_2732_1440_30fps` pattern.
