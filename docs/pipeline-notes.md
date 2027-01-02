@@ -210,3 +210,9 @@
 - `three/store/` is the user's reuse store: never delete it to free disk space (the files are hard links, so deleting frees almost nothing). Rebuild: `node store_add.mjs X_jobs.json` for every job file.
 - Real clips: `assets/real/*.mp4` (1280x720, 30 fps, all-intra), scene `zTV` (3D screen, Lulo with a star pointer), `real_tv()` in zodiac_story.py; the overlay lays the clip only on the dark screen pixels. Pexels file links: WebFetch of the video page, "Edit in Canva" link. Mixkit: only "Stock Video Free License".
 - Finished: out/Lulo_Animal_Race_1440p.mp4 (5:50, 253 MB), delivered 2/1/2027.
+
+## Lulo Builds a House (construction machines, 2/1/2027) - no pictures needed
+- `three/mach.part.js` (MX): eight machines made of real 3D parts: `machine(key)` -> group with `.up(t, { d: metres driven, on, a1/a2/a3 (excavator), tip/load, bl, sp, lift/bricks, bo/ext/rope/tw (crane) })`, `.h/.f/.b` sizes, `.dark()` for shadows; `fuse()` merges a rigid group into one mesh per material (fast on the software renderer).
+- `three/site.part.js` (CX): `siteSet(0-6, time of day)`, `builder()` = Lulo with hard hat and safety vest, `houseB().set(step, p)` = the house grows in 8 steps, scenes cOpen, cGuess (garage), cWork, cRow, cRide, cHook, cTV (construction screen for real clips), cFinal, cParade.
+- Wrap new part files in an IIFE (`const X = (() => { ... })()`), so short helper names cannot clash.
+- Story `house_story.py`, build `build_house.sh`. Keep recognisable people out of the real clips.
