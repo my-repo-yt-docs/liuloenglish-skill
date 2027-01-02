@@ -1,0 +1,5 @@
+import { chromium } from 'playwright'; import fs from 'fs';
+const job = JSON.parse(fs.readFileSync('pf.json')), tx = {}; for (const f of fs.readdirSync(job.tex).filter(f => f.endsWith('.png'))) tx[f.slice(0, -4)] = 'data:image/png;base64,' + fs.readFileSync(job.tex + '/' + f).toString('base64');
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 2560, height: 1440 } });
+await p.setContent('<body></body>'); await p.evaluate(([t, d]) => { window.TEX = t; window.DIM = d; window.VW = 2560; window.VH = 1440; window.SS = 1; }, [tx, {}]); await p.addScriptTag({ path: 'party3d.bundle.js' }); await p.waitForFunction('window.READY'); await p.evaluate('pre()');
+for (const j of job.jobs) { await p.evaluate(j => { window.JENV = j.env; window.P3 = true; load(j.kind, ...j.args); }, j); await p.evaluate('frame(0)'); await p.waitForTimeout(600); await p.evaluate('frame(1)'); const t = Date.now(); for (let i = 0; i < 6; i++) await p.evaluate(t => frame(t), 2 + i * .2); console.log(j.name, (Date.now() - t) / 6, 'ms'); } await b.close();

@@ -1,0 +1,1 @@
+{"tex": "tex_moon", "w": 960, "h": 540, "jobs": [{"kind": "rideRocket", "args": [{"key": "rocket", "blast": 3.5}], "dur": 9.86, "out": "moon_full/ride_rocket.mp4", "prev": [2, 3.2, 4.6, 6.5]}, {"kind": "moonEnd", "args": [{"key": "rocket"}], "dur": 10.37, "out": "moon_full/end.mp4", "prev": [0.4, 0.9, 2, 7]}]}
