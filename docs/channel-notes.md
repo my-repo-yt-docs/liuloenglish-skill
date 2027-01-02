@@ -212,3 +212,8 @@
 - All 15 sea animals are own 3D models (three/sea3d.js, sea3d_b.js): crab, clownfish, turtle, octopus, starfish, jellyfish, seahorse, pufferfish, stingray, squid, penguin, seal, dolphin, shark, whale. Lulo travels in an air bubble. Script: sea_story.py, build: build_sea.sh.
 - 1/1/2027 15:48: penguin redrawn (round head, soft neck, pear body, white heart face, yellow chest); the first version looked like an egg.
 - 1/1/2027 16:45: sea animals video delivered (6:19, 1440p HEVC, 309 MB, new penguin). Suggested posting 4/1/2027, vehicles 2/1. Metadata docs/lulo_sea_youtube.md. Peekaboo RlFkMPxS1ZE: 297 views at 15:07 (49 at 13:00), tags added 15:07.
+
+## Real video clips (user rule, 2/1/2027, for every next video)
+- Put in a little real footage of the things taught (free for commercial use: Pexels through vidIQ `find_broll`, Mixkit), not much: about 2-2.5 seconds per clip.
+- The clip plays inside a decorated 3D frame (never bare full screen), with Lulo next to it: he points at it, leans in, copies the movement.
+- Credit the Pexels/Mixkit authors in the description. No people's faces, no scary or hurt animals.
