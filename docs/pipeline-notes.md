@@ -202,3 +202,9 @@
 - **User 2/1/2027: "Giọng con vật hơi chưa rõ".** Don't pitch the KittenTTS child's voice up or down for animals. Use `animal_voices.py`: one clean Kokoro speaker per animal (am_puck, af_bella, af_nova, am_fenrir, am_michael, af_sky, am_eric), raised 6-22 %, presence 2-5 kHz, louder (rms .155), slow. `replace()` keeps each line's length, so only the sound is rendered again (render_chunks -1, then mux with -c:v copy).
 
 - 2/1/2027: **Short "Feed the Monster"** (1080x1920, 28 s, ~5 min to render): short_monster.py (prev | full | comp) + mShort scene (three/mshort.part.js). 6 fruits, one every 3.5 s, name -> bite -> ??? -> new colour; burp turns him white again so the end runs into the start. Change FR for new episodes. Monster voice = clean am_fenrir.
+
+## Great Animal Race (Tet 2027, 2/1/2027)
+- `zodiac_story.py` (voices | jobs | prev), `zodiac_story_tl.py`, `build_zodiac.sh`, `three/zset.part.js` (seven NEW places, `tetSet(0-6)`: village street, peach forest, river with red bridge, rice terraces, bamboo forest, mountain above the clouds, night lantern festival), `three/zodiac.part.js` (zOpen, zEnv red envelope, zRide, zRow, zLion, zFinish, zGoat). User: new backgrounds for new topics, not the old ones again.
+- Puppets from the user's four sheets `assets/zodiac_hd/z1-z4.png` through `zodiac_rig.py`; build the slim folder `three/tex_zod` with it.
+- `merge_parts.py name:MARK[:scene,...]` puts a part file into party3d.js and builds the bundle.
+- `three/store/` is the user's reuse store: never delete it to free disk space (the files are hard links, so deleting frees almost nothing). Rebuild: `node store_add.mjs X_jobs.json` for every job file.
