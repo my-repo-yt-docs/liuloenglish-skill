@@ -224,3 +224,8 @@
 - Story `ice_story.py`, build `build_ice.sh`, thumbnail `thumb_ice.py` (kind `tice` in party3d_d.js).
 - Titles next to a tall tower sit at the side, never over it. Pexels files of ROMAN ODINTSOV need the `uhd_2732_1440_30fps` pattern.
 - Finished: out/Lulo_Ice_Cream_Shop_1440p.mp4 (3:55, 158 MB), delivered 2/1/2027.
+
+## Lulo's Magic Garden (2/1/2027)
+- `three/garden.part.js` (VX): `veg(key, size)` = 8 vegetables with faces (carrot, tomato, corn, potato, pumpkin, onion, broccoli, peas), `farmer()` = Lulo with straw hat and dungarees, `gardenSet(0-6)` places (farm, sunflowers, greenhouse, orchard, lavender, mushrooms + rainbow, sunset party). Scenes vGrow (pull out / bud opens), vPull (everybody pulls the giant carrot), vRow, vRide (tractor + wagon), vTV, vParty.
+- `farm_rig.py`: the farm animals with red scarves (tex_party) as puffy actors for `makeActor` (cow, pig, horse, sheep, goat, donkey, duck, bunny, dog, hen), textures `three/tex_gar/`; their voices are in `animal_voices.py`.
+- Story `garden_story.py`, build `build_gar.sh`, thumbnail `thumb_gar.py` (kind `tgar`).
