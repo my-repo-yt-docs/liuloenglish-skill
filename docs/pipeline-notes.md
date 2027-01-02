@@ -216,3 +216,5 @@
 - `three/site.part.js` (CX): `siteSet(0-6, time of day)`, `builder()` = Lulo with hard hat and safety vest, `houseB().set(step, p)` = the house grows in 8 steps, scenes cOpen, cGuess (garage), cWork, cRow, cRide, cHook, cTV (construction screen for real clips), cFinal, cParade.
 - Wrap new part files in an IIFE (`const X = (() => { ... })()`), so short helper names cannot clash.
 - Story `house_story.py`, build `build_house.sh`. Keep recognisable people out of the real clips.
+- Do not let the child voice say "dig" alone: it sounds like a bad word (use "scoop").
+- Finished: out/Lulo_Builds_a_House_1440p.mp4 (4:51, 196 MB), delivered 2/1/2027.

@@ -38,7 +38,7 @@ def rocks(d=1.5, v=.22):
 def scrape(d=.5, v=.14): n = int(d * SR); rg = np.random.default_rng(2); t = np.arange(n) / SR; return (lowp(rg.standard_normal(n), 9) * np.sin(np.pi * t / d) * v * 2.2).astype(np.float32)
 def gloop(v=.25): d = .2; t = np.arange(int(d * SR)) / SR; return (np.sin(2 * np.pi * (170 * t + 420 * t * t)) * np.sin(np.pi * t / d) * v).astype(np.float32)
 # key, narrator, clue, count, fact (narrator), do (Lulo), place, side (1 = garage on the right), garage colour
-M8 = [('excavator', "Who is in the garage?", "I see a long arm!", 0, "The excavator digs a big hole!", "Dig, dig, dig!", 0, 1, 0x5aa9e6),
+M8 = [('excavator', "Who is in the garage?", "I see a long arm!", 0, "The excavator digs a big hole!", "Scoop, scoop, scoop!", 0, 1, 0x5aa9e6),
  ('dump truck', None, "It can carry heavy rocks!", 1, "The dump truck tips the rocks!", "Tip, tip, tip!", 1, -1, 0x45c4a8),
  ('bulldozer', "Listen! A loud engine!", "It has a big, wide blade!", 1, "The bulldozer pushes the sand!", "Push, push, push!", 2, 1, 0x8e7bff),
  ('cement mixer', None, "Something goes round and round!", 0, "The cement mixer makes the floor!", "Spin, spin, spin!", 4, -1, 0xff8f7a),

@@ -2,15 +2,15 @@
 ## Title
 Lulo Builds a House! 🏗️🚜 Construction Vehicles for Kids | Excavator, Crane & Dump Truck
 ## Description
-Oh no! It is raining, and the little pig has no house! 🐷🌧️ Lulo the owl puts on his hard hat and calls the big machines. Who is in the garage? Look at the shadow, count 1, 2, 3… and guess the construction vehicle! Dig, tip, push, spin, lift, and watch the new house grow, step by step!
+Oh no! It is raining, and the little pig has no house! 🐷🌧️ Lulo the owl puts on his hard hat and calls the big machines. Who is in the garage? Look at the shadow, count 1, 2, 3… and guess the construction vehicle! Scoop, tip, push, spin, lift, and watch the new house grow, step by step!
 
-A fun construction video for kids, toddlers and preschoolers. Children learn 8 construction vehicles in English, say each word out loud, and play along: "Dig, dig, dig!"
+A fun construction video for kids, toddlers and preschoolers. Children learn 8 construction vehicles in English, say each word out loud, and play along: "Scoop, scoop, scoop!"
 
 🚧 Construction vehicles in this video:
 excavator, dump truck, bulldozer, cement mixer, forklift, crane, road roller, tractor
 
 ⏰ Chapters
-0:00 Excavator – dig!
+0:00 Excavator – scoop!
 0:27 Dump truck – tip!
 0:49 Bulldozer – push!
 1:18 Cement mixer – spin!
