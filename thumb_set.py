@@ -1,9 +1,9 @@
 """Thumbnails of the waiting videos: each one has its own camera, light, colours and lettering. python3 thumb_set.py raw [names] | make [names]"""
 import sys, json, subprocess; from animal_party import *
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-N = ['sea', 'dino', 'monster', 'doctor', 'race', 'house', 'ice', 'garden']; md = sys.argv[1]; K = sys.argv[2].split(',') if len(sys.argv) > 2 else N
+N = ['vehicles', 'sea', 'dino', 'monster', 'doctor', 'race', 'house', 'ice', 'garden']; md = sys.argv[1]; K = sys.argv[2].split(',') if len(sys.argv) > 2 else N
 if md == 'raw':
-    TEX = dict(sea='tex_fr', dino='tex_dn', monster='tex_fr', doctor='tex_doc', race='tex_zod', house='tex_fr', ice='tex_fr', garden='tex_gar')
+    TEX = dict(vehicles='tex_lulo', sea='tex_fr', dino='tex_dn', monster='tex_fr', doctor='tex_doc', race='tex_zod', house='tex_fr', ice='tex_fr', garden='tex_gar')
     for k in K:
         json.dump(dict(tex=TEX[k], w=1920, h=1080, jobs=[dict(kind='thx', args=[dict(k=k, layer=i)], prev=[0]) for i in range(3)]), open('three/td.json', 'w')); subprocess.run('node cap3d_d.mjs td.json', shell=True, cwd='three')
         for i in range(3): os.replace(f'three/prevd/{i:02d}.jpg', f'/tmp/thx_{k}_{i}.jpg')
@@ -46,6 +46,8 @@ def base(k, blur=2.5, halo=None, tint=None):
     return np.clip(fr * (1 - a) + f[..., :3] * a, 0, 255).astype(np.uint8).copy()
 def save(k, fr, sat=1.12):
     h = cv2.cvtColor(fr, cv2.COLOR_BGR2HSV).astype(np.float32); h[..., 1] = np.clip(h[..., 1] * sat, 0, 255); fr = cv2.cvtColor(h.astype(np.uint8), cv2.COLOR_HSV2BGR); cv2.imwrite(f'out/thumb_new_{k}.jpg', cv2.resize(fr, (1280, 720), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 94])
+def vehicles():
+    f = base('vehicles', blur=2); p = turn(plate(1080, 190, (16, 140, 84), (255, 255, 255), 44, 13), 0); blend(f, p, 960, 965); blend(f, words('SURPRISE EGGS!', 136, (255, 255, 255), (255, 255, 255), ew=0, gloss=0, sha=0, ft='Baloo2'), 960, 965); save('vehicles', f)
 def sea():
     f = base('sea', tint=lambda b: soft(b, (150, 240, 255), .45, 900, 60, 1000)); blend(f, words('SEA', 250, ((255, 255, 255), (150, 235, 255)), (10, 52, 140), arc=.0, wave=.06, ft='Baloo2'), 330, 190); blend(f, words('ANIMALS!', 158, ((255, 255, 255), (150, 235, 255)), (10, 52, 140), ft='Baloo2', wave=.06), 400, 420); save('sea', f)
 def dino():
