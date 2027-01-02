@@ -217,3 +217,8 @@
 - Put in a little real footage of the things taught (free for commercial use: Pexels through vidIQ `find_broll`, Mixkit), not much: about 2-2.5 seconds per clip.
 - The clip plays inside a decorated 3D frame (never bare full screen), with Lulo next to it: he points at it, leans in, copies the movement.
 - Credit the Pexels/Mixkit authors in the description. No people's faces, no scary or hurt animals.
+
+## Thumbnails must differ (user, 2/1/2027)
+- The user found the thumbnails too much alike (Lulo left, item right, yellow words at the bottom, blue sky). From now on every thumbnail gets its own camera, main colour, pose of Lulo and lettering (place, font, colour, plate, angle); never repeat the layout of the last five videos. Words still = key phrase of the title, 2–3 big elements, bottom right corner free (duration badge).
+- Layouts used in `thumb_set.py` (kind `thx`): sea = Lulo rides the whale, words top left; dino = giant head from the right, slanted orange words; monster = centre, purple night, words left and right; doctor = giant face left, words on a pill top right; race = pink, crowd from the front, arched red words on top; house = warning sign plate; ice = tower left, three stacked colour words right; garden = cut through the soil.
+- Posting rhythm recommended 2/1/2027: one video every 2 days, about 18:00. The user has scheduled everything up to Doctor Lulo.
