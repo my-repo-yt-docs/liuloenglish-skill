@@ -1,12 +1,12 @@
 """Thumbnails of the waiting videos: each one has its own camera, light, colours and lettering. python3 thumb_set.py raw [names] | make [names]"""
 import sys, json, subprocess; from animal_party import *
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-N = ['vehicles', 'sea', 'dino', 'monster', 'doctor', 'race', 'house', 'ice', 'garden']; md = sys.argv[1]; K = sys.argv[2].split(',') if len(sys.argv) > 2 else N
+N = ['vehicles', 'sea', 'dino', 'monster', 'doctor', 'race', 'house', 'ice', 'garden', 'mv0', 'mv1', 'mv2']; md = sys.argv[1]; K = sys.argv[2].split(',') if len(sys.argv) > 2 else N
 if md == 'raw':
-    TEX = dict(vehicles='tex_lulo', sea='tex_fr', dino='tex_dn', monster='tex_fr', doctor='tex_doc', race='tex_zod', house='tex_fr', ice='tex_fr', garden='tex_gar')
+    TEX = dict(vehicles='tex_lulo', sea='tex_fr', dino='tex_dn', monster='tex_fr', doctor='tex_doc', race='tex_zod', house='tex_fr', ice='tex_fr', garden='tex_gar', mv0='tex_mov', mv1='tex_mov', mv2='tex_mov')
     for k in K:
-        json.dump(dict(tex=TEX[k], w=1920, h=1080, jobs=[dict(kind='thx', args=[dict(k=k, layer=i)], prev=[0]) for i in range(3)]), open('three/td.json', 'w')); subprocess.run('node cap3d_d.mjs td.json', shell=True, cwd='three')
-        for i in range(3): os.replace(f'three/prevd/{i:02d}.jpg', f'/tmp/thx_{k}_{i}.jpg')
+        json.dump(dict(tex=TEX[k], w=1920, h=1080, jobs=[dict(kind='thx', args=[dict(k=k, layer=i)], prev=[0]) for i in range(3)]), open('three/td.json', 'w')); subprocess.run(f"node cap3d_{'mv' if k[:2] == 'mv' else 'd'}.mjs td.json", shell=True, cwd='three')
+        for i in range(3): os.replace(f"three/prev{'m' if k[:2] == 'mv' else 'd'}/{i:02d}.jpg", f'/tmp/thx_{k}_{i}.jpg')
         b, k0, k1 = [cv2.imread(f'/tmp/thx_{k}_{i}.jpg').astype(np.float32) for i in range(3)]; al = np.clip((1 - (k1 - k0).mean(2, keepdims=True) / 255 - .06) / .88, 0, 1); cv2.imwrite(f'/tmp/thx_{k}.png', np.dstack([np.clip(k0 / np.maximum(al, .05), 0, 255), al * 255]).astype(np.uint8)); cv2.imwrite(f'/tmp/thx_{k}.jpg', np.clip(b * (1 - al) + np.clip(k0 / np.maximum(al, .05), 0, 255) * al, 0, 255).astype(np.uint8))
 
 def words(t, size, fill, edge, ew=.11, rim=None, rw=.07, ft='Fredoka', arc=0, wave=0, sh=(0, .05), shc=(0, 0, 0), sha=.35, gloss=1, track=0):
@@ -64,5 +64,13 @@ def ice():
     f = base('ice', tint=lambda b: soft(b, (255, 255, 255), .5, 1350, 420, 900)); C_ = ((255, 120, 185), (236, 40, 130)); blend(f, turn(words('ICE', 300, C_, (255, 255, 255), ew=.1, rim=(120, 40, 20), rw=.045, ft='Baloo2'), 4), 1240, 215); blend(f, turn(words('CREAM', 290, ((120, 225, 255), (30, 150, 235)), (255, 255, 255), ew=.1, rim=(120, 40, 20), rw=.045, ft='Baloo2'), 4), 1360, 500); blend(f, turn(words('SHOP!', 290, ((255, 226, 90), (255, 160, 20)), (255, 255, 255), ew=.1, rim=(120, 40, 20), rw=.045, ft='Baloo2'), 4), 1400, 800); save('ice', f)
 def garden():
     f = base('garden', blur=1.2); blend(f, words('MAGIC', 250, ((214, 255, 110), (84, 200, 40)), (255, 255, 255), ew=.09, rim=(40, 74, 16), rw=.05, wave=.05), 540, 640); blend(f, words('GARDEN!', 225, ((255, 246, 130), (255, 176, 20)), (255, 255, 255), ew=.09, rim=(40, 74, 16), rw=.05, wave=.05), 560, 900); save('garden', f)
+def mv0(): pass
+def mv1(): pass
+def mv2():
+    A = [base(f'mv{q}', blur=2) for q in range(3)]; yy, xx = np.mgrid[0:1080, 0:1920].astype(np.float32); f = np.zeros((1080, 1920, 3), np.float32); L = [655, 1265]; sl = .17      # three slanted comic pictures
+    def sh(a, d): return cv2.warpAffine(a, np.float32([[1, 0, d], [0, 1, 0]]), (1920, 1080), borderMode=cv2.BORDER_REFLECT)
+    P = [sh(A[0], -640), A[1], sh(A[2], 645)]; e = [xx + (yy - 540) * sl - l for l in L]; m0 = np.clip(.5 - e[0], 0, 1)[..., None]; m2 = np.clip(.5 + e[1], 0, 1)[..., None]; f = P[0] * m0 + P[2] * m2 + P[1] * (1 - m0) * (1 - m2)
+    for q in e: w = np.clip(13.5 - abs(q), 0, 1)[..., None]; f = f * (1 - w) + 255 * w
+    f = np.clip(f, 0, 255).astype(np.uint8); blend(f, turn(words('MOVE LIKE', 150, (255, 255, 255), (36, 20, 90), ew=.13, ft='Baloo2'), 4), 560, 815); blend(f, turn(words('ANIMALS!', 225, ((255, 240, 90), (255, 140, 20)), (36, 20, 90), ew=.11, rim=(255, 255, 255), rw=.045, ft='Baloo2'), 4), 690, 960); save('move', f); [cv2.imwrite(f'out/thumb_new_mv{q}.jpg', cv2.resize(f, (1280, 720))) for q in range(3)]
 for k in K: globals()[k]()
 I = [cv2.resize(cv2.imread(f'out/thumb_new_{k}.jpg'), (960, 540)) for k in K]; I += [I[0] * 0] * (len(I) % 2); cv2.imwrite('/tmp/thx.jpg', np.vstack([np.hstack(I[i:i + 2]) for i in range(0, len(I), 2)]))

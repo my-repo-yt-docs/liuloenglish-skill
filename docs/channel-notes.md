@@ -220,7 +220,7 @@
 
 ## Thumbnails must differ (user, 2/1/2027)
 - The user found the thumbnails too much alike (Lulo left, item right, yellow words at the bottom, blue sky). From now on every thumbnail gets its own camera, main colour, pose of Lulo and lettering (place, font, colour, plate, angle); never repeat the layout of the last five videos. Words still = key phrase of the title, 2–3 big elements, bottom right corner free (duration badge).
-- Layouts used in `thumb_set.py` (kind `thx`): vehicles = three open eggs with fire truck, police car, bus, green road sign at the bottom; sea = Lulo rides the whale, words top left; dino = giant head from the right, slanted orange words; monster = centre, purple night, words left and right; doctor = giant face left, words on a pill top right; race = pink, crowd from the front, arched red words on top; house = warning sign plate; ice = tower left, three stacked colour words right; garden = cut through the soil.
+- Layouts used in `thumb_set.py` (kind `thx`): vehicles = three open eggs with fire truck, police car, bus, green road sign at the bottom; sea = Lulo rides the whale, words top left; dino = giant head from the right, slanted orange words; monster = centre, purple night, words left and right; doctor = giant face left, words on a pill top right; race = pink, crowd from the front, arched red words on top; house = warning sign plate; ice = tower left, three stacked colour words right; garden = cut through the soil; move = three slanted comic pictures (parrot, Lulo, monkey), words bottom left.
 - Posting rhythm recommended 2/1/2027: one video every 2 days, about 18:00. The user has scheduled everything up to Doctor Lulo.
 
 ## Lulo must move around more (user, 1/1/2027, repeated 2/1/2027: "remember this rule")
