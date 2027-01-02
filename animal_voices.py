@@ -3,7 +3,7 @@ so the finished picture stays valid and only the sound is replaced."""
 import sys, os, numpy as np, soundfile as sf, librosa, scipy.signal as sg, moon as M, lib_tts as L
 AP = M.AP; SR = 24000
 V = dict(elephant=('am_puck', 1.10), rabbit=('af_bella', 1.16), giraffe=('af_nova', 1.06), crocodile=('am_fenrir', 1.08), bear=('am_michael', 1.06), monkey=('am_puck', 1.22), penguin=('af_sky', 1.18), hippo=('am_eric', 1.10), help=('am_puck', 1.22),
-         bunny=('af_bella', 1.18), pig=('am_puck', 1.16), duck=('af_sky', 1.2), cow=('af_nova', 1.02), horse=('am_michael', 1.06), donkey=('am_eric', 1.12), goat=('af_heart', 1.14), sheep=('af_sarah', 1.14))
+         bunny=('af_bella', 1.18), frog=('am_puck', 1.18), parrot=('af_sky', 1.22), pig=('am_puck', 1.16), duck=('af_sky', 1.2), cow=('af_nova', 1.02), horse=('am_michael', 1.06), donkey=('am_eric', 1.12), goat=('af_heart', 1.14), sheep=('af_sarah', 1.14))
 def clear(a):
     hp = sg.butter(2, 130, 'high', fs=SR, output='sos'); a = sg.sosfilt(hp, a); b = sg.butter(1, [2200, 5200], 'band', fs=SR, output='sos'); a = a + .45 * sg.sosfilt(b, a)
     e = np.sqrt(np.convolve(a * a, np.ones(480) / 480, 'same')) + 1e-4; a = a * np.clip(.12 / np.maximum(e, .03), .5, 2.2) ** .5; act = a[np.abs(a) > .02]; a = a * .155 / np.sqrt((act ** 2).mean()); return (np.tanh(a * 1.05) * .95).astype(np.float32)
