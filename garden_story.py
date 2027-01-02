@@ -188,7 +188,7 @@ def overlay(fr, s, T, p):
     if hasattr(s, 'pt'): q_ = title('BYE-BYE!' if T >= s.tb else s.pt, 104); q_ = scl(q_, min(1, 810 / q_.shape[1])); blend(fr, scl(q_, 1 + .02 * math.sin(T * 11)), 860 - q_.shape[1] / 2, 85)
     l = next((l for l in s.L if l[0] <= T < l[1] + .22), None)
     if not l or l[2] in ('K', 'k!') or (hasattr(s, 'tw') and s.tw <= T < s.te) or (hasattr(s, 'find') and l[2] == 'a') or (s.kind == 'vTV' and T >= s.tv[0][0] and T < s.tve) or (s.kind == 'vTV' and l[2] == 'a'): return
-    if l[2] == 'a': blend(fr, scl(badge(l[3], (57, 73, 171), 58), pop(T, l[0], .25)), 960, 1005); return
+    if l[2] == 'a': blend(fr, scl(badge(l[3], (57, 73, 171), 58), pop(T, l[0], .25)), 960, 75 if s.name.startswith('recap') else 1005); return
     if l[2][0] == 'm': x, y = p[1][0] * W, p[1][1] * H; b = speech_bubble(l[3], (230, 126, 34), 54, tail='left'); hw, hh = b.shape[1] / 2, b.shape[0] / 2; blend(fr, scl(b, pop(T, l[0], .25)), min(x + hw * .6, W - hw - 20), max(y - hh * 1.1, hh + 170)); return
     x, y = p[0][0] * W, p[0][1] * H; b = speech_bubble(l[3], (38, 166, 154), 50, tail='left'); hw, hh = b.shape[1] / 2, b.shape[0] / 2; cen = rm and p[2][0] * W > x
     if hasattr(s, 'pt'): q_ = title('BYE-BYE!' if T >= s.tb else s.pt, 104); q_ = scl(q_, min(1, 810 / q_.shape[1])); blend(fr, scl(q_, 1 + .02 * math.sin(T * 11)), 860 - q_.shape[1] / 2, 85)
